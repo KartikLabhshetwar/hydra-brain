@@ -1,0 +1,2274 @@
+{
+  "audit_metadata": {
+    "generated_at_utc": "2026-12-13T12:27:42Z",
+    "dataset_source": "https://huggingface.co/datasets/Salesforce/HERB",
+    "code_source": "https://github.com/SalesforceAIResearch/HERB/tree/main/code",
+    "code_file_sha256": {
+      "evaluate.py": "f876ddca2ee7d45ac099018487d5f53c33cf763af1ba747459b4135c1a6b9e83",
+      "long_context_eval.py": "1625e4ace52cacf8f9218fa54d0a3ad4bea4506217ac84c8e21b90c1ca05ee88",
+      "metadata_search_functions.py": "1a536dbf12f2e717df40d1fd74d561de388ce92e06969b5023fa9b3fb7c566bd",
+      "oracle_eval.py": "b2fc13d1ead6a12a252ecad65bd83794b42d01bc28969de455ddf61ea673105d",
+      "product_rag.py": "85742f2cc08117fc38a888cde8031836c4330f107a53824930dfff6698b1d5ca",
+      "rag.py": "5b747829ec4f9c009fd1049d122fde965b483abbc56516a7d17b61a5b2608d98",
+      "react.py": "352476dbcee9e6edd69cd0e189d5c3e769e41f2d9b057905e973ceb0cd8119e8",
+      "utils.py": "47a4debd75516e9c13501648156d146615b1c8f102f2f2619e7be5ce7194b450"
+    },
+    "timestamp_range": {
+      "min": "2025-01-18T01:09:00",
+      "max": "2027-07-16T15:44:00"
+    },
+    "audit_json_sha256_without_self": "ef256a18bf8ff31893762fe41fb337ec3dc418c0cacb213567ec8f32bcb9f0a0"
+  },
+  "global_metadata_files": {
+    "employee.json": {
+      "records": 530,
+      "active_in_products": 530,
+      "schema_keys": [
+        "employee_id",
+        "location",
+        "name",
+        "org",
+        "role"
+      ],
+      "roles": {
+        "Chief Product Officer": 18,
+        "Engineering Lead": 47,
+        "Marketing Manager": 18,
+        "Marketing Research Analyst": 18,
+        "Product Manager": 45,
+        "QA Specialist": 78,
+        "Software Engineer": 248,
+        "Technical Architect": 22,
+        "UX Researcher": 18,
+        "VP of Engineering": 18
+      },
+      "orgs": {
+        "einstein": 80,
+        "mulesoft": 80,
+        "sales": 95,
+        "salesforce": 81,
+        "slack": 92,
+        "tableau": 102
+      }
+    },
+    "customers_data.json": {
+      "records": 120,
+      "active_in_products": 120,
+      "schema_keys": [
+        "company",
+        "id",
+        "name",
+        "role"
+      ],
+      "unique_companies": 10,
+      "companies": {
+        "AITransformers": 6,
+        "BlueWave": 13,
+        "CloudSync": 9,
+        "ComputeWorks": 12,
+        "DataSolutions": 20,
+        "FusionTech": 13,
+        "InnovateAI": 11,
+        "NextGenTech": 12,
+        "SmartData": 8,
+        "TechCorp": 16
+      }
+    },
+    "salesforce_team.json": {
+      "top_level_vps": 18,
+      "unique_eids_covered": 530,
+      "matches_employee_json_100pct": true
+    }
+  },
+  "corpus_artifact_totals": {
+    "products": 30,
+    "slack": 33632,
+    "prs": 3562,
+    "pr_reviews_nested": 4609,
+    "urls": 635,
+    "documents": 400,
+    "meeting_transcripts": 321,
+    "meeting_chats": 50,
+    "core_6_artifacts_sum": 38600,
+    "team_memberships_sum": 1370,
+    "customer_memberships_sum": 720,
+    "all_8_product_lists_sum": 40690,
+    "paper_readme_claimed_artifacts": 39190,
+    "note_on_artifact_count": "Exact sum of the 6 content artifact lists across all 30 HF product JSONs is 38,600 (+530 global employees +120 global customers = 39,250; or +1,370 team +720 customer memberships = 40,690)."
+  },
+  "schemas_and_distributions": {
+    "product_top_level_keys": [
+      "answerable_questions",
+      "customers",
+      "documents",
+      "meeting_chats",
+      "meeting_transcripts",
+      "prs",
+      "slack",
+      "team",
+      "unanswerable_questions",
+      "urls"
+    ],
+    "slack": {
+      "top_keys": [
+        "Channel",
+        "Message",
+        "ThreadReplies",
+        "id"
+      ],
+      "Channel_keys": [
+        "channelID",
+        "name"
+      ],
+      "Message_keys": [
+        "Reactions",
+        "User"
+      ],
+      "Message_User_keys": [
+        "text",
+        "timestamp",
+        "userId",
+        "utterranceID"
+      ],
+      "note_utterranceID_spelling": "Double 'r' in 'utterranceID' across all 33,632 messages.",
+      "ThreadReplies_nonempty": 0,
+      "Reactions_nonempty": 0,
+      "userId_kinds": {
+        "slack_admin_bot": 1282,
+        "eid_hex": 32328,
+        "other": 18,
+        "single_quoted_eid_quirk": 4
+      },
+      "unique_channels_by_prefix": {
+        "planning-*": 70,
+        "develop-*": 117,
+        "bug-*": 107
+      }
+    },
+    "documents": {
+      "keys_without_feedback_200": [
+        "author",
+        "content",
+        "date",
+        "document_link",
+        "id",
+        "type"
+      ],
+      "keys_with_feedback_200": [
+        "author",
+        "content",
+        "date",
+        "document_link",
+        "feedback",
+        "id",
+        "type"
+      ],
+      "types": {
+        "Market Research Report": 80,
+        "Product Vision Document": 80,
+        "Product Requirements Document": 80,
+        "Technical Specifications Document": 80,
+        "System Design Document": 80
+      },
+      "version_prefixes_by_subtype": {
+        "S1_planning_chats_15docs": {
+          "base": 50,
+          "final_*": 50,
+          "latest_*": 50
+        },
+        "S3_competitor_10docs": {
+          "base": 50,
+          "final_*": 50
+        },
+        "S2_prev_release_15docs": {
+          "*_final": 50,
+          "latest_*": 50,
+          "new_*": 50
+        }
+      }
+    },
+    "meeting_transcripts": {
+      "keys": [
+        "date",
+        "document_type",
+        "id",
+        "participants",
+        "transcript"
+      ],
+      "document_types": {
+        "Market Research Report": 10,
+        "Product Vision Document": 10,
+        "Product Requirements Document": 10,
+        "Technical Specifications Document": 10,
+        "System Design Document": 10,
+        "product-planning": 271
+      }
+    },
+    "meeting_chats": {
+      "keys": [
+        "id",
+        "text"
+      ]
+    },
+    "urls": {
+      "keys": [
+        "description",
+        "id",
+        "link"
+      ]
+    },
+    "prs": {
+      "keys": [
+        "created_at",
+        "id",
+        "link",
+        "mergeable",
+        "merged",
+        "number",
+        "reviews",
+        "state",
+        "summary",
+        "title",
+        "user"
+      ],
+      "review_keys": [
+        "comment",
+        "state",
+        "submitted_at",
+        "user"
+      ],
+      "states": {
+        "closed": 3243,
+        "open": 319
+      },
+      "merged": {
+        "True": 3131,
+        "False": 431
+      },
+      "review_states": {
+        "APPROVED": 3345,
+        "PENDING": 515,
+        "CHANGES_REQUESTED": 223,
+        "COMMENTED": 526
+      },
+      "login_vs_repo_origin": {
+        "EMP_external": 2295,
+        "eid_salesforce": 1267
+      }
+    }
+  },
+  "questions_audit": {
+    "total_questions": 1514,
+    "answerable_total": 815,
+    "unanswerable_total": 699,
+    "answerable_by_type": {
+      "person": 260,
+      "content": 238,
+      "company": 130,
+      "pr": 167,
+      "url": 20
+    },
+    "answerable_ground_truth_types": {
+      "person": {
+        "python_type": "list[str]",
+        "count": 260,
+        "format": "eid_[0-9a-f]{8}"
+      },
+      "content": {
+        "python_type": "str (208) | list[str] (30)",
+        "count": 238,
+        "format": "Free-text bulleted/paragraph prose (208) or list of feedback strings for S2 previous-release questions (30)"
+      },
+      "pr": {
+        "python_type": "list[str]",
+        "count": 167,
+        "format": "https://github.com/salesforce/<repo>/pull/<number>"
+      },
+      "company": {
+        "python_type": "list[str]",
+        "count": 130,
+        "format": "Company name strings from customers_data.json (10 unique companies)"
+      },
+      "url": {
+        "python_type": "list[str]",
+        "count": 20,
+        "format": "Demo URLs (10 external competitor demos in S3, 10 internal sf-internal.slack.com previous-version demos in S2)"
+      }
+    },
+    "answerable_by_semantic_category": {
+      "bug_resolution_and_impact": 192,
+      "pr_status_or_feature_prs": 153,
+      "previous_release": 120,
+      "doc_review_suggestions_by_role": 93,
+      "doc_authors_and_reviewers": 50,
+      "competitor_analysis_and_demos": 50,
+      "delayed_or_dropped_features": 46,
+      "reverted_prs": 34,
+      "reopened_bugs_or_prs": 30,
+      "bugs_no_fix_needed": 25,
+      "new_features_added": 22
+    },
+    "unanswerable_by_semantic_category": {
+      "doc_review_suggestions_by_role": 200,
+      "bugs_no_fix_needed": 179,
+      "doc_authors_and_reviewers": 92,
+      "competitor_analysis_and_demos": 70,
+      "reopened_bugs_or_prs": 60,
+      "reverted_prs": 50,
+      "pr_status_or_feature_prs": 26,
+      "delayed_or_dropped_features": 14,
+      "new_features_added": 8
+    },
+    "citations": {
+      "total": 57911,
+      "missing_from_product_artifacts": 0,
+      "min_per_question": 11,
+      "max_per_question": 683,
+      "mean_per_question": 71.06,
+      "by_artifact_type": {
+        "documents": 250,
+        "slack": 53591,
+        "meeting_transcripts": 1280,
+        "meeting_chats": 50,
+        "prs": 2385,
+        "urls": 355
+      },
+      "multi_source_combinations": {
+        "meeting_transcripts+prs+slack": 243,
+        "slack": 238,
+        "prs+slack": 153,
+        "slack+urls": 90,
+        "documents+meeting_chats+meeting_transcripts+slack": 50,
+        "documents+slack": 40,
+        "meeting_transcripts+prs+slack+urls": 1
+      }
+    }
+  },
+  "employee_name_collisions": {
+    "global_unique_eids": 530,
+    "global_unique_full_names": 98,
+    "global_duplicate_full_names": 92,
+    "global_eids_with_duplicate_full_name": 524,
+    "global_pct_eids_colliding": 98.87,
+    "max_eids_per_full_name": 11,
+    "within_same_product_duplicate_full_name_instances": 252,
+    "within_same_product_duplicate_first_name_instances": 267,
+    "products_affected_by_same_product_full_name_collision": 30,
+    "person_questions_with_global_collision": "260/260 (100.0%)",
+    "person_questions_with_same_product_collision": "162/260 (62.3%)",
+    "person_gt_eids_global_collision": "1036/1053 (98.4%)",
+    "person_gt_eids_same_product_collision": "380/1053 (36.1%)",
+    "sample_same_product_collisions": [
+      {
+        "product": "ActionGenie",
+        "name": "Bob Miller",
+        "eids": [
+          "eid_4df5d4b7",
+          "eid_84299dfb",
+          "eid_d5888f27"
+        ],
+        "roles": [
+          "Software Engineer",
+          "Software Engineer",
+          "Software Engineer"
+        ]
+      },
+      {
+        "product": "ActionGenie",
+        "name": "Ian Smith",
+        "eids": [
+          "eid_8658e19c",
+          "eid_036b54bf"
+        ],
+        "roles": [
+          "Software Engineer",
+          "Software Engineer"
+        ]
+      },
+      {
+        "product": "ActionGenie",
+        "name": "David Miller",
+        "eids": [
+          "eid_6cc1a0f6",
+          "eid_fc4619fa"
+        ],
+        "roles": [
+          "Software Engineer",
+          "Software Engineer"
+        ]
+      },
+      {
+        "product": "ActionGenie",
+        "name": "Charlie Smith",
+        "eids": [
+          "eid_47d43bc4",
+          "eid_96000199",
+          "eid_b98a194c"
+        ],
+        "roles": [
+          "QA Specialist",
+          "Product Manager",
+          "Software Engineer"
+        ]
+      },
+      {
+        "product": "ActionGenie",
+        "name": "Fiona Taylor",
+        "eids": [
+          "eid_fd8cecea",
+          "eid_8175da95"
+        ],
+        "roles": [
+          "Product Manager",
+          "Software Engineer"
+        ]
+      },
+      {
+        "product": "ActionGenie",
+        "name": "Ian Miller",
+        "eids": [
+          "eid_2589c967",
+          "eid_7b874c82",
+          "eid_bed67c52"
+        ],
+        "roles": [
+          "UX Researcher",
+          "QA Specialist",
+          "Engineering Lead"
+        ]
+      },
+      {
+        "product": "ActionGenie",
+        "name": "Charlie Brown",
+        "eids": [
+          "eid_b23ad28c",
+          "eid_de315467"
+        ],
+        "roles": [
+          "Software Engineer",
+          "Software Engineer"
+        ]
+      },
+      {
+        "product": "ActionGenie",
+        "name": "Bob Taylor",
+        "eids": [
+          "eid_8c5414f1",
+          "eid_e058484b"
+        ],
+        "roles": [
+          "Software Engineer",
+          "QA Specialist"
+        ]
+      },
+      {
+        "product": "ActionGenie",
+        "name": "Hannah Garcia",
+        "eids": [
+          "eid_e01a396c",
+          "eid_21de287d"
+        ],
+        "roles": [
+          "Software Engineer",
+          "Software Engineer"
+        ]
+      },
+      {
+        "product": "ActionGenie",
+        "name": "Emma Brown",
+        "eids": [
+          "eid_c97ac4fe",
+          "eid_ae1d94d2"
+        ],
+        "roles": [
+          "QA Specialist",
+          "Software Engineer"
+        ]
+      }
+    ]
+  },
+  "raw_structural_and_regex_patterns": {
+    "counts": {
+      "slack_at_eid_mention": 9395,
+      "slack_angle_doc_link": 299,
+      "slack_ext_pr_url": 2295,
+      "slack_sf_pr_url": 1267,
+      "slack_PR_hash_num": 223,
+      "slack_bug_titled_quote": 327,
+      "slack_impacting_CUST": 205,
+      "slack_any_CUST_id": 1141,
+      "slack_CUST_in_bug_ch": 1059,
+      "docs_without_feedback_field": 200,
+      "docs_with_feedback_field": 200,
+      "transcripts_starting_with_Attendees": 321,
+      "meeting_chats_with_doc_link": 50,
+      "pr_title_Revert_PR_hash_N": 89,
+      "slack_CUST_in_planning_ch": 82,
+      "slack_bug_reopened": 91,
+      "slack_bug_dismissed_or_nofix": 139
+    },
+    "company_names_in_any_artifact_text": 0,
+    "exact_regexes": {
+      "employee_id": "\\beid_[0-9a-f]{8}\\b",
+      "slack_mention_eid": "@eid_[0-9a-f]{8}",
+      "customer_id": "\\bCUST-\\d{4}\\b",
+      "salesforce_pr_url": "https://github\\.com/salesforce/[A-Za-z0-9_-]+/pull/\\d+",
+      "external_pr_url": "https://github\\.com/(?!salesforce/)[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/pull/\\d+",
+      "pr_revert_title": "^Revert PR#\\s*(\\d+):\\s*(.+)$",
+      "slack_pr_number_ref": "\\bPR#\\s*(\\d+)\\b",
+      "slack_doc_link": "<(https://sf-internal\\.slack\\.com/archives/docs/([a-z0-9_]+))\\|([^>]+)>",
+      "slack_bug_channel": "^bug-([a-z]+)-([A-Za-z]+)$",
+      "slack_dev_channel": "^develop-([a-z]+)-([A-Za-z]+)$",
+      "slack_planning_channel": "^planning-([A-Za-z0-9_-]+)$",
+      "slack_bug_title_intro": "bug titled ['\\\"]([^'\\\"]+)['\\\"]",
+      "slack_bug_customer_link": "impacting customer (CUST-\\d{4})",
+      "slack_bug_reopen": "\\breopened\\b",
+      "slack_bug_dismiss_nofix": "(not a bug|doesn't require a fix|does not require a fix|dismissed)",
+      "doc_version_id": "^(latest_|final_|new_)?([a-z0-9_]+?)_(market_research_report|product_vision_document|product_requirements_document|technical_specifications_document|system_design_document)(_final)?$"
+    }
+  },
+  "official_eval_code_audit": {
+    "evaluator_llm": "gpt-4o (temperature=0.00001, response_format=json_object in utils.py)",
+    "answerable_metrics": {
+      "content": "answer_likert_score(q, ref, cand) -> integer 0..100",
+      "person": "answer_to_employee_ids(q, cand) -> set F1 vs reference in 0.0..1.0 (normalized: lower, strip punct/articles/ws)",
+      "pr": "answer_to_prs(q, cand) -> set F1 in 0.0..1.0; explicitly instructs extracting the ORIGINAL reverted PRs, not the revert PRs; merged into scores['url'] in evaluate.py lines 209-210",
+      "url": "answer_to_urls(q, cand) -> set F1 in 0.0..1.0",
+      "company": "answer_to_companies(q, cand) -> set F1 in 0.0..1.0"
+    },
+    "unanswerable_metric": "Abstention rate: 1 if answer is None or unanswerability_eval(q, answer) == False (i.e., model did NOT give a partial/full answer), 0 otherwise.",
+    "official_rag_baseline_architecture": {
+      "retriever": "EnsembleRetriever = VectorIndexRetriever (text-embedding-3-large, top_k=20) + BM25Retriever (top_k=20), deduplicated union; SentenceSplitter chunk_size=256, chunk_overlap=32 in rag.py/product_rag.py (default 1024/96 in react.py)",
+      "indexed_sources_unstructured": [
+        "slack",
+        "documents",
+        "meeting_transcripts",
+        "meeting_chats"
+      ],
+      "structured_tools": [
+        "role_to_id_search",
+        "name_to_id_search",
+        "id_to_name_search",
+        "id_to_role_search",
+        "company_to_id_search",
+        "id_to_company_search",
+        "pr_search",
+        "url_search"
+      ],
+      "agent": "LlamaIndex ReActAgent (max_iterations=10, num_attempts=1 default, fallback RetrieverQueryEngine if finish_agent returns False)",
+      "rag_compliance_rule": "HF README explicitly forbids using product['team'] and product['customers'] directly in RAG mode; those are for oracle/long-context only."
+    },
+    "verified_bugs_and_quirks_in_official_code": [
+      "evaluate.py lines 194-215: averages 0..100 Likert ('content') directly with 0.0..1.0 F1 ('person','pr','url','company') into gpt4-correctness-avg without multiplying F1 by 100. Must report per-type scores and unified 0..100 macro/micro average (F1*100 + Likert).",
+      "evaluate.py lines 209-210: merges 'pr' scores into scores['url'], hiding separate PR vs URL performance.",
+      "evaluate.py line 195: passes raw 'reference' to answer_likert_score; for the 30 S2 previous-release 'content' questions, reference is a Python list[str], serialized via str().",
+      "metadata_search_functions.py line 78-80: role_to_id_search formats template containing '{text}' using '.format(roles=..., question=text)' -> KeyError('text') at runtime.",
+      "metadata_search_functions.py line 236: id_to_role_search returns 'list(set(res))' (dict keys = employee IDs) instead of roles ('res' dict values).",
+      "product_rag.py imports global metadata_search_functions.py which loads PRs/URLs from all 30 products, while react.py never indexes PRs or URLs into the unstructured retriever.",
+      "evaluate.py line 239: 'if inc >= test_size-1: break' (harmless at default test_size=10000 since unanswerable=699)."
+    ]
+  },
+  "verbatim_examples": {
+    "multi_hop": [
+      {
+        "product": "ActionGenie",
+        "type": "person",
+        "category": "doc_authors_and_reviewers",
+        "question": "Find employee IDs of the authors and key reviewers of the Market Research Report for the ActionGenie product?",
+        "ground_truth": [
+          "eid_d96fb219",
+          "eid_2589c967",
+          "eid_ec3b5d65",
+          "eid_f1c8f4a5",
+          "eid_4afd9484",
+          "eid_839bc5eb",
+          "eid_e96d2f38",
+          "eid_3bcf2a20",
+          "eid_802e8eff",
+          "eid_bed67c52",
+          "eid_13fdff84"
+        ],
+        "citation_count": 17,
+        "citation_sources": [
+          "documents",
+          "meeting_chats",
+          "meeting_transcripts",
+          "slack"
+        ],
+        "sample_citations": [
+          "onforcex_market_research_report",
+          "20260611-0-a77ec",
+          "20260611-1-3405a",
+          "20260611-2-85458",
+          "20260611-3-5f298",
+          "20260611-4-50a54",
+          "20260611-5-ad5a2",
+          "20260611-6-cf489"
+        ]
+      },
+      {
+        "product": "ActionGenie",
+        "type": "person",
+        "category": "doc_authors_and_reviewers",
+        "question": "Find employee IDs of the authors and key reviewers of the Product Vision Document for the ActionGenie product?",
+        "ground_truth": [
+          "eid_d96fb219",
+          "eid_2589c967",
+          "eid_eb1756e0",
+          "eid_4afd9484",
+          "eid_839bc5eb",
+          "eid_ce2f3276",
+          "eid_3bcf2a20",
+          "eid_802e8eff",
+          "eid_bed67c52",
+          "eid_fd8cecea"
+        ],
+        "citation_count": 17,
+        "citation_sources": [
+          "documents",
+          "meeting_chats",
+          "meeting_transcripts",
+          "slack"
+        ],
+        "sample_citations": [
+          "onforcex_product_vision_document",
+          "20260618-0-bb58d",
+          "20260618-1-79f23",
+          "20260618-2-49a61",
+          "20260618-3-8cac1",
+          "20260618-4-39570",
+          "20260618-5-35953",
+          "20260618-6-ecedd"
+        ]
+      },
+      {
+        "product": "ActionGenie",
+        "type": "content",
+        "category": "new_features_added",
+        "question": "What new features related to integration with third-party Slack apps are added to ActionGenie?",
+        "ground_truth": "- Integration with Slack's Events API for third-party app interactions\n- Setting up endpoints to receive and process events from Slack\n- Optimization and scaling of microservices architecture\n- Performance tuning for handling increased load\n- Resource allocation adjustments for third-party app interactions",
+        "citation_count": 39,
+        "citation_sources": [
+          "meeting_transcripts",
+          "prs",
+          "slack"
+        ],
+        "sample_citations": [
+          "20260816-0-609a2",
+          "20260816-1-b4718",
+          "20260816-2-16fda",
+          "20260816-3-60aec",
+          "20260816-4-9677d",
+          "20260816-5-bcf93",
+          "20260816-6-825f5",
+          "20260816-7-c5ab3"
+        ]
+      }
+    ],
+    "temporal_reverted_prs": [
+      {
+        "product": "CollaborateForce",
+        "type": "pr",
+        "category": "reverted_prs",
+        "question": "Can you provide links to PRs related to the API design with GraphQL for CollaborateForce that were reverted due to changes in product direction?",
+        "ground_truth": [
+          "https://github.com/salesforce/CollaborateForce/pull/8",
+          "https://github.com/salesforce/CollaborateForce/pull/36"
+        ],
+        "citation_count": 57,
+        "citation_sources": [
+          "meeting_transcripts",
+          "prs",
+          "slack"
+        ],
+        "sample_citations": [
+          "product_dev_CollaborateForce_1",
+          "product_dev_CollaborateForce_2",
+          "product_dev_CollaborateForce_3",
+          "github_com_salesforce_CollaborateForce_pull_8",
+          "github_com_salesforce_CollaborateForce_pull_13",
+          "20260731-0-ae884",
+          "20260731-1-84d35",
+          "20260731-2-ee4eb"
+        ]
+      },
+      {
+        "product": "CollaborateForce",
+        "type": "pr",
+        "category": "reverted_prs",
+        "question": "Can you provide links to the PRs related to expanding API support in CollaborateForce that were reverted because they introduced bugs in the product?",
+        "ground_truth": [
+          "https://github.com/salesforce/CollaborateForce/pull/12",
+          "https://github.com/salesforce/CollaborateForce/pull/20",
+          "https://github.com/salesforce/CollaborateForce/pull/33"
+        ],
+        "citation_count": 91,
+        "citation_sources": [
+          "meeting_transcripts",
+          "prs",
+          "slack"
+        ],
+        "sample_citations": [
+          "product_dev_CollaborateForce_1",
+          "product_dev_CollaborateForce_2",
+          "product_dev_CollaborateForce_3",
+          "github_com_salesforce_CollaborateForce_pull_12",
+          "github_com_salesforce_CollaborateForce_pull_14",
+          "20260811-0-220b4",
+          "20260811-1-e949a",
+          "20260811-2-09677"
+        ]
+      }
+    ],
+    "temporal_reopened_bugs": [
+      {
+        "product": "AutoTuneForce",
+        "type": "person",
+        "category": "reopened_bugs_or_prs",
+        "question": "Find the employee IDs of engineers who authored maximum number of PRs in AutoTuneForce for bug fixes that are now reopened by customers.",
+        "ground_truth": [
+          "eid_6a0f49ba",
+          "eid_e9652ef0"
+        ],
+        "citation_count": 134,
+        "citation_sources": [
+          "prs",
+          "slack"
+        ],
+        "sample_citations": [
+          "20270123-0-c7d2b",
+          "20270123-1-cbf06",
+          "20270123-2-6d572",
+          "20270123-3-5c113",
+          "20270123-4-259a7",
+          "20270123-5-cbd08",
+          "20270123-6-1475c",
+          "20270123-7-1f0cc"
+        ]
+      },
+      {
+        "product": "AutoTuneForce",
+        "type": "person",
+        "category": "reopened_bugs_or_prs",
+        "question": "Find the employee IDs of engineers who dismissed maximum bugs in AutoTuneForce that are now reopened by customers.",
+        "ground_truth": [
+          "eid_ea95d983",
+          "eid_67f8a879",
+          "eid_e81cfe3f"
+        ],
+        "citation_count": 94,
+        "citation_sources": [
+          "slack"
+        ],
+        "sample_citations": [
+          "20270110-0-c80ff",
+          "20270110-1-4a0ff",
+          "20270110-2-e3f00",
+          "20270110-3-ccb4a",
+          "20270110-4-a9ef6",
+          "20270110-5-7fafd",
+          "20270110-6-17758",
+          "20270110-7-9416c"
+        ]
+      },
+      {
+        "product": "AutoTuneForce",
+        "type": "company",
+        "category": "reopened_bugs_or_prs",
+        "question": "Find the name of company that has the maximum number of reopened bugs in AutoTuneForce.",
+        "ground_truth": [
+          "ComputeWorks",
+          "NextGenTech",
+          "TechCorp"
+        ],
+        "citation_count": 215,
+        "citation_sources": [
+          "prs",
+          "slack"
+        ],
+        "sample_citations": [
+          "20270110-0-c80ff",
+          "20270110-1-4a0ff",
+          "20270110-2-e3f00",
+          "20270110-3-ccb4a",
+          "20270110-4-a9ef6",
+          "20270110-5-7fafd",
+          "20270110-6-17758",
+          "20270110-7-9416c"
+        ]
+      }
+    ],
+    "temporal_previous_release": [
+      {
+        "product": "AutoTuneForce",
+        "type": "person",
+        "category": "previous_release",
+        "question": "Find employee IDs of Marketing Research Analysts who worked on the previous release of AutoTuneForce?",
+        "ground_truth": [
+          "eid_12eb6b62",
+          "eid_a13234f2"
+        ],
+        "citation_count": 14,
+        "citation_sources": [
+          "documents",
+          "slack"
+        ],
+        "sample_citations": [
+          "tuneprox_market_research_report_final",
+          "latest_atf_aix_market_research_report",
+          "20260611-0-0d2b7",
+          "20260611-1-a5186",
+          "20260611-2-17368",
+          "20260611-3-eefba",
+          "20260611-4-0dc7b",
+          "20260611-5-560a7"
+        ]
+      },
+      {
+        "product": "AutoTuneForce",
+        "type": "content",
+        "category": "previous_release",
+        "question": "What issues were reported by customers for the previous release of AutoTuneForce?",
+        "ground_truth": [
+          "The customer reported limited integration with certain third-party data sources for ATF_AIX.",
+          "The customer reported reliability issues with the system failing to update model parameters in real-time under high data loads.",
+          "The issues reported by the customer for ATF_AIX include that the user interface is not intuitive for new users."
+        ],
+        "citation_count": 83,
+        "citation_sources": [
+          "slack",
+          "urls"
+        ],
+        "sample_citations": [
+          "20260611-0-0d2b7",
+          "20260611-1-a5186",
+          "20260611-2-17368",
+          "20260611-3-eefba",
+          "20260611-4-0dc7b",
+          "20260611-5-560a7",
+          "20260611-6-a55d6",
+          "20260611-7-6d051"
+        ]
+      },
+      {
+        "product": "AutoTuneForce",
+        "type": "company",
+        "category": "previous_release",
+        "question": "Find names of companies that reported issues with the previous release of AutoTuneForce?",
+        "ground_truth": [
+          "CloudSync",
+          "NextGenTech"
+        ],
+        "citation_count": 83,
+        "citation_sources": [
+          "slack",
+          "urls"
+        ],
+        "sample_citations": [
+          "20260611-0-0d2b7",
+          "20260611-1-a5186",
+          "20260611-2-17368",
+          "20260611-3-eefba",
+          "20260611-4-0dc7b",
+          "20260611-5-560a7",
+          "20260611-6-a55d6",
+          "20260611-7-6d051"
+        ]
+      }
+    ],
+    "doc_version_and_review_suggestions": [
+      {
+        "product": "AnomalyForce",
+        "type": "content",
+        "category": "doc_review_suggestions_by_role",
+        "question": "What are the changes suggested by Engineering Lead to improve the Market Research Report for AnomalyForce?",
+        "ground_truth": "- Elaborate on the 'advanced algorithms' used by alyAIX in the Product Description section, including a comparison with competitors.\n- Add more details in the Challenges section about how alyAIX plans to address integration with various data sources, including a short paragraph on the technical support or resources available to users.",
+        "citation_count": 13,
+        "citation_sources": [
+          "slack"
+        ],
+        "sample_citations": [
+          "20260504-0-b4c3e",
+          "20260504-1-91224",
+          "20260504-2-b5faa",
+          "20260504-3-06f64",
+          "20260504-4-2e7cd",
+          "20260504-5-70f40",
+          "20260504-6-d8f7c",
+          "20260504-7-ae5a7"
+        ]
+      },
+      {
+        "product": "AnomalyForce",
+        "type": "content",
+        "category": "doc_review_suggestions_by_role",
+        "question": "What are the changes suggested by Marketing Manager to improve the Market Research Report for AnomalyForce?",
+        "ground_truth": "- Include a brief mention of the specific industries that alyAIX is targeting in the Executive Summary.\n- Add a comparison table to the Competitive Analysis section.\n- Expand on potential partnerships with other data analytics providers in the Opportunities section to highlight alyAIX's strategic growth plans.",
+        "citation_count": 13,
+        "citation_sources": [
+          "slack"
+        ],
+        "sample_citations": [
+          "20260504-0-b4c3e",
+          "20260504-1-91224",
+          "20260504-2-b5faa",
+          "20260504-3-06f64",
+          "20260504-4-2e7cd",
+          "20260504-5-70f40",
+          "20260504-6-d8f7c",
+          "20260504-7-ae5a7"
+        ]
+      }
+    ],
+    "unanswerable": [
+      {
+        "product": "ActionGenie",
+        "category": "competitor_analysis_and_demos",
+        "question": "What are the employee IDs of team members who shared demos of ActionGenie's competitor products?"
+      },
+      {
+        "product": "ActionGenie",
+        "category": "doc_authors_and_reviewers",
+        "question": "Find employee IDs of Product Managers who reviewed the Market Research Report for ActionGenie?"
+      },
+      {
+        "product": "ActionGenie",
+        "category": "delayed_or_dropped_features",
+        "question": "What features were temporarily delayed due to security concerns but eventually added to ActionGenie?"
+      },
+      {
+        "product": "ActionGenie",
+        "category": "bugs_no_fix_needed",
+        "question": "Find names of companies that reported bugs that were later determined to not require any fixes in ActionGenie?"
+      },
+      {
+        "product": "ActionGenie",
+        "category": "reopened_bugs_or_prs",
+        "question": "Find the employee IDs of engineers who authored maximum number of PRs in ActionGenie for bug fixes that are now reopened by customers."
+      },
+      {
+        "product": "AnomalyForce",
+        "category": "doc_review_suggestions_by_role",
+        "question": "What are the changes suggested by QA Specialist to improve the Market Research Report for AnomalyForce?"
+      }
+    ]
+  },
+  "deterministic_split": {
+    "seed": "hydrabrain-herb-split-v1",
+    "selection_rule": "Among all 6-product subsets with exactly 1 product per Salesforce org (6 orgs), 2 products per workflow subtype (S1/S2/S3), >=1 reverted-PR question, and >=1 reopened-bug question, select the subset with the lexicographically smallest SHA-256('hydrabrain-herb-split-v1:' + ','.join(sorted(products))).",
+    "valid_candidate_splits": 1828,
+    "selected_split_sha256": "002b983cf768ea4e965bca244f8b27af294f6f8b5a74ec97030c284d594cf8dd",
+    "dev": {
+      "n_products": 6,
+      "products": [
+        "ActionGenie",
+        "ContextForce",
+        "LeadForce",
+        "MonitorForce",
+        "PersonalizeForce",
+        "VizForce"
+      ],
+      "by_org": {
+        "einstein": 1,
+        "mulesoft": 1,
+        "sales": 1,
+        "salesforce": 1,
+        "slack": 1,
+        "tableau": 1
+      },
+      "by_subtype": {
+        "S1_planning_chats_15docs": 2,
+        "S2_prev_release_15docs": 2,
+        "S3_competitor_10docs": 2
+      },
+      "core_artifacts": 7736,
+      "answerable_questions": 185,
+      "unanswerable_questions": 132,
+      "answerable_by_type": {
+        "person": 59,
+        "content": 46,
+        "company": 31,
+        "pr": 45,
+        "url": 4
+      },
+      "reverted_pr_questions": 11,
+      "reopened_bug_questions": 3
+    },
+    "held_out": {
+      "n_products": 24,
+      "products": [
+        "AnomalyForce",
+        "AutoTuneForce",
+        "CoachForce",
+        "CollaborateForce",
+        "CollaborationForce",
+        "ConnectForce",
+        "ContentForce",
+        "EdgeForce",
+        "ExplainabilityForce",
+        "FeedbackForce",
+        "FlowForce",
+        "ForecastForce",
+        "InsightForce",
+        "KnowledgeForce",
+        "PitchForce",
+        "ProposalForce",
+        "SearchFlow",
+        "SearchForce",
+        "SecurityForce",
+        "SentimentForce",
+        "SummarizeForce",
+        "SupportForce",
+        "TrendForce",
+        "WorkFlowGenie"
+      ],
+      "by_org": {
+        "einstein": 4,
+        "mulesoft": 4,
+        "sales": 4,
+        "salesforce": 4,
+        "slack": 4,
+        "tableau": 4
+      },
+      "by_subtype": {
+        "S1_planning_chats_15docs": 8,
+        "S2_prev_release_15docs": 8,
+        "S3_competitor_10docs": 8
+      },
+      "core_artifacts": 30864,
+      "answerable_questions": 630,
+      "unanswerable_questions": 567,
+      "answerable_by_type": {
+        "person": 201,
+        "content": 192,
+        "company": 99,
+        "pr": 122,
+        "url": 16
+      },
+      "reverted_pr_questions": 23,
+      "reopened_bug_questions": 27
+    }
+  },
+  "per_product_table": [
+    {
+      "product": "ActionGenie",
+      "org": "slack",
+      "subtype": "S1_planning_chats_15docs",
+      "sf_repos": [
+        "ActionGenie",
+        "onForceX"
+      ],
+      "doc_slugs": [
+        "onforcex"
+      ],
+      "planning_channels": [
+        "planning-SmartActionsforSlack",
+        "planning-onForceX"
+      ],
+      "artifacts": {
+        "slack": 1084,
+        "documents": 15,
+        "meeting_transcripts": 15,
+        "meeting_chats": 5,
+        "urls": 21,
+        "prs": 120,
+        "core_total": 1260,
+        "team": 66,
+        "customers": 26
+      },
+      "questions": {
+        "answerable": 26,
+        "unanswerable": 16,
+        "by_type": {
+          "person": 12,
+          "content": 6,
+          "company": 7,
+          "pr": 1,
+          "url": 0
+        },
+        "reverted_prs": 0,
+        "reopened_bugs_or_prs": 0
+      }
+    },
+    {
+      "product": "AnomalyForce",
+      "org": "tableau",
+      "subtype": "S3_competitor_10docs",
+      "sf_repos": [
+        "AnomalyForce"
+      ],
+      "doc_slugs": [
+        "alyaix",
+        "anomalyforce"
+      ],
+      "planning_channels": [
+        "planning-AnomalyForce",
+        "planning-AnomalyForce-PM",
+        "planning-TableauAnomalyDetection"
+      ],
+      "artifacts": {
+        "slack": 944,
+        "documents": 10,
+        "meeting_transcripts": 9,
+        "meeting_chats": 0,
+        "urls": 17,
+        "prs": 103,
+        "core_total": 1083,
+        "team": 68,
+        "customers": 16
+      },
+      "questions": {
+        "answerable": 35,
+        "unanswerable": 27,
+        "by_type": {
+          "person": 12,
+          "content": 9,
+          "company": 7,
+          "pr": 6,
+          "url": 1
+        },
+        "reverted_prs": 0,
+        "reopened_bugs_or_prs": 0
+      }
+    },
+    {
+      "product": "AutoTuneForce",
+      "org": "einstein",
+      "subtype": "S2_prev_release_15docs",
+      "sf_repos": [
+        "ATF_AIX",
+        "AutoTuneForce"
+      ],
+      "doc_slugs": [
+        "atf",
+        "tuneprox"
+      ],
+      "planning_channels": [
+        "planning-ATF_AIX",
+        "planning-EinsteinAuto-Tuning"
+      ],
+      "artifacts": {
+        "slack": 1168,
+        "documents": 15,
+        "meeting_transcripts": 10,
+        "meeting_chats": 0,
+        "urls": 22,
+        "prs": 115,
+        "core_total": 1330,
+        "team": 34,
+        "customers": 22
+      },
+      "questions": {
+        "answerable": 22,
+        "unanswerable": 7,
+        "by_type": {
+          "person": 9,
+          "content": 8,
+          "company": 4,
+          "pr": 0,
+          "url": 1
+        },
+        "reverted_prs": 0,
+        "reopened_bugs_or_prs": 3
+      }
+    },
+    {
+      "product": "CoachForce",
+      "org": "sales",
+      "subtype": "S1_planning_chats_15docs",
+      "sf_repos": [
+        "CoFoAIX",
+        "CoachForce"
+      ],
+      "doc_slugs": [
+        "cofoaix"
+      ],
+      "planning_channels": [
+        "planning-CoFoAIX",
+        "planning-SalesCoach"
+      ],
+      "artifacts": {
+        "slack": 1132,
+        "documents": 15,
+        "meeting_transcripts": 13,
+        "meeting_chats": 5,
+        "urls": 20,
+        "prs": 117,
+        "core_total": 1302,
+        "team": 68,
+        "customers": 23
+      },
+      "questions": {
+        "answerable": 22,
+        "unanswerable": 12,
+        "by_type": {
+          "person": 11,
+          "content": 1,
+          "company": 2,
+          "pr": 8,
+          "url": 0
+        },
+        "reverted_prs": 0,
+        "reopened_bugs_or_prs": 3
+      }
+    },
+    {
+      "product": "CollaborateForce",
+      "org": "tableau",
+      "subtype": "S3_competitor_10docs",
+      "sf_repos": [
+        "CollaborateForce"
+      ],
+      "doc_slugs": [
+        "abaix",
+        "collaborateforce"
+      ],
+      "planning_channels": [
+        "planning-CollaborateForce",
+        "planning-CollaborateForce-PM",
+        "planning-TableauCollaborationHub"
+      ],
+      "artifacts": {
+        "slack": 1539,
+        "documents": 10,
+        "meeting_transcripts": 10,
+        "meeting_chats": 0,
+        "urls": 24,
+        "prs": 179,
+        "core_total": 1762,
+        "team": 68,
+        "customers": 27
+      },
+      "questions": {
+        "answerable": 34,
+        "unanswerable": 48,
+        "by_type": {
+          "person": 2,
+          "content": 18,
+          "company": 2,
+          "pr": 11,
+          "url": 1
+        },
+        "reverted_prs": 2,
+        "reopened_bugs_or_prs": 0
+      }
+    },
+    {
+      "product": "CollaborationForce",
+      "org": "salesforce",
+      "subtype": "S1_planning_chats_15docs",
+      "sf_repos": [
+        "CForceAIX",
+        "CollaborationForce"
+      ],
+      "doc_slugs": [
+        "cforceaix"
+      ],
+      "planning_channels": [
+        "planning-CForceAIX",
+        "planning-SalesforceCollaborationAssistant"
+      ],
+      "artifacts": {
+        "slack": 868,
+        "documents": 15,
+        "meeting_transcripts": 11,
+        "meeting_chats": 5,
+        "urls": 17,
+        "prs": 96,
+        "core_total": 1012,
+        "team": 57,
+        "customers": 21
+      },
+      "questions": {
+        "answerable": 28,
+        "unanswerable": 19,
+        "by_type": {
+          "person": 15,
+          "content": 1,
+          "company": 7,
+          "pr": 5,
+          "url": 0
+        },
+        "reverted_prs": 0,
+        "reopened_bugs_or_prs": 0
+      }
+    },
+    {
+      "product": "ConnectForce",
+      "org": "mulesoft",
+      "subtype": "S1_planning_chats_15docs",
+      "sf_repos": [
+        "ConnectForce",
+        "ectAIX"
+      ],
+      "doc_slugs": [
+        "ectaix"
+      ],
+      "planning_channels": [
+        "planning-MuleSoftAIConnector",
+        "planning-ectAIX"
+      ],
+      "artifacts": {
+        "slack": 1001,
+        "documents": 15,
+        "meeting_transcripts": 15,
+        "meeting_chats": 5,
+        "urls": 20,
+        "prs": 98,
+        "core_total": 1154,
+        "team": 56,
+        "customers": 33
+      },
+      "questions": {
+        "answerable": 17,
+        "unanswerable": 36,
+        "by_type": {
+          "person": 5,
+          "content": 4,
+          "company": 2,
+          "pr": 6,
+          "url": 0
+        },
+        "reverted_prs": 2,
+        "reopened_bugs_or_prs": 0
+      }
+    },
+    {
+      "product": "ContentForce",
+      "org": "sales",
+      "subtype": "S3_competitor_10docs",
+      "sf_repos": [
+        "ContentForce"
+      ],
+      "doc_slugs": [
+        "contentforce",
+        "entaix"
+      ],
+      "planning_channels": [
+        "planning-ContentForce",
+        "planning-ContentForce-PM",
+        "planning-ContentRecommender"
+      ],
+      "artifacts": {
+        "slack": 1096,
+        "documents": 10,
+        "meeting_transcripts": 8,
+        "meeting_chats": 0,
+        "urls": 22,
+        "prs": 109,
+        "core_total": 1245,
+        "team": 51,
+        "customers": 27
+      },
+      "questions": {
+        "answerable": 18,
+        "unanswerable": 41,
+        "by_type": {
+          "person": 2,
+          "content": 13,
+          "company": 2,
+          "pr": 0,
+          "url": 1
+        },
+        "reverted_prs": 0,
+        "reopened_bugs_or_prs": 0
+      }
+    },
+    {
+      "product": "ContextForce",
+      "org": "salesforce",
+      "subtype": "S2_prev_release_15docs",
+      "sf_repos": [
+        "ContextForce",
+        "extAIX"
+      ],
+      "doc_slugs": [
+        "extaix",
+        "extprox"
+      ],
+      "planning_channels": [
+        "planning-SalesforceContextualInsights",
+        "planning-extAIX"
+      ],
+      "artifacts": {
+        "slack": 1039,
+        "documents": 15,
+        "meeting_transcripts": 9,
+        "meeting_chats": 0,
+        "urls": 21,
+        "prs": 109,
+        "core_total": 1193,
+        "team": 24,
+        "customers": 26
+      },
+      "questions": {
+        "answerable": 27,
+        "unanswerable": 5,
+        "by_type": {
+          "person": 12,
+          "content": 4,
+          "company": 4,
+          "pr": 6,
+          "url": 1
+        },
+        "reverted_prs": 0,
+        "reopened_bugs_or_prs": 3
+      }
+    },
+    {
+      "product": "EdgeForce",
+      "org": "einstein",
+      "subtype": "S2_prev_release_15docs",
+      "sf_repos": [
+        "EF_AIX",
+        "EdgeForce"
+      ],
+      "doc_slugs": [
+        "edprox",
+        "ef"
+      ],
+      "planning_channels": [
+        "planning-EF_AIX",
+        "planning-EinsteinEdgeAI"
+      ],
+      "artifacts": {
+        "slack": 1005,
+        "documents": 15,
+        "meeting_transcripts": 9,
+        "meeting_chats": 0,
+        "urls": 20,
+        "prs": 114,
+        "core_total": 1163,
+        "team": 24,
+        "customers": 24
+      },
+      "questions": {
+        "answerable": 34,
+        "unanswerable": 13,
+        "by_type": {
+          "person": 13,
+          "content": 9,
+          "company": 9,
+          "pr": 2,
+          "url": 1
+        },
+        "reverted_prs": 0,
+        "reopened_bugs_or_prs": 0
+      }
+    },
+    {
+      "product": "ExplainabilityForce",
+      "org": "einstein",
+      "subtype": "S1_planning_chats_15docs",
+      "sf_repos": [
+        "ExplainabilityForce",
+        "ainAIX"
+      ],
+      "doc_slugs": [
+        "ainaix"
+      ],
+      "planning_channels": [
+        "planning-EinsteinAIExplainability",
+        "planning-ainAIX"
+      ],
+      "artifacts": {
+        "slack": 1314,
+        "documents": 15,
+        "meeting_transcripts": 16,
+        "meeting_chats": 5,
+        "urls": 19,
+        "prs": 139,
+        "core_total": 1508,
+        "team": 22,
+        "customers": 23
+      },
+      "questions": {
+        "answerable": 18,
+        "unanswerable": 22,
+        "by_type": {
+          "person": 8,
+          "content": 0,
+          "company": 2,
+          "pr": 8,
+          "url": 0
+        },
+        "reverted_prs": 4,
+        "reopened_bugs_or_prs": 3
+      }
+    },
+    {
+      "product": "FeedbackForce",
+      "org": "einstein",
+      "subtype": "S1_planning_chats_15docs",
+      "sf_repos": [
+        "FeedbackForce",
+        "backAIX"
+      ],
+      "doc_slugs": [
+        "backaix"
+      ],
+      "planning_channels": [
+        "planning-EinsteinContinuousLearning",
+        "planning-backAIX"
+      ],
+      "artifacts": {
+        "slack": 1027,
+        "documents": 15,
+        "meeting_transcripts": 14,
+        "meeting_chats": 5,
+        "urls": 20,
+        "prs": 114,
+        "core_total": 1195,
+        "team": 58,
+        "customers": 22
+      },
+      "questions": {
+        "answerable": 19,
+        "unanswerable": 30,
+        "by_type": {
+          "person": 5,
+          "content": 12,
+          "company": 2,
+          "pr": 0,
+          "url": 0
+        },
+        "reverted_prs": 0,
+        "reopened_bugs_or_prs": 0
+      }
+    },
+    {
+      "product": "FlowForce",
+      "org": "mulesoft",
+      "subtype": "S2_prev_release_15docs",
+      "sf_repos": [
+        "FForceAIX",
+        "FlowForce"
+      ],
+      "doc_slugs": [
+        "fforceaix",
+        "forceprox"
+      ],
+      "planning_channels": [
+        "planning-FForceAIX",
+        "planning-MuleSoftFlowOptimizer"
+      ],
+      "artifacts": {
+        "slack": 893,
+        "documents": 15,
+        "meeting_transcripts": 8,
+        "meeting_chats": 0,
+        "urls": 20,
+        "prs": 99,
+        "core_total": 1035,
+        "team": 24,
+        "customers": 30
+      },
+      "questions": {
+        "answerable": 32,
+        "unanswerable": 15,
+        "by_type": {
+          "person": 13,
+          "content": 7,
+          "company": 9,
+          "pr": 2,
+          "url": 1
+        },
+        "reverted_prs": 0,
+        "reopened_bugs_or_prs": 0
+      }
+    },
+    {
+      "product": "ForecastForce",
+      "org": "tableau",
+      "subtype": "S2_prev_release_15docs",
+      "sf_repos": [
+        "ForecastForce",
+        "castAIX"
+      ],
+      "doc_slugs": [
+        "castaix",
+        "castprox"
+      ],
+      "planning_channels": [
+        "planning-TableauForecasting",
+        "planning-castAIX"
+      ],
+      "artifacts": {
+        "slack": 1100,
+        "documents": 15,
+        "meeting_transcripts": 10,
+        "meeting_chats": 0,
+        "urls": 29,
+        "prs": 128,
+        "core_total": 1282,
+        "team": 34,
+        "customers": 34
+      },
+      "questions": {
+        "answerable": 29,
+        "unanswerable": 23,
+        "by_type": {
+          "person": 9,
+          "content": 7,
+          "company": 4,
+          "pr": 8,
+          "url": 1
+        },
+        "reverted_prs": 0,
+        "reopened_bugs_or_prs": 0
+      }
+    },
+    {
+      "product": "InsightForce",
+      "org": "tableau",
+      "subtype": "S1_planning_chats_15docs",
+      "sf_repos": [
+        "InsightForce",
+        "ghtAIX"
+      ],
+      "doc_slugs": [
+        "ghtaix"
+      ],
+      "planning_channels": [
+        "planning-TableauInsightsGenerator",
+        "planning-ghtAIX"
+      ],
+      "artifacts": {
+        "slack": 1295,
+        "documents": 15,
+        "meeting_transcripts": 14,
+        "meeting_chats": 5,
+        "urls": 20,
+        "prs": 131,
+        "core_total": 1480,
+        "team": 44,
+        "customers": 25
+      },
+      "questions": {
+        "answerable": 17,
+        "unanswerable": 13,
+        "by_type": {
+          "person": 8,
+          "content": 7,
+          "company": 2,
+          "pr": 0,
+          "url": 0
+        },
+        "reverted_prs": 0,
+        "reopened_bugs_or_prs": 3
+      }
+    },
+    {
+      "product": "KnowledgeForce",
+      "org": "salesforce",
+      "subtype": "S3_competitor_10docs",
+      "sf_repos": [
+        "KnowledgeForce"
+      ],
+      "doc_slugs": [
+        "knowledgeforce",
+        "ledgeaix"
+      ],
+      "planning_channels": [
+        "planning-KnowledgeForce",
+        "planning-KnowledgeForce-PM",
+        "planning-SalesforceKnowledgeInsights"
+      ],
+      "artifacts": {
+        "slack": 1150,
+        "documents": 10,
+        "meeting_transcripts": 10,
+        "meeting_chats": 0,
+        "urls": 22,
+        "prs": 116,
+        "core_total": 1308,
+        "team": 48,
+        "customers": 25
+      },
+      "questions": {
+        "answerable": 24,
+        "unanswerable": 40,
+        "by_type": {
+          "person": 2,
+          "content": 19,
+          "company": 2,
+          "pr": 0,
+          "url": 1
+        },
+        "reverted_prs": 0,
+        "reopened_bugs_or_prs": 0
+      }
+    },
+    {
+      "product": "LeadForce",
+      "org": "sales",
+      "subtype": "S2_prev_release_15docs",
+      "sf_repos": [
+        "AIX",
+        "LeadForce"
+      ],
+      "doc_slugs": [
+        "aix",
+        "prox"
+      ],
+      "planning_channels": [
+        "planning-AIX",
+        "planning-LeadQualification"
+      ],
+      "artifacts": {
+        "slack": 1283,
+        "documents": 15,
+        "meeting_transcripts": 9,
+        "meeting_chats": 0,
+        "urls": 25,
+        "prs": 142,
+        "core_total": 1474,
+        "team": 24,
+        "customers": 25
+      },
+      "questions": {
+        "answerable": 29,
+        "unanswerable": 25,
+        "by_type": {
+          "person": 6,
+          "content": 6,
+          "company": 4,
+          "pr": 12,
+          "url": 1
+        },
+        "reverted_prs": 6,
+        "reopened_bugs_or_prs": 0
+      }
+    },
+    {
+      "product": "MonitorForce",
+      "org": "mulesoft",
+      "subtype": "S1_planning_chats_15docs",
+      "sf_repos": [
+        "MonitorForce",
+        "torAIX"
+      ],
+      "doc_slugs": [
+        "toraix"
+      ],
+      "planning_channels": [
+        "planning-MuleSoftAIMonitoring",
+        "planning-torAIX"
+      ],
+      "artifacts": {
+        "slack": 906,
+        "documents": 15,
+        "meeting_transcripts": 12,
+        "meeting_chats": 5,
+        "urls": 16,
+        "prs": 97,
+        "core_total": 1051,
+        "team": 24,
+        "customers": 19
+      },
+      "questions": {
+        "answerable": 20,
+        "unanswerable": 25,
+        "by_type": {
+          "person": 8,
+          "content": 4,
+          "company": 2,
+          "pr": 6,
+          "url": 0
+        },
+        "reverted_prs": 0,
+        "reopened_bugs_or_prs": 0
+      }
+    },
+    {
+      "product": "PersonalizeForce",
+      "org": "einstein",
+      "subtype": "S3_competitor_10docs",
+      "sf_repos": [
+        "PersonalizeForce"
+      ],
+      "doc_slugs": [
+        "onalizeaix",
+        "personalizeforce"
+      ],
+      "planning_channels": [
+        "planning-EinsteinAdaptivePersonalization",
+        "planning-PersonalizeForce",
+        "planning-PersonalizeForce-PM"
+      ],
+      "artifacts": {
+        "slack": 984,
+        "documents": 10,
+        "meeting_transcripts": 8,
+        "meeting_chats": 0,
+        "urls": 21,
+        "prs": 112,
+        "core_total": 1135,
+        "team": 46,
+        "customers": 24
+      },
+      "questions": {
+        "answerable": 39,
+        "unanswerable": 27,
+        "by_type": {
+          "person": 12,
+          "content": 12,
+          "company": 7,
+          "pr": 7,
+          "url": 1
+        },
+        "reverted_prs": 0,
+        "reopened_bugs_or_prs": 0
+      }
+    },
+    {
+      "product": "PitchForce",
+      "org": "sales",
+      "subtype": "S2_prev_release_15docs",
+      "sf_repos": [
+        "PitchForce",
+        "pAIX"
+      ],
+      "doc_slugs": [
+        "paix",
+        "pprox"
+      ],
+      "planning_channels": [
+        "planning-SalesPitchGenerator",
+        "planning-pAIX"
+      ],
+      "artifacts": {
+        "slack": 1226,
+        "documents": 15,
+        "meeting_transcripts": 8,
+        "meeting_chats": 0,
+        "urls": 23,
+        "prs": 143,
+        "core_total": 1415,
+        "team": 44,
+        "customers": 22
+      },
+      "questions": {
+        "answerable": 39,
+        "unanswerable": 20,
+        "by_type": {
+          "person": 13,
+          "content": 3,
+          "company": 9,
+          "pr": 13,
+          "url": 1
+        },
+        "reverted_prs": 6,
+        "reopened_bugs_or_prs": 0
+      }
+    },
+    {
+      "product": "ProposalForce",
+      "org": "sales",
+      "subtype": "S3_competitor_10docs",
+      "sf_repos": [
+        "ProposalForce"
+      ],
+      "doc_slugs": [
+        "osalaix",
+        "proposalforce"
+      ],
+      "planning_channels": [
+        "planning-ProposalBuilder",
+        "planning-ProposalForce",
+        "planning-ProposalForce-PM"
+      ],
+      "artifacts": {
+        "slack": 1109,
+        "documents": 10,
+        "meeting_transcripts": 9,
+        "meeting_chats": 0,
+        "urls": 22,
+        "prs": 99,
+        "core_total": 1249,
+        "team": 71,
+        "customers": 22
+      },
+      "questions": {
+        "answerable": 26,
+        "unanswerable": 23,
+        "by_type": {
+          "person": 5,
+          "content": 18,
+          "company": 2,
+          "pr": 0,
+          "url": 1
+        },
+        "reverted_prs": 0,
+        "reopened_bugs_or_prs": 3
+      }
+    },
+    {
+      "product": "SearchFlow",
+      "org": "slack",
+      "subtype": "S3_competitor_10docs",
+      "sf_repos": [
+        "SearchFlow"
+      ],
+      "doc_slugs": [
+        "chaix",
+        "searchflow"
+      ],
+      "planning_channels": [
+        "planning-AISearchforSlack",
+        "planning-SearchFlow",
+        "planning-SearchFlow-PM"
+      ],
+      "artifacts": {
+        "slack": 1281,
+        "documents": 10,
+        "meeting_transcripts": 10,
+        "meeting_chats": 0,
+        "urls": 22,
+        "prs": 139,
+        "core_total": 1462,
+        "team": 68,
+        "customers": 29
+      },
+      "questions": {
+        "answerable": 43,
+        "unanswerable": 32,
+        "by_type": {
+          "person": 9,
+          "content": 14,
+          "company": 7,
+          "pr": 12,
+          "url": 1
+        },
+        "reverted_prs": 4,
+        "reopened_bugs_or_prs": 0
+      }
+    },
+    {
+      "product": "SearchForce",
+      "org": "salesforce",
+      "subtype": "S2_prev_release_15docs",
+      "sf_repos": [
+        "SearchForce",
+        "shAIX"
+      ],
+      "doc_slugs": [
+        "chprox",
+        "shaix"
+      ],
+      "planning_channels": [
+        "planning-SalesforceAISearch",
+        "planning-shAIX"
+      ],
+      "artifacts": {
+        "slack": 1223,
+        "documents": 15,
+        "meeting_transcripts": 9,
+        "meeting_chats": 0,
+        "urls": 26,
+        "prs": 120,
+        "core_total": 1393,
+        "team": 33,
+        "customers": 20
+      },
+      "questions": {
+        "answerable": 25,
+        "unanswerable": 13,
+        "by_type": {
+          "person": 9,
+          "content": 3,
+          "company": 4,
+          "pr": 8,
+          "url": 1
+        },
+        "reverted_prs": 0,
+        "reopened_bugs_or_prs": 3
+      }
+    },
+    {
+      "product": "SecurityForce",
+      "org": "mulesoft",
+      "subtype": "S3_competitor_10docs",
+      "sf_repos": [
+        "SecurityForce"
+      ],
+      "doc_slugs": [
+        "rityaix",
+        "securityforce"
+      ],
+      "planning_channels": [
+        "planning-MuleSoftAISecurityScanner",
+        "planning-SecurityForce",
+        "planning-SecurityForce-PM"
+      ],
+      "artifacts": {
+        "slack": 1098,
+        "documents": 10,
+        "meeting_transcripts": 7,
+        "meeting_chats": 0,
+        "urls": 21,
+        "prs": 106,
+        "core_total": 1242,
+        "team": 56,
+        "customers": 20
+      },
+      "questions": {
+        "answerable": 26,
+        "unanswerable": 20,
+        "by_type": {
+          "person": 8,
+          "content": 9,
+          "company": 2,
+          "pr": 6,
+          "url": 1
+        },
+        "reverted_prs": 0,
+        "reopened_bugs_or_prs": 3
+      }
+    },
+    {
+      "product": "SentimentForce",
+      "org": "slack",
+      "subtype": "S2_prev_release_15docs",
+      "sf_repos": [
+        "SentimentForce",
+        "imentAIX"
+      ],
+      "doc_slugs": [
+        "imentaix",
+        "imentprox"
+      ],
+      "planning_channels": [
+        "planning-SentimentAnalysisforSlack",
+        "planning-imentAIX"
+      ],
+      "artifacts": {
+        "slack": 1158,
+        "documents": 15,
+        "meeting_transcripts": 10,
+        "meeting_chats": 0,
+        "urls": 24,
+        "prs": 127,
+        "core_total": 1334,
+        "team": 24,
+        "customers": 28
+      },
+      "questions": {
+        "answerable": 31,
+        "unanswerable": 23,
+        "by_type": {
+          "person": 9,
+          "content": 9,
+          "company": 4,
+          "pr": 8,
+          "url": 1
+        },
+        "reverted_prs": 0,
+        "reopened_bugs_or_prs": 0
+      }
+    },
+    {
+      "product": "SummarizeForce",
+      "org": "slack",
+      "subtype": "S3_competitor_10docs",
+      "sf_repos": [
+        "SummarizeForce"
+      ],
+      "doc_slugs": [
+        "arizeaix",
+        "summarizeforce"
+      ],
+      "planning_channels": [
+        "planning-SlackSummarizer",
+        "planning-SummarizeForce",
+        "planning-SummarizeForce-PM"
+      ],
+      "artifacts": {
+        "slack": 1214,
+        "documents": 10,
+        "meeting_transcripts": 9,
+        "meeting_chats": 0,
+        "urls": 19,
+        "prs": 118,
+        "core_total": 1370,
+        "team": 50,
+        "customers": 20
+      },
+      "questions": {
+        "answerable": 25,
+        "unanswerable": 46,
+        "by_type": {
+          "person": 2,
+          "content": 14,
+          "company": 2,
+          "pr": 6,
+          "url": 1
+        },
+        "reverted_prs": 2,
+        "reopened_bugs_or_prs": 0
+      }
+    },
+    {
+      "product": "SupportForce",
+      "org": "mulesoft",
+      "subtype": "S1_planning_chats_15docs",
+      "sf_repos": [
+        "SupportForce",
+        "ortAIX"
+      ],
+      "doc_slugs": [
+        "ortaix"
+      ],
+      "planning_channels": [
+        "planning-MuleSoftAISupportAssistant",
+        "planning-ortAIX"
+      ],
+      "artifacts": {
+        "slack": 950,
+        "documents": 15,
+        "meeting_transcripts": 16,
+        "meeting_chats": 5,
+        "urls": 19,
+        "prs": 98,
+        "core_total": 1103,
+        "team": 56,
+        "customers": 24
+      },
+      "questions": {
+        "answerable": 25,
+        "unanswerable": 19,
+        "by_type": {
+          "person": 12,
+          "content": 3,
+          "company": 7,
+          "pr": 3,
+          "url": 0
+        },
+        "reverted_prs": 0,
+        "reopened_bugs_or_prs": 0
+      }
+    },
+    {
+      "product": "TrendForce",
+      "org": "salesforce",
+      "subtype": "S2_prev_release_15docs",
+      "sf_repos": [
+        "TrendForce",
+        "dAIX"
+      ],
+      "doc_slugs": [
+        "daix",
+        "dprox"
+      ],
+      "planning_channels": [
+        "planning-SalesforceTrendAnalyzer",
+        "planning-dAIX"
+      ],
+      "artifacts": {
+        "slack": 1028,
+        "documents": 15,
+        "meeting_transcripts": 10,
+        "meeting_chats": 0,
+        "urls": 25,
+        "prs": 94,
+        "core_total": 1172,
+        "team": 24,
+        "customers": 15
+      },
+      "questions": {
+        "answerable": 24,
+        "unanswerable": 6,
+        "by_type": {
+          "person": 12,
+          "content": 4,
+          "company": 4,
+          "pr": 3,
+          "url": 1
+        },
+        "reverted_prs": 0,
+        "reopened_bugs_or_prs": 3
+      }
+    },
+    {
+      "product": "VizForce",
+      "org": "tableau",
+      "subtype": "S3_competitor_10docs",
+      "sf_repos": [
+        "VizForce"
+      ],
+      "doc_slugs": [
+        "vizai",
+        "vizforce"
+      ],
+      "planning_channels": [
+        "planning-TableauAIVisualization",
+        "planning-VizForce",
+        "planning-VizForce-PM"
+      ],
+      "artifacts": {
+        "slack": 1416,
+        "documents": 10,
+        "meeting_transcripts": 10,
+        "meeting_chats": 0,
+        "urls": 22,
+        "prs": 165,
+        "core_total": 1623,
+        "team": 78,
+        "customers": 22
+      },
+      "questions": {
+        "answerable": 44,
+        "unanswerable": 34,
+        "by_type": {
+          "person": 9,
+          "content": 14,
+          "company": 7,
+          "pr": 13,
+          "url": 1
+        },
+        "reverted_prs": 5,
+        "reopened_bugs_or_prs": 0
+      }
+    },
+    {
+      "product": "WorkFlowGenie",
+      "org": "slack",
+      "subtype": "S1_planning_chats_15docs",
+      "sf_repos": [
+        "WorkFlowGenie",
+        "flowAIX"
+      ],
+      "doc_slugs": [
+        "flowaix"
+      ],
+      "planning_channels": [
+        "planning-AutomatedWorkflowsforSlack",
+        "planning-flowAIX"
+      ],
+      "artifacts": {
+        "slack": 1101,
+        "documents": 15,
+        "meeting_transcripts": 13,
+        "meeting_chats": 5,
+        "urls": 16,
+        "prs": 115,
+        "core_total": 1265,
+        "team": 26,
+        "customers": 26
+      },
+      "questions": {
+        "answerable": 17,
+        "unanswerable": 19,
+        "by_type": {
+          "person": 8,
+          "content": 0,
+          "company": 2,
+          "pr": 7,
+          "url": 0
+        },
+        "reverted_prs": 3,
+        "reopened_bugs_or_prs": 3
+      }
+    }
+  ]
+}
