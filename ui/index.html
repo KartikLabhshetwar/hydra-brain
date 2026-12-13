@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HydraBrain — Verifiable Company Brain on HydraDB + SelfGraph</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --panel: #111622;
+      --panel-2: #171e2e;
+      --border: #232d42;
+      --text: #e6ecf5;
+      --muted: #8b9bb4;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans);
+      line-height: 1.5; -webkit-font-smoothing: antialiased;
+    }
+    header {
+      border-bottom: 1px solid var(--border); padding: 14px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      background: rgba(17,22,34,0.92); position: sticky; top: 0; z-index: 20; backdrop-filter: blur(8px);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 32px; height: 32px; border-radius: 8px; background: #0f172a; border: 1px solid var(--accent);
+      display: grid; place-items: center; font-family: var(--mono); font-weight: 700; color: var(--accent);
+    }
+    .brand h1 { font-size: 16px; margin: 0; letter-spacing: -0.02em; }
+    .brand span { font-size: 12px; color: var(--muted); display: block; }
+    .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    select, input, button {
+      font-family: inherit; font-size: 13px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--text); padding: 7px 11px;
+    }
+    button { cursor: pointer; font-weight: 600; transition: border-color 0.15s, background 0.15s; }
+    button.primary { background: var(--accent); color: #06121f; border-color: var(--accent); }
+    button.primary:hover { filter: brightness(1.08); }
+    button.ghost:hover { border-color: var(--accent); }
+    .badge {
+      font-family: var(--mono); font-size: 11px; padding: 3px 8px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--panel-2); color: var(--muted);
+    }
+    .badge.ok { color: var(--green); border-color: rgba(34,197,94,0.4); background: rgba(34,197,94,0.1); }
+    .badge.warn { color: var(--amber); border-color: rgba(245,158,11,0.4); background: rgba(245,158,11,0.1); }
+    .badge.err { color: var(--red); border-color: rgba(239,68,68,0.4); background: rgba(239,68,68,0.1); }
+    main { max-width: 1340px; margin: 0 auto; padding: 20px 24px 56px; display: grid; gap: 18px; }
+    .tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .tab { background: transparent; border: 1px solid transparent; color: var(--muted); padding: 6px 12px; }
+    .tab.active { background: var(--panel-2); border-color: var(--border); color: var(--text); }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px;
+    }
+    .card h2 { font-size: 14px; margin: 0 0 12px; color: var(--text); display: flex; align-items: center; justify-content: space-between; }
+    .query-bar { display: flex; gap: 10px; }
+    .query-bar input { flex: 1; padding: 10px 13px; font-size: 14px; }
+    .presets { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .preset { font-size: 12px; padding: 5px 10px; background: var(--panel-2); color: var(--muted); }
+    .preset:hover { color: var(--text); border-color: var(--accent); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    @media (max-width: 960px) { .grid-2, .grid-4 { grid-template-columns: 1fr; } }
+    .kpi { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
+    .kpi .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .kpi .val { font-size: 24px; font-weight: 700; font-family: var(--mono); margin-top: 4px; }
+    .kpi .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .pills { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+    .pill {
+      font-family: var(--mono); font-size: 11px; padding: 3px 7px; border-radius: 5px;
+      background: #0d1320; border: 1px solid var(--border); color: var(--accent);
+    }
+    .graph-box {
+      width: 100%; height: 340px; background: #080b10; border: 1px solid var(--border);
+      border-radius: 8px; overflow: hidden; position: relative;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+    td.num, th.num { text-align: right; font-family: var(--mono); }
+    .bar-wrap { height: 8px; background: #0d1320; border-radius: 99px; overflow: hidden; margin-top: 4px; }
+    .bar-fill { height: 100%; border-radius: 99px; background: var(--accent); }
+    .bar-fill.green { background: var(--green); }
+    .bar-fill.amber { background: var(--amber); }
+    pre {
+      margin: 0; background: #080b10; border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px; font-family: var(--mono); font-size: 12px; overflow: auto; max-height: 240px; color: #c7d4e8;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">HB</div>
+      <div>
+        <h1>HydraBrain Studio</h1>
+        <span>HydraDB v0.5.0 + SelfGraph v0.3.0 · Salesforce/HERB Verifiable Company Brain</span>
+      </div>
+    </div>
+    <div class="controls">
+      <select id="productSelect">
+        <option value="ActionGenie">ActionGenie (dev)</option>
+        <option value="ContextForce">ContextForce (dev)</option>
+        <option value="LeadForce">LeadForce (dev)</option>
+        <option value="MonitorForce">MonitorForce (dev)</option>
+        <option value="PersonalizeForce">PersonalizeForce (dev)</option>
+        <option value="VizForce">VizForce (dev)</option>
+      </select>
+      <input id="asOfInput" type="date" title="Bitemporal as_of date filter" />
+      <span id="healthBadge" class="badge ok">HydraDB Live</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('explorer', this)">Live Evidence Explorer</button>
+      <button class="tab" onclick="switchTab('benchmark', this)">make eval Benchmark</button>
+      <button class="tab" onclick="switchTab('timeline', this)">Bitemporal Supersession</button>
+    </div>
+
+    <section id="tab-explorer" class="view">
+      <div class="card">
+        <h2>Ask the Company Brain <span class="badge">Parameterized Read-Only HydraDB Tools · Zero Free-Form Cypher</span></h2>
+        <div class="query-bar">
+          <input id="queryInput" value="Find employee IDs of the authors and key reviewers of the Market Research Report for the ActionGenie product?" />
+          <button class="primary" onclick="runQuery()">Trace Evidence Path</button>
+        </div>
+        <div class="presets">
+          <button class="preset" onclick="setPreset('Find employee IDs of the authors and key reviewers of the Market Research Report for the ActionGenie product?')">4-Source Doc Authors & Reviewers</button>
+          <button class="preset" onclick="setPreset('Find the names of companies were affected by issues in the Database Management & Logging System of ActionGenie?')">Component -> Customer -> Company Join</button>
+          <button class="preset" onclick="setPreset('Find all PR links submitted by eid_8c5414f1 to resolve bugs reported by TechCorp in ActionGenie?')">Multi-Hop Person -> PR -> Bug -> Company</button>
+          <button class="preset" onclick="setPreset('Find names of companies that reported bugs that were later determined to not require any fixes in ActionGenie?')">Unanswerable Abstention Proof</button>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:16px;">
+        <div class="card">
+          <h2>HydraBrain (HydraDB + SelfGraph) <span id="hbVerdict" class="badge ok">VERIFIED</span></h2>
+          <div class="grid-4" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 12px;">
+            <div class="kpi"><div class="label">Tool Used</div><div class="val" id="hbTool" style="font-size:14px;">doc_people</div></div>
+            <div class="kpi"><div class="label">Latency</div><div class="val" id="hbLat" style="font-size:18px;">-- ms</div></div>
+            <div class="kpi"><div class="label">Answerability</div><div class="val" id="hbGate" style="font-size:14px;">--</div></div>
+          </div>
+          <pre id="hbOutput">Click "Trace Evidence Path" to query live HydraDB + SelfGraph...</pre>
+          <div class="pills" id="hbEvidence"></div>
+        </div>
+
+        <div class="card">
+          <h2>Interactive Evidence Traversal Graph <span class="badge">Every Edge Carries Source Record IDs</span></h2>
+          <div class="graph-box" id="graphBox">
+            <svg id="graphSvg" width="100%" height="100%" viewBox="0 0 640 340"></svg>
+          </div>
+          <div id="edgeInspector" style="margin-top:10px; font-size:12px; color:var(--muted); font-family:var(--mono);">
+            Hover any node or edge to inspect source provenance IDs.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-benchmark" class="view hidden">
+      <div class="grid-4" id="benchKpis"></div>
+      <div class="card" style="margin-top:16px;">
+        <h2>make eval Head-to-Head Results <span id="benchMeta" class="badge">outputs/eval_results.json</span></h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Arm</th>
+              <th class="num">Overall %</th>
+              <th class="num">Answerable %</th>
+              <th class="num">Abstention %</th>
+              <th class="num">Med Input Tokens</th>
+              <th class="num">Mean Cost / Q</th>
+              <th class="num">p50 Latency</th>
+            </tr>
+          </thead>
+          <tbody id="benchBody"></tbody>
+        </table>
+      </div>
+      <div class="card" style="margin-top:16px;">
+        <h2>Per-Category Breakdown (HydraBrain vs Hybrid RAG vs Vector RAG)</h2>
+        <div id="categoryBars"></div>
+      </div>
+    </section>
+
+    <section id="tab-timeline" class="view hidden">
+      <div class="card">
+        <h2>Bitemporal Document Supersession Chains (SelfGraph replace_source=True + as_of)
+          <button class="ghost" onclick="loadTimeline()">Refresh from HydraDB</button>
+        </h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Relation</th>
+              <th>Source / Product</th>
+              <th>Document Version</th>
+              <th>Event Time</th>
+              <th>Status</th>
+              <th>Provenance</th>
+            </tr>
+          </thead>
+          <tbody id="timelineBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function switchTab(name, btn) {
+      document.querySelectorAll('.view').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.remove('hidden');
+      btn.classList.add('active');
+      if (name === 'benchmark') loadBenchmark();
+      if (name === 'timeline') loadTimeline();
+    }
+
+    function setPreset(q) {
+      document.getElementById('queryInput').value = q;
+      runQuery();
+    }
+
+    function renderGraph(edges) {
+      const svg = document.getElementById('graphSvg');
+      svg.innerHTML = '';
+      if (!edges || edges.length === 0) {
+        svg.innerHTML = '<text x="320" y="170" text-anchor="middle" fill="#8b9bb4" font-size="13">0 qualifying edges — Certified Abstention (no hallucinated path)</text>';
+        return;
+      }
+      const trimmed = edges.slice(0, 14);
+      const nodes = new Map();
+      trimmed.forEach(e => {
+        if (!nodes.has(e.from)) nodes.set(e.from, { id: e.from, label: e.from_label || e.from, col: 0 });
+        if (!nodes.has(e.to)) nodes.set(e.to, { id: e.to, label: e.to_label || e.to, col: 1 });
+      });
+      const left = [...nodes.values()].filter(n => n.col === 0);
+      const right = [...nodes.values()].filter(n => n.col === 1);
+      left.forEach((n, i) => { n.x = 135; n.y = 36 + i * (270 / Math.max(1, left.length - 1 || 1)); });
+      right.forEach((n, i) => { n.x = 505; n.y = 55 + i * (230 / Math.max(1, right.length - 1 || 1)); });
+
+      const ns = 'http://www.w3.org/2000/svg';
+      trimmed.forEach(e => {
+        const a = nodes.get(e.from), b = nodes.get(e.to);
+        const line = document.createElementNS(ns, 'line');
+        line.setAttribute('x1', a.x); line.setAttribute('y1', a.y);
+        line.setAttribute('x2', b.x); line.setAttribute('y2', b.y);
+        line.setAttribute('stroke', e.type === 'REVERTS' ? '#ef4444' : '#38bdf8');
+        line.setAttribute('stroke-opacity', '0.55');
+        line.setAttribute('stroke-width', '1.8');
+        line.addEventListener('mouseenter', () => {
+          document.getElementById('edgeInspector').textContent =
+            a.label + ' --[' + e.type + ']--> ' + b.label + ' | src: ' + JSON.stringify(e.src || []);
+        });
+        svg.appendChild(line);
+      });
+
+      [...left, ...right].forEach(n => {
+        const g = document.createElementNS(ns, 'g');
+        const rect = document.createElementNS(ns, 'rect');
+        rect.setAttribute('x', n.x - 105); rect.setAttribute('y', n.y - 13);
+        rect.setAttribute('width', 210); rect.setAttribute('height', 26); rect.setAttribute('rx', 6);
+        rect.setAttribute('fill', n.col === 0 ? '#172554' : '#0f291e');
+        rect.setAttribute('stroke', n.col === 0 ? '#38bdf8' : '#22c55e');
+        const txt = document.createElementNS(ns, 'text');
+        txt.setAttribute('x', n.x); txt.setAttribute('y', n.y + 4);
+        txt.setAttribute('text-anchor', 'middle'); txt.setAttribute('fill', '#e6ecf5');
+        txt.setAttribute('font-size', '10.5'); txt.setAttribute('font-family', 'monospace');
+        txt.textContent = n.label.length > 28 ? n.label.slice(0, 27) + '…' : n.label;
+        g.appendChild(rect); g.appendChild(txt);
+        svg.appendChild(g);
+      });
+    }
+
+    async function runQuery() {
+      const product = document.getElementById('productSelect').value;
+      const question = document.getElementById('queryInput').value;
+      const as_of = document.getElementById('asOfInput').value || null;
+      const res = await fetch('/api/query', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ product, question, as_of })
+      });
+      const data = await res.json();
+      const hb = data.hydrabrain || {};
+      const gate = data.answerability || {};
+      document.getElementById('hbTool').textContent = hb.tool || 'graph_query';
+      document.getElementById('hbLat').textContent = (hb.latency_ms ?? '--') + ' ms';
+      document.getElementById('hbGate').textContent = gate.verdict || '--';
+      const isEmpty = (hb.employee_ids && hb.employee_ids.length === 0) || (hb.bug_count === 0) || (hb.count === 0);
+      const badge = document.getElementById('hbVerdict');
+      badge.textContent = isEmpty ? 'CERTIFIED ABSTENTION' : 'VERIFIED PATH';
+      badge.className = 'badge ' + (isEmpty ? 'warn' : 'ok');
+      document.getElementById('hbOutput').textContent = JSON.stringify(hb, null, 2);
+      const pills = document.getElementById('hbEvidence');
+      pills.innerHTML = '';
+      (hb.evidence_ids || []).slice(0, 18).forEach(id => {
+        const s = document.createElement('span');
+        s.className = 'pill'; s.textContent = id;
+        pills.appendChild(s);
+      });
+      renderGraph(hb.traversal_path || []);
+    }
+
+    async function loadBenchmark() {
+      const res = await fetch('/api/benchmark');
+      if (!res.ok) return;
+      const data = await res.json();
+      document.getElementById('benchMeta').textContent = data.split + ' · ' + data.mode;
+      const s = data.summary || {};
+      const hb = s.hydrabrain || {}, vr = s.vector_rag || {}, hy = s.hybrid_rag || {};
+      const delta = ((hb.overall_score || 0) - (vr.overall_score || 0)).toFixed(1);
+      document.getElementById('benchKpis').innerHTML = [
+        { l: 'HydraBrain Overall', v: (hb.overall_score ?? 0).toFixed(1) + '%', s: '+' + delta + ' pts vs Vector RAG' },
+        { l: 'Vector RAG Baseline', v: (vr.overall_score ?? 0).toFixed(1) + '%', s: 'Hybrid RAG: ' + (hy.overall_score ?? 0).toFixed(1) + '%' },
+        { l: 'Unanswerable Abstention', v: (hb.unanswerable_abstention ?? 0).toFixed(1) + '%', s: 'Vector RAG: ' + (vr.unanswerable_abstention ?? 0).toFixed(1) + '%' },
+        { l: 'Median Input Tokens', v: hb.median_input_tokens ?? 0, s: 'Cost/Q: $' + (hb.mean_cost_usd ?? 0).toFixed(5) },
+      ].map(k => '<div class="kpi"><div class="label">' + k.l + '</div><div class="val">' + k.v + '</div><div class="sub">' + k.s + '</div></div>').join('');
+
+      document.getElementById('benchBody').innerHTML = ['vector_rag', 'hybrid_rag', 'hydrabrain'].map(arm => {
+        const r = s[arm] || {};
+        return '<tr><td><strong>' + arm + '</strong></td>' +
+          '<td class="num">' + (r.overall_score ?? 0).toFixed(1) + '%</td>' +
+          '<td class="num">' + (r.answerable_score ?? 0).toFixed(1) + '%</td>' +
+          '<td class="num">' + (r.unanswerable_abstention ?? 0).toFixed(1) + '%</td>' +
+          '<td class="num">' + (r.median_input_tokens ?? 0) + '</td>' +
+          '<td class="num">$' + (r.mean_cost_usd ?? 0).toFixed(5) + '</td>' +
+          '<td class="num">' + (r.p50_latency_ms ?? 0).toFixed(1) + ' ms</td></tr>';
+      }).join('');
+
+      const cats = Object.keys(hb.by_type || {});
+      document.getElementById('categoryBars').innerHTML = cats.map(c => {
+        const hv = (hb.by_type || {})[c] || 0;
+        const vv = (vr.by_type || {})[c] || 0;
+        return '<div style="margin-bottom:12px;"><div style="display:flex;justify-content:space-between;font-size:12px;"><span><strong>' + c + '</strong></span><span style="font-family:monospace;">HydraBrain ' + hv.toFixed(1) + '% vs Vector RAG ' + vv.toFixed(1) + '%</span></div>' +
+          '<div class="bar-wrap"><div class="bar-fill green" style="width:' + Math.min(100, hv) + '%"></div></div>' +
+          '<div class="bar-wrap"><div class="bar-fill amber" style="width:' + Math.min(100, vv) + '%"></div></div></div>';
+      }).join('');
+    }
+
+    async function loadTimeline() {
+      const product = document.getElementById('productSelect').value;
+      const res = await fetch('/api/timeline?product=' + encodeURIComponent(product));
+      const data = await res.json();
+      document.getElementById('timelineBody').innerHTML = (data.version_edges || []).map(v =>
+        '<tr><td><span class="pill">' + v.relation_type + '</span></td>' +
+        '<td>' + v.from + '</td><td>' + v.to + '</td>' +
+        '<td style="font-family:monospace;font-size:12px;">' + (v.event_time || '--') + '</td>' +
+        '<td><span class="badge ' + (v.is_retired ? 'err' : 'ok') + '">' + (v.is_retired ? 'RETIRED' : 'ACTIVE') + '</span></td>' +
+        '<td style="font-family:monospace;font-size:11px;">' + (v.src || []).join(', ') + '</td></tr>'
+      ).join('');
+    }
+
+    fetch('/api/health').then(r => r.json()).then(h => {
+      document.getElementById('healthBadge').textContent = 'HydraDB Live · ' + h.products + ' HERB Products';
+    }).catch(() => {});
+    runQuery();
+  </script>
+</body>
+</html>
