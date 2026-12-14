@@ -504,8 +504,11 @@ class HydraBrainTools:
                 continue
             is_revert_pr = bool(props.get("is_revert"))
             is_reverted_orig = bool(props.get("was_reverted")) or (pid in reverted_by)
-            rev_states = set(props.get("review_states") or []) | pr_review_states.get(pid, set())
-            is_approved = bool(props.get("approved")) or ("APPROVED" in rev_states)
+            if "approved" in props and props["approved"] is not None:
+                is_approved = bool(props["approved"])
+            else:
+                rev_states = set(props.get("review_states") or []) | pr_review_states.get(pid, set())
+                is_approved = ("APPROVED" in rev_states) and ("CHANGES_REQUESTED" not in rev_states)
             is_open = str(props.get("state", "")).lower() == "open"
             is_merged = bool(props.get("merged"))
             is_needs_close = bool(props.get("needs_close"))

@@ -333,6 +333,7 @@ def format_markdown_report(payload: dict[str, Any]) -> str:
         "",
         f"- **Split:** `{split}` (`n = {n_q}` stratified questions across {len(payload['products'])} products, seed={payload['seed']})",
         f"- **Model:** `{model}`",
+        "- **Scoring Mode:** Deterministic zero-API-key evaluator (normalized HERB set-F1 for `person`/`company`/`pr`/`url`, token-overlap F1 proxy for `content`, deterministic abstention check for `unanswerable`)",
         "",
         "## Overall Summary",
         "",
@@ -513,6 +514,7 @@ def score_batch_predictions(
         "products": manifest["products"],
         "n_questions": manifest["n_questions"],
         "model": model,
+        "scoring_mode": "deterministic_set_f1_and_token_overlap_proxy",
         "summary": summary,
         "results": {arm: [asdict(r) for r in rows] for arm, rows in all_results.items()},
     }

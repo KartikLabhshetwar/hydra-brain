@@ -112,11 +112,17 @@ DEFAULT_MAX_TOOL_STEPS = 4
 
 
 def is_abstention_text(text: str) -> bool:
-    low = (text or "").strip().lower()
+    """Detect genuine abstention/refusal without misclassifying substantive answers with caveats."""
+    raw = (text or "").strip()
+    low = raw.lower()
     if not low:
         return True
-    if low.startswith("abstain"):
+    if low.startswith(("abstain", "abstained")):
         return True
+    # If the response contains concrete entity answers (eid_*, GitHub PR URL, or HTTP URL),
+    # incidental caveat phrases like "date is not mentioned" are NOT an abstention.
+    if EID_RE.search(raw) or PR_LINK_RE.search(raw) or URL_RE.search(raw):
+        return False
     return any(marker in low for marker in ABSTENTION_MARKERS)
 
 
@@ -169,9 +175,21 @@ def extract_pr_topic_hint(question: str, product: str = "") -> str | None:
     return None
 
 
+def normalize_entity_str(value: str) -> str:
+    """Normalize set-valued entity strings (lowercase, collapse whitespace, strip articles for names)."""
+    s = value.strip().lower()
+    if s.startswith(("http://", "https://", "eid_")):
+        return s
+    s = re.sub(r"[^\w\s-]", " ", s)
+    s = re.sub(r"\b(a|an|the)\b", " ", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
 def set_f1(gold: set[str], pred: set[str]) -> float:
-    g = {x.strip().lower() for x in gold if x and x.strip()}
-    p = {x.strip().lower() for x in pred if x and x.strip()}
+    g = {normalize_entity_str(x) for x in gold if x and x.strip()}
+    p = {normalize_entity_str(x) for x in pred if x and x.strip()}
+    g.discard("")
+    p.discard("")
     if not g and not p:
         return 1.0
     if not g or not p:
@@ -362,15 +380,16 @@ def score_prediction(
         cit_rec = 1.0 if abstained else 0.0
         return score, cit_rec
 
-    if abstained:
-        score = 0.0
-    elif q_type in ("person", "pr", "url", "company") and isinstance(gold, list):
+    explicit_abstain = (answer_text or "").strip().lower().startswith(("abstain", "abstained"))
+    if q_type in ("person", "pr", "url", "company") and isinstance(gold, list):
         pred_set = (
             pred_set_override
             if pred_set_override is not None
             else extract_entities_from_text(q_type, answer_text, known_companies)
         )
-        score = set_f1({str(x) for x in gold}, pred_set)
+        score = 0.0 if (explicit_abstain or (abstained and not pred_set)) else set_f1({str(x) for x in gold}, pred_set)
+    elif abstained:
+        score = 0.0
     else:
         gold_str = " ".join(str(x) for x in gold) if isinstance(gold, list) else str(gold)
         score = token_overlap_f1(gold_str, answer_text)
@@ -444,7 +463,12 @@ async def route_hydrabrain_deterministic(
             }
         )
         abstained = len(pred_set) == 0
-    elif is_pr_query:
+    elif is_pr_query and not (
+        any(k in ql for k in ("bug", "issue"))
+        and not mentioned_eids
+        and not mentioned_comp
+        and "revert" not in ql
+    ):
         reverted_flag = "revert" in ql
         revert_reason: str | None = None
         if reverted_flag:
@@ -637,6 +661,80 @@ def _extract_evidence_ids_from_tool_result(res: dict[str, Any]) -> list[str]:
     return list(dict.fromkeys(found))
 
 
+def project_tool_result_for_llm(tool_name: str, tool_res: dict[str, Any]) -> str:
+    """Serialize a bounded, always-valid JSON projection preserving aggregates and provenance."""
+    if "error" in tool_res:
+        return json.dumps(tool_res, default=str)
+    if tool_name == "bug_board":
+        projected: dict[str, Any] = {
+            "tool": "bug_board",
+            "product": tool_res.get("product"),
+            "bug_count": tool_res.get("bug_count", 0),
+            "top_pr_authors_tied": tool_res.get("top_pr_authors_tied", []),
+            "ranked_pr_authors": (tool_res.get("ranked_pr_authors") or [])[:15],
+            "top_companies_tied": tool_res.get("top_companies_tied", []),
+            "ranked_companies": (tool_res.get("ranked_companies") or [])[:15],
+            "impacted_companies": tool_res.get("impacted_companies", []),
+            "top_assignees_tied": tool_res.get("top_assignees_tied", []),
+            "ranked_assignees": (tool_res.get("ranked_assignees") or [])[:15],
+            "evidence_ids": (tool_res.get("evidence_ids") or [])[:25],
+            "sample_bugs": [
+                {
+                    "bug_id": b.get("bug_id"),
+                    "title": b.get("title"),
+                    "status": b.get("status"),
+                    "reopened": b.get("reopened"),
+                    "dismissed": b.get("dismissed"),
+                    "companies": b.get("companies"),
+                    "fixing_prs": b.get("fixing_prs"),
+                }
+                for b in (tool_res.get("bugs") or [])[:10]
+            ],
+        }
+        return json.dumps(projected, default=str)
+    if tool_name == "pr_board":
+        projected = {
+            "tool": "pr_board",
+            "product": tool_res.get("product"),
+            "count": tool_res.get("count", 0),
+            "links": tool_res.get("links", []),
+            "evidence_ids": (tool_res.get("evidence_ids") or [])[:25],
+            "prs": (tool_res.get("prs") or [])[:15],
+        }
+        return json.dumps(projected, default=str)
+    if tool_name == "doc_people":
+        projected = {
+            "tool": "doc_people",
+            "product": tool_res.get("product"),
+            "matched_documents": tool_res.get("matched_documents", []),
+            "employee_ids": tool_res.get("employee_ids", []),
+            "name_collisions_disambiguated": tool_res.get("name_collisions_disambiguated", {}),
+            "evidence_ids": (tool_res.get("evidence_ids") or [])[:25],
+            "people": (tool_res.get("people") or [])[:20],
+        }
+        return json.dumps(projected, default=str)
+    if tool_name == "graph_retrieve_and_verify":
+        projected = {
+            "tool": "graph_retrieve_and_verify",
+            "reason": tool_res.get("reason"),
+            "evidence_ids": [e.get("id") for e in (tool_res.get("evidence") or []) if e.get("id")][:25],
+            "context": str(tool_res.get("context") or "")[:4500],
+        }
+        return json.dumps(projected, default=str)
+    raw = json.dumps(tool_res, default=str)
+    if len(raw) <= 5500:
+        return raw
+    compact: dict[str, Any] = {}
+    for k, v in tool_res.items():
+        if isinstance(v, list):
+            compact[k] = v[:15]
+        elif isinstance(v, str):
+            compact[k] = v[:1500]
+        else:
+            compact[k] = v
+    return json.dumps(compact, default=str)
+
+
 async def run_hydrabrain_tool_agent(
     tools: HydraBrainTools,
     llm: AsyncLLMAdapter,
@@ -646,7 +744,13 @@ async def run_hydrabrain_tool_agent(
     max_tokens: int = DEFAULT_MAX_TOKENS,
     max_tool_steps: int = DEFAULT_MAX_TOOL_STEPS,
 ) -> dict[str, Any]:
-    """Run real multi-turn LLM tool-calling over fixed, read-only HydraDB + SelfGraph tools."""
+    """Run real multi-turn LLM tool-calling over fixed, read-only HydraDB + SelfGraph tools.
+
+    Enforces:
+    1. Mandatory HydraDB + SelfGraph grounding before accepting any substantive answer.
+    2. Shared cumulative output-token budget capped at max_tokens across turns.
+    3. Valid JSON tool-result projections that preserve aggregates and evidence provenance.
+    """
     schemas = HydraBrainTools.tool_schemas()
     messages: list[dict[str, Any]] = [
         {
@@ -663,20 +767,38 @@ async def run_hydrabrain_tool_agent(
     saw_empty_only = True
     gate_not_answerable = False
     final_text = ""
+    nudged_for_tool = False
 
     for _step in range(max_tool_steps):
+        remaining_budget = max_tokens - total_completion_tokens
+        if remaining_budget <= 32:
+            break
         resp = await llm.chat_with_tools(
             messages=messages,
             tools=schemas,
             system_prompt=FAIR_HYDRABRAIN_SYSTEM_PROMPT,
             temperature=temperature,
-            max_tokens=max_tokens,
+            max_tokens=remaining_budget,
         )
         total_prompt_tokens += resp.prompt_tokens
         total_completion_tokens += resp.completion_tokens
 
         if not resp.tool_calls:
-            final_text = resp.text.strip()
+            candidate = resp.text.strip()
+            if not tools_called and not is_abstention_text(candidate):
+                if not nudged_for_tool:
+                    nudged_for_tool = True
+                    messages.append({"role": "assistant", "content": candidate})
+                    messages.append(
+                        {
+                            "role": "user",
+                            "content": "You must query at least one HydraDB + SelfGraph tool before answering. Call the relevant tool now; never answer from memory.",
+                        }
+                    )
+                    continue
+                final_text = "ABSTAIN: Unverified response rejected because no HydraDB graph tool was called."
+                break
+            final_text = candidate
             break
 
         messages.append(
@@ -707,10 +829,17 @@ async def run_hydrabrain_tool_agent(
                         evidence_ids.append(eid)
             if tool_res.get("verdict") == "not_answerable":
                 gate_not_answerable = True
-            if tool_res.get("employee_ids") or tool_res.get("links") or tool_res.get("bugs") or tool_res.get("urls") or tool_res.get("features") or tool_res.get("matches"):
+            if (
+                tool_res.get("employee_ids")
+                or tool_res.get("links")
+                or tool_res.get("bugs")
+                or tool_res.get("urls")
+                or tool_res.get("features")
+                or tool_res.get("matches")
+            ):
                 saw_empty_only = False
 
-            serialized = json.dumps(tool_res, default=str)[:6000]
+            serialized = project_tool_result_for_llm(tc.name, tool_res)
             messages.append(
                 {
                     "role": "tool",
@@ -719,7 +848,7 @@ async def run_hydrabrain_tool_agent(
                 }
             )
     else:
-        # Max tool steps exhausted without a final answer: synthesize from collected tool results
+        remaining_budget = max(64, max_tokens - total_completion_tokens)
         messages.append(
             {
                 "role": "user",
@@ -731,15 +860,18 @@ async def run_hydrabrain_tool_agent(
             tools=None,
             system_prompt=FAIR_HYDRABRAIN_SYSTEM_PROMPT,
             temperature=temperature,
-            max_tokens=max_tokens,
+            max_tokens=remaining_budget,
         )
         total_prompt_tokens += final_resp.prompt_tokens
         total_completion_tokens += final_resp.completion_tokens
         final_text = final_resp.text.strip()
 
+    if not final_text:
+        final_text = "ABSTAIN: Output budget exhausted before grounded synthesis."
+
     abstained = is_abstention_text(final_text) or (
-        bool(tools_called) and saw_empty_only and gate_not_answerable
-    )
+        not tools_called
+    ) or (bool(tools_called) and saw_empty_only and gate_not_answerable)
     return {
         "answer_text": final_text,
         "abstained": abstained,
@@ -747,7 +879,7 @@ async def run_hydrabrain_tool_agent(
         "output_tokens": total_completion_tokens,
         "retrieval_ms": tool_ms,
         "evidence_ids": evidence_ids,
-        "tool_used": ",".join(dict.fromkeys(tools_called)) if tools_called else "llm_direct",
+        "tool_used": ",".join(dict.fromkeys(tools_called)) if tools_called else "abstained_ungrounded",
     }
 
 

@@ -18,11 +18,15 @@ from hydrabrain.eval.batch_eval import (
 from hydrabrain.eval.runner import (
     ArmQuestionResult,
     extract_pr_topic_hint,
+    is_abstention_text,
+    project_tool_result_for_llm,
     resolve_llm_config,
     route_hydrabrain_deterministic,
     run_hydrabrain_tool_agent,
+    score_prediction,
     summarize_arm,
 )
+from hydrabrain.graph.ingest import extract_product_graph_payload
 from hydrabrain.tools.graph_tools import HydraBrainTools
 
 
@@ -528,3 +532,164 @@ def test_batch_eval_stratified_manifest_and_scorer_roundtrip(tmp_path: Path) -> 
     assert (tmp_path / "scored_report.md").exists()
     assert (tmp_path / "scored_results.json").exists()
     assert compute_cost_usd(1_000_000, 1_000_000, "custom-model", {"custom-model": ModelPricing(2.0, 8.0)}) == pytest.approx(10.0)
+
+
+@pytest.mark.asyncio
+async def test_resolved_bug_pr_author_ranking_routes_to_bug_board() -> None:
+    calls: list[tuple[str, dict[str, Any]]] = []
+
+    class _SpyTools:
+        product_name = "ActionGenie"
+
+        async def pr_board(self, **kwargs: Any) -> dict[str, Any]:
+            calls.append(("pr_board", kwargs))
+            return {"count": 0, "links": [], "prs": [], "evidence_ids": []}
+
+        async def bug_board(self, **kwargs: Any) -> dict[str, Any]:
+            calls.append(("bug_board", kwargs))
+            return {
+                "bug_count": 2,
+                "bugs": [],
+                "ranked_pr_authors": [{"eid": "eid_11112222", "distinct_prs": 3}],
+                "top_pr_authors_tied": ["eid_11112222"],
+                "impacted_companies": ["TechCorp"],
+                "top_companies_tied": ["TechCorp"],
+                "ranked_assignees": [],
+                "top_assignees_tied": [],
+                "evidence_ids": ["msg_1"],
+            }
+
+    out = await route_hydrabrain_deterministic(
+        _SpyTools(),  # type: ignore[arg-type]
+        "Find employee IDs of engineers who authored the maximum number of PRs for resolved bug fixes in ActionGenie",
+        {"TechCorp"},
+    )
+    assert calls[-1][0] == "bug_board"
+    assert calls[-1][1]["resolved_only"] is True
+    assert out["pred_set"] == {"eid_11112222"}
+
+
+def test_project_tool_result_preserves_bug_board_aggregates_and_valid_json() -> None:
+    huge_bugs = [
+        {"bug_id": f"bug:{i}", "title": f"Bug {i} " + ("x" * 600), "status": "resolved", "companies": ["TechCorp"], "fixing_prs": []}
+        for i in range(25)
+    ]
+    raw_res = {
+        "tool": "bug_board",
+        "product": "ActionGenie",
+        "bug_count": 25,
+        "bugs": huge_bugs,
+        "ranked_pr_authors": [{"eid": "eid_aaaaaaaa", "distinct_prs": 5}],
+        "top_pr_authors_tied": ["eid_aaaaaaaa"],
+        "ranked_companies": [{"company": "TechCorp", "bug_count": 10}],
+        "top_companies_tied": ["TechCorp"],
+        "impacted_companies": ["TechCorp"],
+        "evidence_ids": ["ev_1", "ev_2"],
+    }
+    projected_str = project_tool_result_for_llm("bug_board", raw_res)
+    parsed = json.loads(projected_str)
+    assert parsed["top_pr_authors_tied"] == ["eid_aaaaaaaa"]
+    assert parsed["top_companies_tied"] == ["TechCorp"]
+    assert parsed["evidence_ids"] == ["ev_1", "ev_2"]
+    assert len(parsed["sample_bugs"]) == 10
+
+
+@pytest.mark.asyncio
+async def test_tool_agent_rejects_ungrounded_llm_direct_and_enforces_cumulative_budget() -> None:
+    seen_max_tokens: list[int] = []
+
+    def _handler(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content.decode("utf-8"))
+        seen_max_tokens.append(int(body["max_tokens"]))
+        return httpx.Response(
+            200,
+            json={
+                "choices": [{"finish_reason": "stop", "message": {"content": "The author is eid_deadbeef"}}],
+                "usage": {"prompt_tokens": 50, "completion_tokens": 40, "total_tokens": 90},
+            },
+        )
+
+    adapter = AsyncLLMAdapter(
+        provider="openai_compat",
+        model="local-test",
+        base_url="http://127.0.0.1:11434/v1",
+        http_transport=httpx.MockTransport(_handler),
+    )
+
+    class _NoCallTools:
+        product_name = "ActionGenie"
+
+        async def dispatch_tool(self, name: str, arguments: dict[str, Any] | None = None) -> dict[str, Any]:
+            raise AssertionError("No tool was called")
+
+    out = await run_hydrabrain_tool_agent(
+        _NoCallTools(),  # type: ignore[arg-type]
+        adapter,
+        "Who authored the PRD?",
+        max_tokens=200,
+        max_tool_steps=3,
+    )
+    assert seen_max_tokens == [200, 160]
+    assert out["abstained"] is True
+    assert out["tool_used"] == "abstained_ungrounded"
+
+
+def test_incidental_caveat_does_not_zero_valid_entity_answer() -> None:
+    ans = "The author is eid_aabbccdd; the review date is not mentioned [doc_1]."
+    assert is_abstention_text(ans) is False
+    score, _ = score_prediction(
+        q_type="person",
+        is_unanswerable=False,
+        gold=["eid_aabbccdd"],
+        gold_citations={"doc_1"},
+        known_companies=set(),
+        answer_text=ans,
+        abstained=is_abstention_text(ans),
+        evidence_ids=["doc_1"],
+    )
+    assert score == 1.0
+
+
+def test_effective_pr_approval_respects_later_changes_requested_or_dismissed() -> None:
+    mini_prod = {
+        "documents": [],
+        "meeting_transcripts": [],
+        "meeting_chats": [],
+        "urls": [],
+        "slack": [],
+        "prs": [
+            {
+                "id": "pr_revoked",
+                "number": "1",
+                "title": "Revoked PR",
+                "link": "https://github.com/salesforce/Demo/pull/1",
+                "state": "open",
+                "merged": "False",
+                "user": {"login": "eid_11111111"},
+                "reviews": [
+                    {"state": "APPROVED", "user": {"login": "eid_22222222"}, "submitted_at": "2026-05-01T10:00:00"},
+                    {"state": "CHANGES_REQUESTED", "user": {"login": "eid_22222222"}, "submitted_at": "2026-05-02T10:00:00"},
+                ],
+            },
+            {
+                "id": "pr_reapproved",
+                "number": "2",
+                "title": "Re-approved PR",
+                "link": "https://github.com/salesforce/Demo/pull/2",
+                "state": "open",
+                "merged": "False",
+                "user": {"login": "eid_11111111"},
+                "reviews": [
+                    {"state": "CHANGES_REQUESTED", "user": {"login": "eid_22222222"}, "submitted_at": "2026-05-01T10:00:00"},
+                    {"state": "APPROVED", "user": {"login": "eid_22222222"}, "submitted_at": "2026-05-02T10:00:00"},
+                ],
+            },
+        ],
+    }
+    meta = {"employees": {}, "customers": [], "salesforce_team": []}
+    pl = extract_product_graph_payload("Demo", mini_prod, meta)
+    prs = {e["id"]: e["properties"] for e in pl["entities"] if e["type"] == "PR"}
+    assert prs["pr:pr_revoked"]["approved"] is False
+    assert prs["pr:pr_revoked"]["changes_requested"] is True
+    assert prs["pr:pr_reapproved"]["approved"] is True
+    assert prs["pr:pr_reapproved"]["changes_requested"] is False

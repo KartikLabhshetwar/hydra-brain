@@ -292,11 +292,25 @@ def extract_product_graph_payload(
         reverts_num = int(rev_match.group(1)) if rev_match else None
 
         parsed_reviews = _parse_reviews(pr.get("reviews"))
-        review_states = sorted(
-            {str(r.get("state", "")).upper() for r in parsed_reviews if r.get("state")}
+        # Compute latest decisive review state per reviewer ordered by submitted_at
+        ordered_reviews = sorted(
+            enumerate(parsed_reviews),
+            key=lambda item: (str(item[1].get("submitted_at") or ""), item[0]),
         )
-        is_approved = "APPROVED" in review_states
-        changes_requested = ("CHANGES_REQUESTED" in review_states) and not is_approved
+        decisive_by_reviewer: dict[str, str] = {}
+        all_review_states: set[str] = set()
+        for idx_rev, rev in ordered_reviews:
+            st = str(rev.get("state") or "").upper()
+            if not st:
+                continue
+            all_review_states.add(st)
+            if st in ("APPROVED", "CHANGES_REQUESTED", "DISMISSED"):
+                login = ((rev.get("user") or {}).get("login") or f"__anon_{idx_rev}").strip().strip("'" + '"')
+                decisive_by_reviewer[login] = st
+        effective_states = set(decisive_by_reviewer.values())
+        review_states = sorted(all_review_states)
+        is_approved = ("APPROVED" in effective_states) and ("CHANGES_REQUESTED" not in effective_states)
+        changes_requested = "CHANGES_REQUESTED" in effective_states
 
         pr_nid = f"pr:{art_id}"
         add_entity(
