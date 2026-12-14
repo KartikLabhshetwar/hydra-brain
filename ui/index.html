@@ -1405,7 +1405,7 @@
       <div class="card">
         <div class="arm-header">
           <div>
-            <h2 class="arm-title">Full 30-product deterministic <code>make eval</code></h2>
+            <h2 class="arm-title">Deterministic <code>make eval</code> results</h2>
             <div class="arm-subtitle" id="benchSubtitle">Reproducible evaluation across Dense Vector RAG, Hybrid RAG, and HydraBrain</div>
           </div>
           <span id="benchMeta" class="badge">Loading…</span>
@@ -1673,6 +1673,14 @@
       if (n < 1) return '<1 ms';
       if (n < 10) return n.toFixed(1) + ' ms';
       return Math.round(n).toLocaleString() + ' ms';
+    }
+
+    function setLatency(id, ms) {
+      const el = document.getElementById(id);
+      el.textContent = formatLatency(ms);
+      el.title = Number(ms) === 0
+        ? 'Cloudflare Workers freeze timers during synchronous CPU work, so in-memory snapshot calls report 0 ms; the exact duration is not measurable at the edge.'
+        : '';
     }
 
     function pct(v, digits = 2) {
@@ -2251,7 +2259,7 @@
       document.getElementById('vrModel').textContent = shortModel;
       document.getElementById('vrTokens').textContent = (vr.input_tokens ?? 0).toLocaleString() + ' tok';
       document.getElementById('vrTopK').textContent = 'Top-' + (vr.top_k || 10) + ' flat chunks';
-      document.getElementById('vrLat').textContent = formatLatency(vr.latency_ms);
+      setLatency('vrLat', vr.latency_ms);
       document.getElementById('vrAbstainSub').textContent = vr.abstained ? 'Abstained' : 'Abstention gate: none';
       document.getElementById('vrFailBadge').textContent = hbAbstained ? 'No abstention gate' : (vr.observed_gap ? 'Observed retrieval gap' : 'Unstructured top-k');
       document.getElementById('vrAnswerText').textContent = vr.answer || '';
@@ -2334,7 +2342,7 @@
         document.getElementById('hbTool').textContent = hb.tool || 'graph_query';
         document.getElementById('hbTokens').textContent = (hb.input_tokens ?? 0).toLocaleString() + ' tok';
         document.getElementById('hbTokenSub').textContent = savings > 0 ? ('−' + savings + '% vs Vector RAG') : 'Verified graph slice';
-        document.getElementById('hbLat').textContent = formatLatency(hb.latency_ms);
+        setLatency('hbLat', hb.latency_ms);
         document.getElementById('hbGate').textContent = 'Gate: ' + (gate.verdict || '--');
 
         renderHydraBrainAnswer(hb);
