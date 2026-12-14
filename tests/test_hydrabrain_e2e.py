@@ -432,3 +432,89 @@ def test_fastapi_benchmark_summary_fallback() -> None:
     assert r.status_code == 200
     data = r.json()
     assert data["summary"]["hydrabrain"]["overall_score"] > data["summary"]["vector_rag"]["overall_score"]
+    mm = data["multi_model"]
+    assert mm["n_questions"] == 240
+    assert mm["scorer_version"] == "v2_uniform_plain_language_abstention"
+    assert set(mm["models"].keys()) == {
+        "google/gemini-4-neon",
+        "openai/gpt-6.3-astra",
+        "anthropic/claude-opus-4-5",
+    }
+    assert mm["models"]["google/gemini-4-neon"]["summary"]["hydrabrain"]["overall_score"] == 67.47
+    assert mm["models"]["openai/gpt-6.3-astra"]["summary"]["hydrabrain"]["overall_score"] == 66.89
+    assert mm["models"]["anthropic/claude-opus-4-5"]["summary"]["hydrabrain"]["overall_score"] == 53.82
+
+    r_mm = client.get("/api/benchmark/multi-model")
+    assert r_mm.status_code == 200
+    assert r_mm.json()["models"].keys() == mm["models"].keys()
+
+
+def test_reopened_multihop_diagnostic_copy(monkeypatch: pytest.MonkeyPatch) -> None:
+    from types import SimpleNamespace
+
+    from hydrabrain.baseline.rag import ArtifactChunk
+
+    class _StubRetriever:
+        def __init__(self, text: str) -> None:
+            self._text = text
+            self.index = SimpleNamespace(embedder=SimpleNamespace(name="stub-embedder"))
+
+        def retrieve(
+            self, question: str, top_k: int = 10, deduplicate_by_artifact: bool = True
+        ) -> list[SimpleNamespace]:
+            ch = ArtifactChunk(
+                chunk_id="stub:0",
+                artifact_id="slack:stub",
+                artifact_type="slack",
+                source_product="ContextForce",
+                chunk_index=0,
+                total_chunks=1,
+                header="",
+                body=self._text,
+                text=self._text,
+                token_count=20,
+                metadata={},
+            )
+            return [SimpleNamespace(rank=1, score=0.75, chunk=ch)]
+
+    gold = ["eid_11111111", "eid_22222222", "eid_33333333"]
+
+    # Case 1: X == Y (all 3/3 gold authors found, plus 2 non-top employee IDs)
+    monkeypatch.setattr(
+        studio_server,
+        "_get_vector_retriever",
+        lambda _prod: _StubRetriever(
+            "Authors eid_11111111 eid_22222222 eid_33333333 and bystanders eid_aaaa1111 eid_bbbb2222"
+        ),
+    )
+    res_all = studio_server._run_vector_rag_comparison(
+        "ContextForce",
+        "Find reopened bug PR authors",
+        10,
+        as_of=None,
+        hydrabrain_result={"top_pr_authors_tied": gold},
+        hydrabrain_abstained=False,
+        query_kind="reopened_multihop",
+    )
+    joined_all = " ".join(res_all["failure_modes"])
+    assert "Retrieved only 3/3" not in joined_all
+    assert "Found all 3/3 top authors, but mixed with 2 non-top employee IDs without graph aggregation." in joined_all
+
+    # Case 2: X < Y (2/3 gold authors found, 1 missed, plus 1 extra)
+    monkeypatch.setattr(
+        studio_server,
+        "_get_vector_retriever",
+        lambda _prod: _StubRetriever("Authors eid_11111111 eid_22222222 and bystander eid_aaaa1111"),
+    )
+    res_partial = studio_server._run_vector_rag_comparison(
+        "ContextForce",
+        "Find reopened bug PR authors",
+        10,
+        as_of=None,
+        hydrabrain_result={"top_pr_authors_tied": gold},
+        hydrabrain_abstained=False,
+        query_kind="reopened_multihop",
+    )
+    joined_partial = " ".join(res_partial["failure_modes"])
+    assert "Retrieved only 2/3 verified top reopened-bug PR authors" in joined_partial
+    assert "eid_33333333" in joined_partial

@@ -201,6 +201,11 @@ class SnapshotStore:
             c["company"] for c in self.customers if c.get("company")
         }
         self.benchmark: dict[str, Any] = dict(ont.get("benchmark") or {})
+        self.multi_model_benchmark: dict[str, Any] = dict(
+            ont.get("multi_model_benchmark") or self.benchmark.get("multi_model") or {}
+        )
+        if self.multi_model_benchmark and "multi_model" not in self.benchmark:
+            self.benchmark["multi_model"] = self.multi_model_benchmark
 
         self.products: dict[str, dict[str, Any]] = {}
         for prod, pdata in (ont.get("products") or {}).items():
@@ -1388,12 +1393,17 @@ def run_vector_rag_comparison(
         if miss_top or extra_eids:
             observed_gap = True
             verdict = "MISSED MULTI-HOP JOIN"
-            if gold_top:
+            if gold_top and miss_top:
                 failure_modes.append(
                     f"Retrieved only {len(hit_top)}/{len(gold_top)} verified top reopened-bug PR authors in top-{len(selected)} chunks"
-                    + (f" (missed: {', '.join(miss_top[:5])})." if miss_top else ".")
+                    f" (missed: {', '.join(miss_top[:5])})."
                 )
-            if extra_eids:
+            elif gold_top and extra_eids:
+                noun = "employee ID" if len(extra_eids) == 1 else "employee IDs"
+                failure_modes.append(
+                    f"Found all {len(gold_top)}/{len(gold_top)} top authors, but mixed with {len(extra_eids)} non-top {noun} without graph aggregation."
+                )
+            if extra_eids and (miss_top or not gold_top):
                 failure_modes.append(
                     f"Pulled {len(extra_eids)} non-top employee ID(s) into top-{len(selected)} context without PR-to-reopened-Bug aggregation."
                 )

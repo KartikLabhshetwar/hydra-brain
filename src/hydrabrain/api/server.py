@@ -628,12 +628,17 @@ def _run_vector_rag_comparison(
         if miss_top or extra_eids:
             observed_gap = True
             verdict = "MISSED MULTI-HOP JOIN"
-            if gold_top:
+            if gold_top and miss_top:
                 failure_modes.append(
                     f"Retrieved only {len(hit_top)}/{len(gold_top)} verified top reopened-bug PR authors in top-{len(items)} chunks"
-                    + (f" (missed: {', '.join(miss_top[:5])})." if miss_top else ".")
+                    f" (missed: {', '.join(miss_top[:5])})."
                 )
-            if extra_eids:
+            elif gold_top and extra_eids:
+                noun = "employee ID" if len(extra_eids) == 1 else "employee IDs"
+                failure_modes.append(
+                    f"Found all {len(gold_top)}/{len(gold_top)} top authors, but mixed with {len(extra_eids)} non-top {noun} without graph aggregation."
+                )
+            if extra_eids and (miss_top or not gold_top):
                 failure_modes.append(
                     f"Pulled {len(extra_eids)} non-top employee ID(s) into top-{len(items)} context without PR-to-reopened-Bug aggregation."
                 )
@@ -1144,18 +1149,43 @@ async def products() -> dict[str, Any]:
     return {"dev": resolve_split("dev", DATA_DIR), "held_out": resolve_split("held_out", DATA_DIR)}
 
 
+def _load_multi_model_benchmark() -> dict[str, Any] | None:
+    mm_path = ROOT_DIR / "docs" / "multi_model_benchmark.json"
+    if mm_path.exists():
+        return json.loads(mm_path.read_text(encoding="utf-8"))
+    return None
+
+
 @app.get("/api/benchmark")
 async def benchmark() -> dict[str, Any]:
+    payload: dict[str, Any] | None = None
     path = OUTPUTS_DIR / "eval_results.json"
     if path.exists():
-        return json.loads(path.read_text())
-    fallback = ROOT_DIR / "docs" / "benchmark_summary.json"
-    if fallback.exists():
-        return json.loads(fallback.read_text())
-    raise HTTPException(
-        status_code=404,
-        detail="Run make eval first to generate outputs/eval_results.json",
-    )
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    else:
+        fallback = ROOT_DIR / "docs" / "benchmark_summary.json"
+        if fallback.exists():
+            payload = json.loads(fallback.read_text(encoding="utf-8"))
+    if payload is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Run make eval first to generate outputs/eval_results.json",
+        )
+    mm = _load_multi_model_benchmark()
+    if mm is not None and "multi_model" not in payload:
+        payload = {**payload, "multi_model": mm}
+    return payload
+
+
+@app.get("/api/benchmark/multi-model")
+async def benchmark_multi_model() -> dict[str, Any]:
+    mm = _load_multi_model_benchmark()
+    if mm is None:
+        raise HTTPException(
+            status_code=404,
+            detail="docs/multi_model_benchmark.json not found",
+        )
+    return mm
 
 
 @app.get("/api/timeline")

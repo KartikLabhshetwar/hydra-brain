@@ -9,7 +9,7 @@
   1. **Cross-system multi-hop joins** (*"Which engineer authored the most PR fixes for bugs customers later reopened?"* — Vector RAG scores **0%**).
   2. **Entity disambiguation** (98.87% of employees in HERB share colliding names; vector search merges two Alice Davises into one).
   3. **Temporal supersession** (citing a reverted PR or a superseded v1 PRD because its wording looks identical to v3).
-  4. **Silent hallucination on unanswerable queries** (Vector RAG returns top-10 chunks and fabricates answers; HydraBrain proves 0 qualifying paths exist and abstains).
+  4. **The precision–abstention trap** (even with identical abstention prompts, Vector RAG either falsely abstains on **53.5%–56.6%** of answerable questions on Gemini 4 Neon / GPT-6.3 Astra or hallucinates on **55.6%** of unanswerable questions on Claude Opus 4.5; HydraBrain proves 0 qualifying paths exist and emits a `CERTIFIED ABSTENTION`).
 
 ### Pricing & Unit Economics
 - **Wedge:** Self-serve **Read-Only MCP Server** (`make mcp`) plugging directly into Claude Code, Cursor, and Codex over a company's GitHub + Slack + Docs workspace (zero write permissions, isolated HydraDB namespace per product/repo).
@@ -28,8 +28,10 @@ Both verified live against `hydra-db/selfgraph@main` (commit `ab2c77bb`) with ru
 
 ---
 
-## 3. Best X Article Blueprint ($50 Bonus Prize)
+## 3. Published X Article Package ($50 Bonus Prize)
 
-**Title:** *"Vector RAG Scored 19.5% on Enterprise Multi-Hop Truth. Here's How a Bitemporal Graph on HydraDB + SelfGraph Beat It (and How You Can Rerun Every Number)."*
-- Hook with the 3 concrete HERB failure modes (two Alice Davises colliding across 3 spec versions, company names appearing 0 times in 38,600 artifacts, and Vector RAG hallucinating 100% of unanswerable queries).
-- Embed the exact `make eval` head-to-head table (Accuracy, Abstention, Median Tokens, Cost/Q, Latency) + screenshot of the Evidence-Path Studio traversal graph + link to our upstream SelfGraph PR.
+Full publication-ready draft: **[docs/X_ARTICLE.md](X_ARTICLE.md)** (backed by **[docs/MULTI_MODEL_BENCHMARK_REPORT.md](MULTI_MODEL_BENCHMARK_REPORT.md)** and **[docs/multi_model_benchmark.json](multi_model_benchmark.json)**).
+
+**Title:** *"Why Enterprise RAG Fails Even With Frontier Models — And How a Bitemporal Knowledge Graph Beats It Across Gemini, GPT, and Claude"*
+- Leads with the 3-model same-LLM held-out benchmark (`n = 240`, uniform v2 scorer): **Gemini 4 Neon 67.47%** (vs. 47.01% Vector RAG), **OpenAI GPT-6.3 Astra 66.89%** (vs. 45.57%), **Claude Opus 4.5 53.82%** (vs. 23.33%), **2.59×–2.84× Answerable F1**, **100% URL F1** (Neon/Astra), **90–94% PR F1**, **−52.5% median input tokens**, and **−38% cost/Q** — plus **30/30 (100%)** deterministic product wins (`n = 1,514`, **41.19%** vs. 9.82% held-out).
+- Walks through 3 side-by-side Evidence-Path Studio failure modes (multi-hop reopened bug attribution in `ContextForce`, bitemporal `as_of=2026-07-05` PRD supersession in `ActionGenie`, and certified abstention vs. silent hallucination) with live Cloudflare Studio + Fumadocs links and zero-key `make eval` / `make eval-score` reproduction commands.

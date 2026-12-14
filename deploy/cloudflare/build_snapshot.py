@@ -55,14 +55,25 @@ PRESET_QUESTIONS: list[str] = [
 ]
 
 
-def _load_benchmark_payload() -> dict[str, Any]:
-    live_path = OUTPUTS_DIR / "eval_results.json"
-    if live_path.exists():
-        return json.loads(live_path.read_text(encoding="utf-8"))
-    fallback = ROOT_DIR / "docs" / "benchmark_summary.json"
-    if fallback.exists():
-        return json.loads(fallback.read_text(encoding="utf-8"))
+def _load_multi_model_payload() -> dict[str, Any]:
+    mm_path = ROOT_DIR / "docs" / "multi_model_benchmark.json"
+    if mm_path.exists():
+        return json.loads(mm_path.read_text(encoding="utf-8"))
     return {}
+
+
+def _load_benchmark_payload() -> dict[str, Any]:
+    payload: dict[str, Any] = {}
+    fallback = ROOT_DIR / "docs" / "benchmark_summary.json"
+    live_path = OUTPUTS_DIR / "eval_results.json"
+    if fallback.exists():
+        payload = json.loads(fallback.read_text(encoding="utf-8"))
+    elif live_path.exists():
+        payload = json.loads(live_path.read_text(encoding="utf-8"))
+    mm = _load_multi_model_payload()
+    if mm and "multi_model" not in payload:
+        payload["multi_model"] = mm
+    return payload
 
 
 def _ms_or_iso(v: Any) -> str | None:
@@ -267,6 +278,7 @@ def main() -> None:
         "employees": meta["employees"],
         "customers": meta["customers"],
         "benchmark": _load_benchmark_payload(),
+        "multi_model_benchmark": _load_multi_model_payload(),
         "products": ontology_products,
     }
     ont_gz = gzip.compress(
