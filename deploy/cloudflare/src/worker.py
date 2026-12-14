@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import asyncio
 import base64
+import hashlib
 import json
 import logging
 import time
@@ -42,8 +44,8 @@ logger = logging.getLogger(__name__)
 
 # Loaded once at deploy time and captured by python_dedicated_snapshot for <2ms request CPU time
 STORE = SnapshotStore()
-_MEM_LIVE_NOTES: dict[str, list[dict[str, Any]]] = {}
-_MAX_LIVE_NOTES_PER_PRODUCT = 40
+_MEM_LIVE_NOTES: dict[str, dict[str, dict[str, Any]]] = {}
+_MAX_LIVE_NOTES_PER_PRODUCT = 200
 
 app = FastAPI(title="HydraBrain Studio API (Cloudflare Python Worker)", version="0.1.0")
 app.add_middleware(
@@ -75,30 +77,112 @@ def _get_env(request: Request) -> Any:
     return request.scope.get("env")
 
 
+def _note_kv_key(product: str, source_id: str, artifact_id: str) -> str:
+    src_hash = hashlib.sha256(source_id.encode("utf-8")).hexdigest()[:12]
+    return f"live_note:{product}:{src_hash}:{artifact_id}"
+
+
+def _sort_note_records(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return sorted(
+        records,
+        key=lambda r: (
+            str(r.get("ingested_at") or ""),
+            str(r.get("event_time") or ""),
+            str(r.get("artifact_id") or ""),
+        ),
+    )
+
+
+async def _kv_list_keys(kv: Any, prefix: str) -> list[str]:
+    names: list[str] = []
+    cursor: str | None = None
+    while True:
+        opts: dict[str, Any] = {"prefix": prefix}
+        if cursor:
+            opts["cursor"] = cursor
+        try:
+            import js
+            from pyodide.ffi import to_js
+
+            res = await kv.list(to_js(opts, dict_converter=js.Object.fromEntries))
+        except ImportError:
+            res = await kv.list(opts)
+        if hasattr(res, "to_py"):
+            res = res.to_py()
+        for entry in (res.get("keys") or []) if isinstance(res, dict) else []:
+            name = entry.get("name") if isinstance(entry, dict) else getattr(entry, "name", None)
+            if name:
+                names.append(str(name))
+        if not isinstance(res, dict) or res.get("list_complete", True):
+            break
+        cursor = res.get("cursor")
+        if not cursor:
+            break
+    return names
+
+
 async def _load_live_notes(env: Any, product: str) -> list[dict[str, Any]]:
     kv = getattr(env, "HYDRABRAIN_LIVE_NOTES", None) if env is not None else None
-    if kv is not None:
+    if kv is None:
+        return _sort_note_records(list(_MEM_LIVE_NOTES.get(product, {}).values()))
+    try:
+        key_names = await _kv_list_keys(kv, f"live_note:{product}:")
+        if not key_names:
+            return []
+        raw_values = await asyncio.gather(*(kv.get(k) for k in key_names))
+    except Exception as exc:
+        logger.warning("KV load failed for %s: %s", product, exc)
+        raise HTTPException(
+            status_code=503,
+            detail="Durable KV read failed; please retry.",
+        ) from exc
+
+    records: list[dict[str, Any]] = []
+    for raw in raw_values:
+        if not raw:
+            continue
         try:
-            raw = await kv.get(f"live_notes:{product}")
-            if raw:
-                parsed = json.loads(str(raw))
-                if isinstance(parsed, list):
-                    _MEM_LIVE_NOTES[product] = parsed
-                    return parsed
-        except Exception as exc:  # noqa: BLE001 - KV proxy errors vary across Pyodide/JS runtime
-            logger.warning("KV load failed for %s: %s", product, exc)
-    return list(_MEM_LIVE_NOTES.get(product, []))
+            parsed = json.loads(str(raw))
+        except ValueError:
+            continue
+        if isinstance(parsed, dict):
+            records.append(parsed)
+    return _sort_note_records(records)
 
 
-async def _save_live_notes(env: Any, product: str, records: list[dict[str, Any]]) -> None:
-    trimmed = records[-_MAX_LIVE_NOTES_PER_PRODUCT:]
-    _MEM_LIVE_NOTES[product] = trimmed
+async def _get_live_note_by_key(env: Any, product: str, note_key: str) -> dict[str, Any] | None:
+    kv = getattr(env, "HYDRABRAIN_LIVE_NOTES", None) if env is not None else None
+    if kv is None:
+        return _MEM_LIVE_NOTES.get(product, {}).get(note_key)
+    try:
+        raw = await kv.get(note_key)
+    except Exception as exc:
+        logger.warning("KV lookup failed for %s: %s", note_key, exc)
+        raise HTTPException(
+            status_code=503,
+            detail="Durable KV read failed; please retry.",
+        ) from exc
+    if not raw:
+        return None
+    try:
+        parsed = json.loads(str(raw))
+    except ValueError:
+        return None
+    return parsed if isinstance(parsed, dict) else None
+
+
+async def _put_live_note(env: Any, product: str, note_key: str, record: dict[str, Any]) -> None:
     kv = getattr(env, "HYDRABRAIN_LIVE_NOTES", None) if env is not None else None
     if kv is not None:
         try:
-            await kv.put(f"live_notes:{product}", json.dumps(trimmed, separators=(",", ":")))
-        except Exception as exc:  # noqa: BLE001 - KV proxy errors vary across Pyodide/JS runtime
-            logger.warning("KV save failed for %s: %s", product, exc)
+            await kv.put(note_key, json.dumps(record, separators=(",", ":")))
+        except Exception as exc:
+            logger.warning("KV save failed for %s: %s", note_key, exc)
+            raise HTTPException(
+                status_code=503,
+                detail="Durable KV persistence failed; please retry ingest.",
+            ) from exc
+    _MEM_LIVE_NOTES.setdefault(product, {})[note_key] = record
 
 
 async def _embed_with_workers_ai(env: Any, text: str, *, is_query: bool) -> np.ndarray | None:
@@ -411,11 +495,8 @@ async def ingest_note_endpoint(req: IngestNoteRequest, request: Request) -> dict
         artifact_id=artifact_id,
     )
 
-    existing_records = await _load_live_notes(env, req.product)
-    prior = next(
-        (r for r in existing_records if r.get("artifact_id") == artifact_id and r.get("source_id") == source_id),
-        None,
-    )
+    note_key = _note_kv_key(req.product, source_id, artifact_id)
+    prior = await _get_live_note_by_key(env, req.product, note_key)
     deduplicated = prior is not None
     effective_event_time = (
         str(prior.get("event_time", ev_dt.isoformat())) if deduplicated else ev_dt.isoformat()
@@ -429,6 +510,15 @@ async def ingest_note_endpoint(req: IngestNoteRequest, request: Request) -> dict
 
     retired_count = 0
     if not deduplicated:
+        existing_records = await _load_live_notes(env, req.product)
+        if len(existing_records) >= _MAX_LIVE_NOTES_PER_PRODUCT:
+            raise HTTPException(
+                status_code=429,
+                detail=(
+                    f"Demo live-note capacity ({_MAX_LIVE_NOTES_PER_PRODUCT}) reached for {req.product}; "
+                    "run locally with make up && make demo for unlimited HydraDB ingestion."
+                ),
+            )
         note_vec = await _embed_with_workers_ai(env, req.text.strip(), is_query=False)
         emb_b64: str | None = None
         if note_vec is not None:
@@ -440,6 +530,7 @@ async def ingest_note_endpoint(req: IngestNoteRequest, request: Request) -> dict
             "artifact_id": artifact_id,
             "source_type": req.source_type,
             "event_time": effective_event_time,
+            "ingested_at": datetime.now(UTC).isoformat(),
             "replace_source": req.replace_source,
             "text": req.text.strip(),
             "entities": entities,
@@ -454,11 +545,11 @@ async def ingest_note_endpoint(req: IngestNoteRequest, request: Request) -> dict
             ),
             "embedding_b64": emb_b64,
         }
-        updated_records = [*existing_records, new_record]
+        await _put_live_note(env, req.product, note_key, new_record)
+        updated_records = _sort_note_records([*existing_records, new_record])
         _, _, retired_count = STORE.get_graph_with_overlay(
             req.product, updated_records, include_invalidated=True
         )
-        await _save_live_notes(env, req.product, updated_records)
 
     ent_by_id = {e["id"]: e for e in entities}
     traversal_path = [

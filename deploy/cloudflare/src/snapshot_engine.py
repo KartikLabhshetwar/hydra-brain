@@ -11,6 +11,7 @@ paired with Cloudflare Workers KV for persistent live-ingested notes and Cloudfl
 from __future__ import annotations
 
 import base64
+import gc
 import gzip
 import hashlib
 import json
@@ -185,6 +186,7 @@ class SnapshotStore:
         ont = json.loads(
             gzip.decompress(base64.b64decode(snapshot_bundle.ONTOLOGY_GZ_B64)).decode("utf-8")
         )
+        snapshot_bundle.ONTOLOGY_GZ_B64 = ""
         self.synced_at: str = str(ont.get("synced_at", ""))
         self.source_engine: str = str(ont.get("source_engine", ""))
         self.dev_split: list[str] = list(ont.get("dev_split") or [])
@@ -214,26 +216,35 @@ class SnapshotStore:
                 "active_relations": active_rels,
                 "haystack": hay,
             }
+        del ont
+        gc.collect()
 
         self.chunks_meta: dict[str, dict[str, Any]] = json.loads(
             gzip.decompress(base64.b64decode(snapshot_bundle.CHUNKS_GZ_B64)).decode("utf-8")
         )
+        snapshot_bundle.CHUNKS_GZ_B64 = ""
+        gc.collect()
+
         raw_embs = gzip.decompress(base64.b64decode(snapshot_bundle.EMBS_GZ_B64))
+        snapshot_bundle.EMBS_GZ_B64 = ""
         total_rows = sum(int(m["count"]) for m in self.chunks_meta.values())
         dim = next((int(m["dim"]) for m in self.chunks_meta.values()), 384)
-        self.embs_f32: np.ndarray = (
-            (np.frombuffer(raw_embs, dtype=np.int8).reshape(total_rows, dim).astype(np.float32) / 127.0)
+        self.embs_int8: np.ndarray = (
+            np.frombuffer(raw_embs, dtype=np.int8).reshape(total_rows, dim)
             if total_rows > 0
-            else np.zeros((0, dim), dtype=np.float32)
+            else np.zeros((0, dim), dtype=np.int8)
         )
 
         raw_presets = json.loads(
             gzip.decompress(base64.b64decode(snapshot_bundle.PRESETS_GZ_B64)).decode("utf-8")
         )
+        snapshot_bundle.PRESETS_GZ_B64 = ""
         self.preset_vectors: dict[str, np.ndarray] = {
             k.strip().lower(): np.asarray(v, dtype=np.float32)
             for k, v in raw_presets.items()
         }
+        del raw_presets
+        gc.collect()
 
     def has_product(self, product: str) -> bool:
         return product in self.products
@@ -255,7 +266,10 @@ class SnapshotStore:
                 0,
             )
         entities = dict(base["entities"])
-        relations = [dict(r) for r in base["relations"]]
+        relations = [
+            {**r, "source_ids": list(r.get("source_ids") or ([r["source_id"]] if r.get("source_id") else []))}
+            for r in base["relations"]
+        ]
         last_retired = 0
 
         for rec in live_records:
@@ -268,28 +282,22 @@ class SnapshotStore:
                 entities[e["id"]] = e
 
             retired_this = 0
-            if replace_source:
-                new_doc_types = {
-                    str((r.get("properties") or {}).get("doc_type", "")).lower()
-                    for r in rec_rels
-                    if r.get("type") == "CURRENT_VERSION"
+            if replace_source and src_id:
+                incoming_keys = {
+                    (r["from_entity"], r["type"], r["to_entity"]) for r in rec_rels
                 }
-                new_doc_types.discard("")
                 for existing in relations:
                     if existing.get("invalidated_at") is not None:
                         continue
-                    same_source = bool(src_id) and existing.get("source_id") == src_id
-                    same_doc_series = False
-                    if existing.get("type") == "CURRENT_VERSION" and new_doc_types:
-                        dst_ent = entities.get(existing.get("to_entity", ""), {})
-                        ex_dt = str(
-                            (existing.get("properties") or {}).get("doc_type")
-                            or (dst_ent.get("properties") or {}).get("doc_type")
-                            or dst_ent.get("name", "")
-                        ).lower()
-                        if any(ndt in ex_dt for ndt in new_doc_types):
-                            same_doc_series = True
-                    if same_source or same_doc_series:
+                    ex_sources = existing.get("source_ids") or []
+                    if src_id not in ex_sources:
+                        continue
+                    ex_key = (existing["from_entity"], existing["type"], existing["to_entity"])
+                    if ex_key in incoming_keys:
+                        continue
+                    remaining_sources = [s for s in ex_sources if s != src_id]
+                    existing["source_ids"] = remaining_sources
+                    if not remaining_sources:
                         existing["invalidated_at"] = ev_iso or datetime.now(UTC).isoformat()
                         retired_this += 1
 
@@ -303,7 +311,7 @@ class SnapshotStore:
                         "properties": dict(r.get("properties") or {}),
                         "event_time": ev_iso or None,
                         "invalidated_at": None,
-                        "source_id": src_id,
+                        "source_ids": [src_id] if src_id else [],
                     }
                 )
 
@@ -1175,7 +1183,7 @@ def run_vector_rag_comparison(
     base_chunks = pmeta["chunks"]
     offset = int(pmeta["offset"])
     count = int(pmeta["count"])
-    embs_slice = store.embs_f32[offset : offset + count]
+    embs_slice = store.embs_int8[offset : offset + count]
 
     # Combine base chunks + live KV ingested chunks for cross-arm parity
     live_chunks: list[dict[str, Any]] = []
@@ -1187,13 +1195,13 @@ def run_vector_rag_comparison(
             b64 = rec.get("embedding_b64")
             if b64:
                 try:
-                    vec = np.frombuffer(base64.b64decode(b64), dtype=np.int8).astype(np.float32) / 127.0
+                    vec = np.frombuffer(base64.b64decode(b64), dtype=np.int8)
                     if vec.shape[0] == embs_slice.shape[1]:
                         live_emb_rows.append(vec)
                         continue
                 except (ValueError, TypeError) as exc:
                     logger.debug("Skipping malformed live embedding: %s", exc)
-            live_emb_rows.append(np.zeros((embs_slice.shape[1],), dtype=np.float32))
+            live_emb_rows.append(np.zeros((embs_slice.shape[1],), dtype=np.int8))
 
     all_chunks = base_chunks + live_chunks
 
@@ -1202,7 +1210,7 @@ def run_vector_rag_comparison(
             mat = np.vstack([embs_slice, np.vstack(live_emb_rows)])
         else:
             mat = embs_slice
-        scores = mat @ query_vec.astype(np.float32)
+        scores = (mat.astype(np.float32) @ query_vec.astype(np.float32)) / 127.0
         # For live chunks without an embedding vector, score lexically so freshly ingested notes remain discoverable
         if live_chunks:
             q_toks = set(re.findall(r"[a-z0-9_]+", question.lower())) - _STOP_WORDS

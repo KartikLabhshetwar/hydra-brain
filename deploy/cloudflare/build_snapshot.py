@@ -65,13 +65,90 @@ def _load_benchmark_payload() -> dict[str, Any]:
     return {}
 
 
+def _ms_or_iso(v: Any) -> str | None:
+    if isinstance(v, (int, float)) and v > 0:
+        return datetime.fromtimestamp(v / 1000.0, tz=UTC).isoformat()
+    if isinstance(v, str) and v.strip():
+        try:
+            dt = datetime.fromisoformat(v)
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=UTC)
+            return dt.isoformat()
+        except ValueError:
+            return None
+    return None
+
+
+def _extract_doc_props(doc_obj: dict[str, Any]) -> dict[str, Any]:
+    pj = doc_obj.get("properties_json")
+    if isinstance(pj, str) and pj.strip():
+        try:
+            parsed = json.loads(pj)
+            return parsed if isinstance(parsed, dict) else {}
+        except ValueError:
+            return {}
+    raw = doc_obj.get("properties")
+    return raw if isinstance(raw, dict) else {}
+
+
 async def _export_ontology(dev_products: list[str]) -> dict[str, Any]:
     products_out: dict[str, Any] = {}
     for prod in dev_products:
         async with HydraBrainTools(prod) as tools:
-            ents, rels = await tools._load_namespace_snapshot(
-                tools._shared_graph, include_invalidated=True
+            graph = tools._shared_graph
+            ns = tools.namespace
+            ents, _ = await tools._load_namespace_snapshot(graph, include_invalidated=True)
+
+            # Query exact SelfGraph Evidence nodes to preserve relation -> source_id lineage
+            ev_res = await graph.run_cypher(
+                "MATCH (e:Evidence) WHERE NOT e.ns <> $ns RETURN e.doc AS doc",
+                {"ns": ns},
             )
+            rel_sources: dict[str, set[str]] = {}
+            for row in ev_res.rows:
+                raw_doc = row.get("doc")
+                if not isinstance(raw_doc, str) or not raw_doc:
+                    continue
+                ev_doc = json.loads(raw_doc)
+                tid = str(ev_doc.get("target_id") or "")
+                sid = str(ev_doc.get("source_id") or "")
+                if tid and sid:
+                    rel_sources.setdefault(tid, set()).add(sid)
+
+            rel_res = await graph.run_cypher(
+                "MATCH (a:Entity)-[r:RELATES]->(b:Entity) WHERE NOT r.ns <> $ns "
+                "RETURN r.sid AS rsid, a.sid AS src_sid, r.etype AS etype, b.sid AS dst_sid, "
+                "r.is_current AS is_current, r.fa AS fa, r.tb AS tb, r.doc AS doc",
+                {"ns": ns},
+            )
+            exported_rels: list[dict[str, Any]] = []
+            for row in rel_res.rows:
+                raw_doc = row.get("doc")
+                doc_obj = json.loads(raw_doc) if isinstance(raw_doc, str) and raw_doc else {}
+                rsid = str(row.get("rsid") or doc_obj.get("id") or "")
+                is_current = bool(row.get("is_current", True))
+                ev_time = _ms_or_iso(doc_obj.get("event_time")) or _ms_or_iso(row.get("fa"))
+                inv_time = (
+                    None
+                    if is_current
+                    else (
+                        _ms_or_iso(row.get("tb"))
+                        or _ms_or_iso(doc_obj.get("invalidated_at"))
+                        or datetime.now(UTC).isoformat()
+                    )
+                )
+                exported_rels.append(
+                    {
+                        "from_entity": row["src_sid"],
+                        "type": row.get("etype") or doc_obj.get("type", ""),
+                        "to_entity": row["dst_sid"],
+                        "properties": _extract_doc_props(doc_obj),
+                        "event_time": ev_time,
+                        "invalidated_at": inv_time,
+                        "source_ids": sorted(rel_sources.get(rsid, ())),
+                    }
+                )
+
         products_out[prod] = {
             "entities": [
                 {
@@ -83,21 +160,12 @@ async def _export_ontology(dev_products: list[str]) -> dict[str, Any]:
                 }
                 for e in ents.values()
             ],
-            "relations": [
-                {
-                    "from_entity": r.from_entity,
-                    "type": r.type,
-                    "to_entity": r.to_entity,
-                    "properties": dict(r.properties or {}),
-                    "event_time": r.event_time.isoformat() if r.event_time else None,
-                    "invalidated_at": r.invalidated_at.isoformat() if r.invalidated_at else None,
-                }
-                for r in rels
-            ],
+            "relations": exported_rels,
         }
         print(
-            f"[snapshot] {prod:18s}: entities={len(ents):4d} rels={len(rels):4d} "
-            f"retired={sum(1 for r in rels if r.invalidated_at is not None):2d}"
+            f"[snapshot] {prod:18s}: entities={len(ents):4d} rels={len(exported_rels):4d} "
+            f"retired={sum(1 for r in exported_rels if r['invalidated_at'] is not None):2d} "
+            f"with_source={sum(1 for r in exported_rels if r['source_ids']):4d}"
         )
     return products_out
 

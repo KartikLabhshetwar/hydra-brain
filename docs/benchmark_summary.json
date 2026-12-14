@@ -1,7 +1,6 @@
 {
-  "split": "all_30 (6 dev + 24 held_out)",
+  "split": "held_out (24 unseen products, n=1,197)",
   "products": [
-    "ActionGenie",
     "AnomalyForce",
     "AutoTuneForce",
     "CoachForce",
@@ -9,7 +8,6 @@
     "CollaborationForce",
     "ConnectForce",
     "ContentForce",
-    "ContextForce",
     "EdgeForce",
     "ExplainabilityForce",
     "FeedbackForce",
@@ -17,9 +15,6 @@
     "ForecastForce",
     "InsightForce",
     "KnowledgeForce",
-    "LeadForce",
-    "MonitorForce",
-    "PersonalizeForce",
     "PitchForce",
     "ProposalForce",
     "SearchFlow",
@@ -29,10 +24,9 @@
     "SummarizeForce",
     "SupportForce",
     "TrendForce",
-    "VizForce",
     "WorkFlowGenie"
   ],
-  "mode": "deterministic_eval (published 30-product HERB report)",
+  "mode": "deterministic_eval (published 24-product held-out HERB report)",
   "model": "gpt-4o-mini",
   "source_report": "docs/BENCHMARK_REPORT.md",
   "summary": {
