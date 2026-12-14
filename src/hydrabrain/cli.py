@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import typer
 from rich.console import Console
+
 from hydrabrain.data.download import download_herb
 from hydrabrain.data.loader import list_products, resolve_split
 

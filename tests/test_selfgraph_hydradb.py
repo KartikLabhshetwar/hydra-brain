@@ -17,9 +17,7 @@ from typing import Any
 
 import pytest
 from neo4j import AsyncGraphDatabase
-
 from selfgraph import (
-    ConflictError,
     Definition,
     EntityType,
     HydraDBStore,
@@ -73,7 +71,7 @@ HERB_URLS = {
     "customers_data.json": "https://huggingface.co/datasets/Salesforce/HERB/resolve/main/metadata/customers_data.json",
 }
 
-NS_MAIN = "herb_actiongenie"
+NS_MAIN = "herb_actiongenie_sgtest"
 NS_OTHER = "herb_other"
 NS_TEMPORAL = "herb_temporal"
 NS_CONFLICT = "herb_conflict"
@@ -81,6 +79,16 @@ NS_SPY = "herb_bug_spy"
 
 
 def _ensure_herb_data() -> tuple[dict[str, Any], dict[str, Any], list[dict[str, Any]]]:
+    local_root = Path(__file__).resolve().parents[1] / "data" / "herb"
+    local_ag = local_root / "products" / "ActionGenie.json"
+    local_emp = local_root / "metadata" / "employee.json"
+    local_cust = local_root / "metadata" / "customers_data.json"
+    if local_ag.exists() and local_emp.exists() and local_cust.exists():
+        return (
+            json.loads(local_ag.read_text(encoding="utf-8")),
+            json.loads(local_emp.read_text(encoding="utf-8")),
+            json.loads(local_cust.read_text(encoding="utf-8")),
+        )
     HERB_DIR.mkdir(parents=True, exist_ok=True)
     for fname, url in HERB_URLS.items():
         path = HERB_DIR / fname
@@ -1166,9 +1174,6 @@ def test_retrieve_numbered_citations_and_path_extraction():
             assert ret_ppr.evidence is not None and len(ret_ppr.evidence) > 0
 
             # check_citations: grounded sentence passes, hallucinated number fails
-            ev1 = ret_bfs.evidence[0]
-            # Pick a capitalized token present in ev1.text
-            good_answer = f"ActionGenie is documented in the graph [{ev1.n}]."
             # Find an evidence entry that mentions ActionGenie
             ag_ev = next((ev for ev in ret_bfs.evidence if "ActionGenie" in ev.text), None)
             assert ag_ev is not None
