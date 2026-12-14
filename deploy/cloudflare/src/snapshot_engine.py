@@ -282,10 +282,10 @@ class SnapshotStore:
                 entities[e["id"]] = e
 
             retired_this = 0
+            incoming_keys = {
+                (r["from_entity"], r["type"], r["to_entity"]) for r in rec_rels
+            }
             if replace_source and src_id:
-                incoming_keys = {
-                    (r["from_entity"], r["type"], r["to_entity"]) for r in rec_rels
-                }
                 for existing in relations:
                     if existing.get("invalidated_at") is not None:
                         continue
@@ -302,18 +302,44 @@ class SnapshotStore:
                         retired_this += 1
 
             last_retired = retired_this
+            active_by_key: dict[tuple[str, str, str], dict[str, Any]] = {}
+            for existing in relations:
+                if existing.get("invalidated_at") is None:
+                    active_by_key[
+                        (existing["from_entity"], existing["type"], existing["to_entity"])
+                    ] = existing
+
             for r in rec_rels:
-                relations.append(
-                    {
-                        "from_entity": r["from_entity"],
-                        "type": r["type"],
-                        "to_entity": r["to_entity"],
-                        "properties": dict(r.get("properties") or {}),
-                        "event_time": ev_iso or None,
-                        "invalidated_at": None,
-                        "source_ids": [src_id] if src_id else [],
-                    }
-                )
+                key = (r["from_entity"], r["type"], r["to_entity"])
+                new_props = dict(r.get("properties") or {})
+                existing = active_by_key.get(key)
+                if existing is not None:
+                    if src_id and src_id not in existing["source_ids"]:
+                        existing["source_ids"].append(src_id)
+                    ex_props = dict(existing.get("properties") or {})
+                    merged_src = list(
+                        dict.fromkeys(
+                            [*(ex_props.get("src") or []), *(new_props.get("src") or [])]
+                        )
+                    )
+                    ex_props.update(new_props)
+                    if merged_src:
+                        ex_props["src"] = merged_src
+                    existing["properties"] = ex_props
+                    if ev_iso:
+                        existing["event_time"] = ev_iso
+                    continue
+                new_rel = {
+                    "from_entity": r["from_entity"],
+                    "type": r["type"],
+                    "to_entity": r["to_entity"],
+                    "properties": new_props,
+                    "event_time": ev_iso or None,
+                    "invalidated_at": None,
+                    "source_ids": [src_id] if src_id else [],
+                }
+                relations.append(new_rel)
+                active_by_key[key] = new_rel
 
         if not include_invalidated:
             relations = [r for r in relations if r.get("invalidated_at") is None]
