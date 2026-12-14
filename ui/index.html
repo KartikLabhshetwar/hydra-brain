@@ -925,6 +925,11 @@
       border: 1px solid rgba(16, 185, 129, 0.35);
     }
 
+    .ingest-result.error {
+      background: rgba(239, 68, 68, 0.08);
+      border-color: rgba(239, 68, 68, 0.42);
+    }
+
     .hidden { display: none !important; }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1102,7 +1107,7 @@
 
           <div class="answer-box vr-warn" id="vrDiagnostics">
             <div class="section-head">
-              <span class="section-label" style="color:#fca5a5;">Observed Vector RAG failure</span>
+              <span class="section-label" style="color:#fca5a5;">Vector RAG retrieval analysis</span>
               <span id="vrFailBadge" class="badge err">Unverified</span>
             </div>
             <div id="vrAnswerText" style="font-weight:600; color:#fee2e2; line-height:1.5; overflow-wrap:anywhere;"></div>
@@ -1231,7 +1236,7 @@
 
       <div class="field">
         <label for="ingestText">Raw enterprise text</label>
-        <textarea id="ingestText" rows="5" placeholder="Paste raw Slack message, PR note, or spec revision..."></textarea>
+        <textarea id="ingestText" rows="5" maxlength="8000" placeholder="Paste raw Slack message, PR note, or spec revision..."></textarea>
       </div>
 
       <label class="checkbox-row">
@@ -1252,8 +1257,8 @@
         <div id="ingestResultSummary" style="font-size:12.5px; color:var(--text-2); margin-bottom:4px;"></div>
         <div class="pills" id="ingestEntityPills"></div>
         <div class="pills" id="ingestRelPills"></div>
-        <div style="margin-top:14px; display:flex; justify-content:flex-end;">
-          <button class="primary" onclick="queryIngestedFact()">Trace in Evidence Explorer</button>
+        <div id="ingestTraceRow" style="margin-top:14px; display:flex; justify-content:flex-end;">
+          <button class="primary" id="ingestTraceBtn" onclick="queryIngestedFact()">Trace in Evidence Explorer</button>
         </div>
       </div>
     </div>
@@ -1373,8 +1378,11 @@
         document.querySelectorAll('.preset').forEach(el => {
           el.classList.toggle('active-preset', el.dataset.preset === 'bitemporal');
         });
+      } else {
+        const qEl = document.getElementById('queryInput');
+        qEl.value = qEl.value.replace(/\s+as\s+of\s+20\d{2}-\d{2}-\d{2}/gi, '').replace(/\s+\?$/, '?').trim();
       }
-      runQuery();
+      runQuery(!asOfVal);
     }
 
     function applyPreset(key) {
@@ -1418,10 +1426,33 @@
       document.getElementById('ingestText').value = s.text;
     }
 
+    function showIngestError(message) {
+      lastIngestResponse = null;
+      const box = document.getElementById('ingestResultBox');
+      box.classList.remove('hidden');
+      box.classList.add('error');
+      const title = document.getElementById('ingestResultTitle');
+      title.textContent = 'Ingest rejected';
+      title.style.color = '#f87171';
+      document.getElementById('ingestResultMeta').textContent = 'Write aborted';
+      document.getElementById('ingestResultSummary').textContent = message;
+      document.getElementById('ingestEntityPills').innerHTML = '';
+      document.getElementById('ingestRelPills').innerHTML = '';
+      document.getElementById('ingestTraceRow').classList.add('hidden');
+    }
+
     async function submitLiveIngest() {
       const btn = document.getElementById('ingestSubmitBtn');
       const text = document.getElementById('ingestText').value.trim();
-      if (text.length < 5) return;
+      lastIngestResponse = null;
+      if (text.length < 5) {
+        showIngestError('Enter at least 5 characters of enterprise text before ingesting.');
+        return;
+      }
+      if (text.length > 8000) {
+        showIngestError('Text exceeds the 8,000-character limit (' + text.length + ' characters).');
+        return;
+      }
       btn.disabled = true;
       btn.textContent = 'Ingesting...';
       try {
@@ -1438,12 +1469,26 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
-        const data = await res.json();
+        let data = {};
+        try {
+          data = await res.json();
+        } catch (_err) {
+          data = {};
+        }
+        if (!res.ok) {
+          const detail = Array.isArray(data.detail)
+            ? data.detail.map(d => (d.loc ? d.loc.join('.') + ': ' : '') + (d.msg || 'Invalid input')).join('; ')
+            : (data.detail || ('HTTP ' + res.status + ' — request rejected by server.'));
+          showIngestError(String(detail));
+          return;
+        }
         lastIngestResponse = data;
 
-        document.getElementById('ingestResultBox').classList.remove('hidden');
-        document.getElementById('ingestResultTitle').textContent =
-          'Ingested into ' + data.namespace + ' (' + data.latency_ms + ' ms)';
+        const box = document.getElementById('ingestResultBox');
+        box.classList.remove('hidden', 'error');
+        const title = document.getElementById('ingestResultTitle');
+        title.textContent = 'Ingested into ' + data.namespace + ' (' + data.latency_ms + ' ms)';
+        title.style.color = '#34d399';
         document.getElementById('ingestResultMeta').textContent =
           data.entity_count + ' nodes, ' + data.relation_count + ' edges, ' + data.retired_count + ' retired';
         document.getElementById('ingestResultSummary').textContent =
@@ -1456,6 +1501,9 @@
         document.getElementById('ingestRelPills').innerHTML = (data.relations_created || [])
           .map(r => '<span class="pill violet">' + escapeHtml(r.type) + '</span>')
           .join('');
+        document.getElementById('ingestTraceRow').classList.remove('hidden');
+      } catch (err) {
+        showIngestError('Network error while ingesting note: ' + String(err));
       } finally {
         btn.disabled = false;
         btn.textContent = 'Ingest into HydraDB';
@@ -1750,7 +1798,7 @@
       document.getElementById('vrTopK').textContent = 'Top-' + (vr.top_k || 10) + ' flat chunks';
       document.getElementById('vrLat').textContent = (vr.latency_ms ?? '--') + ' ms';
       document.getElementById('vrAbstainSub').textContent = vr.abstained ? 'Abstained' : 'Abstention gate: none';
-      document.getElementById('vrFailBadge').textContent = hbAbstained ? 'Hallucinated candidates' : 'No graph verification';
+      document.getElementById('vrFailBadge').textContent = hbAbstained ? 'No abstention gate' : (vr.observed_gap ? 'Observed retrieval gap' : 'Unstructured top-k');
       document.getElementById('vrAnswerText').textContent = vr.answer || '';
 
       const fList = document.getElementById('vrFailureList');
@@ -1778,18 +1826,18 @@
       }).join('');
     }
 
-    async function runQuery() {
+    async function runQuery(forceLatest = false) {
       const btn = document.getElementById('runBtn');
       btn.disabled = true;
       btn.textContent = 'Comparing...';
       try {
         const product = document.getElementById('productSelect').value;
         const question = document.getElementById('queryInput').value;
-        const as_of = document.getElementById('asOfInput').value || null;
+        const as_of = forceLatest ? null : (document.getElementById('asOfInput').value || null);
         const res = await fetch('/api/query', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ product, question, as_of })
+          body: JSON.stringify({ product, question, as_of, use_latest: Boolean(forceLatest) })
         });
         const data = await res.json();
         const hb = data.hydrabrain || {};

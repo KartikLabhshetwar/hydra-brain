@@ -215,3 +215,112 @@ def test_studio_api_live_selfgraph_ingest_and_supersede() -> None:
     assert d2["replace_source"] is True
     assert d2["retired_count"] >= 1
     assert "LeadForce" in d2["suggested_query"]
+
+
+def test_studio_api_review_regressions(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("HYDRABRAIN_VECTOR_BACKEND", "hash")
+    client = TestClient(app)
+
+    # 1. as_of on a document-people query must NOT hijack doc_people into timeline_as_of
+    r_doc_asof = client.post(
+        "/api/query",
+        json={
+            "product": "ActionGenie",
+            "question": (
+                "Find employee IDs of the authors and key reviewers of the "
+                "Market Research Report for the ActionGenie product?"
+            ),
+            "as_of": "2026-07-05",
+            "top_k": 5,
+        },
+    )
+    assert r_doc_asof.status_code == 200
+    d_doc_asof = r_doc_asof.json()
+    assert d_doc_asof["hydrabrain"]["tool"] == "doc_people"
+    assert len(d_doc_asof["hydrabrain"]["employee_ids"]) > 0
+    assert d_doc_asof["timeline"] is not None
+
+    # 2. use_latest=True must ignore any historical date embedded in the question
+    r_latest = client.post(
+        "/api/query",
+        json={
+            "product": "ActionGenie",
+            "question": (
+                "What is the current version of the Product Requirements Document "
+                "for ActionGenie as of 2026-07-05?"
+            ),
+            "as_of": None,
+            "use_latest": True,
+            "top_k": 5,
+        },
+    )
+    assert r_latest.status_code == 200
+    assert r_latest.json()["as_of"] is None
+
+    # 3. Phrase-based actor role extraction (reviewer mentioned before author)
+    src_roles = f"live:test:leadforce:roles-{uuid4().hex[:8]}"
+    r_roles = client.post(
+        "/api/ingest/note",
+        json={
+            "product": "LeadForce",
+            "source_type": "doc_version",
+            "source_id": src_roles,
+            "event_time": "2026-08-25",
+            "replace_source": False,
+            "text": (
+                "Product Requirements Document v6 reviewed by eid_bed67c52 "
+                "and authored by eid_fd8cecea for LeadForce."
+            ),
+        },
+    )
+    assert r_roles.status_code == 200
+    rels = r_roles.json()["relations_created"]
+    assert any(r["from_entity"] == "person:eid_fd8cecea" and r["type"] == "AUTHORED" for r in rels)
+    assert any(r["from_entity"] == "person:eid_bed67c52" and r["type"] == "REVIEWED" for r in rels)
+
+    # 4. Identical repeat ingest reuses content-addressed artifact_id (no duplicate versions)
+    r_dup = client.post(
+        "/api/ingest/note",
+        json={
+            "product": "LeadForce",
+            "source_type": "doc_version",
+            "source_id": src_roles,
+            "event_time": "2026-08-25",
+            "replace_source": True,
+            "text": (
+                "Product Requirements Document v6 reviewed by eid_bed67c52 "
+                "and authored by eid_fd8cecea for LeadForce."
+            ),
+        },
+    )
+    assert r_dup.status_code == 200
+    assert r_dup.json()["artifact_id"] == r_roles.json()["artifact_id"]
+
+    # 5. Negation-safe incident status ('unresolved' must NOT become 'resolved')
+    token_marker = f"uniquepulse{uuid4().hex[:6]}"
+    r_inc = client.post(
+        "/api/ingest/note",
+        json={
+            "product": "LeadForce",
+            "source_type": "incident",
+            "event_time": "2026-09-01",
+            "text": f"Incident 'OAuth Refresh {token_marker}' is unresolved and impacts TechCorp.",
+        },
+    )
+    assert r_inc.status_code == 200
+    d_inc = r_inc.json()
+    bug_ents = [e for e in d_inc["entities_created"] if e["type"] == "Bug"]
+    assert len(bug_ents) == 1
+    assert bug_ents[0]["properties"]["status"] == "open"
+
+    # 6. Fair baseline corpus invariant: Vector RAG can retrieve the newly live-ingested artifact
+    r_vec = client.post(
+        "/api/query",
+        json={
+            "product": "LeadForce",
+            "question": f"OAuth Refresh {token_marker} TechCorp",
+            "top_k": 5,
+        },
+    )
+    assert r_vec.status_code == 200
+    assert d_inc["artifact_id"] in r_vec.json()["vector_rag"]["retrieved_artifact_ids"]

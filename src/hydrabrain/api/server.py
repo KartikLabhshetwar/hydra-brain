@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -9,7 +10,6 @@ import time
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
-from uuid import uuid4
 
 import numpy as np
 from fastapi import FastAPI, HTTPException, Query
@@ -19,6 +19,7 @@ from pydantic import BaseModel, Field
 from selfgraph import HydraDBStore, SelfGraph
 
 from hydrabrain.baseline.rag import (
+    ArtifactChunk,
     DenseVectorRetriever,
     DeterministicHashEmbeddingBackend,
     EmbeddingBackend,
@@ -49,6 +50,40 @@ _EID_RE = re.compile(r"\beid_[0-9a-fA-F]{8}\b")
 _PR_LINK_RE = re.compile(r"https://github\.com/salesforce/[^/\s\]\),\">]+/pull/\d+")
 _URL_RE = re.compile(r"https?://[^\s\]\),\">]+")
 _DATE_RE = re.compile(r"\b(20\d{2}-\d{2}-\d{2})\b")
+_CUST_RE = re.compile(r"\bCUST-\d{4}\b")
+_PR_NUM_RE = re.compile(r"\bPR#?\s*(\d+)\b", re.IGNORECASE)
+_QUOTED_TITLE_RE = re.compile(r"""['"]([^'"]{6,100})['"]""")
+_VERSION_TAG_RE = re.compile(r"\b(v\d+(?:\.\d+)?|base|final|latest|new)\b", re.IGNORECASE)
+
+# Explicit phrase patterns for actor role extraction (never inferred from mention order)
+_AUTHOR_PHRASE_RE = re.compile(
+    r"\b(?:authored|written|created|drafted)\s+by\s+([^.;\n]+?)(?=\b(?:and\s+(?:reviewed|approved|opened)|reviewed\s+by|approved\s+by|opened\s+by)\b|[.;\n]|$)",
+    re.IGNORECASE,
+)
+_REVIEWER_PHRASE_RE = re.compile(
+    r"\b(?:reviewed|approved)\s+by\s+([^.;\n]+?)(?=\b(?:and\s+(?:authored|written|opened)|authored\s+by|written\s+by|opened\s+by)\b|[.;\n]|$)",
+    re.IGNORECASE,
+)
+_OPENED_PHRASE_RE = re.compile(
+    r"\b(?:opened|submitted|authored)\s+by\s+([^.;\n]+?)(?=\b(?:and\s+(?:reviewed|approved)|reviewed\s+by|approved\s+by)\b|[.;\n]|$)",
+    re.IGNORECASE,
+)
+_ASSIGNED_PHRASE_RE = re.compile(
+    r"\b(?:assigned\s+to|owner:?)\s+([^.;\n]+?)(?=[.;\n]|$)",
+    re.IGNORECASE,
+)
+
+# Word-boundary lifecycle status patterns (negation-safe)
+_UNRESOLVED_RE = re.compile(
+    r"\b(?:unresolved|not\s+resolved|not\s+yet\s+resolved|still\s+open|not\s+fixed|unfixed)\b",
+    re.IGNORECASE,
+)
+_RESOLVED_RE = re.compile(r"\b(?:resolved|fixed|merged)\b", re.IGNORECASE)
+_REOPENED_RE = re.compile(r"\breopen(?:ed|ing|s)?\b", re.IGNORECASE)
+_DISMISSED_RE = re.compile(
+    r"\b(?:not\s+a\s+bug|no\s+fix(?:\s+is)?(?:\s+needed|\s+required)?|dismissed|won['’]t\s+fix|invalid\s+bug)\b",
+    re.IGNORECASE,
+)
 
 _DOC_KEYWORDS: tuple[tuple[str, str], ...] = (
     ("market research report", "market research report"),
@@ -80,12 +115,14 @@ _DIRECTORY: HERBDirectory | None = None
 _FLATTENER: HERBFlattener | None = None
 _KNOWN_COMPANIES: set[str] | None = None
 _VECTOR_RETRIEVER_CACHE: dict[tuple[str, str], DenseVectorRetriever] = {}
+_LIVE_INGESTED_CHUNKS: dict[str, list[ArtifactChunk]] = {}
 
 
 class QueryRequest(BaseModel):
     product: str = "ActionGenie"
     question: str
     as_of: str | None = None
+    use_latest: bool = False
     top_k: int = Field(default=10, ge=1, le=20)
 
 
@@ -131,6 +168,52 @@ def _get_known_companies() -> set[str]:
     return _KNOWN_COMPANIES
 
 
+def _invalidate_vector_cache(product: str) -> None:
+    for key in [k for k in _VECTOR_RETRIEVER_CACHE if k[0] == product]:
+        del _VECTOR_RETRIEVER_CACHE[key]
+
+
+def _register_live_vector_chunks(
+    req: IngestNoteRequest,
+    artifact_id: str,
+    event_time_iso: str,
+) -> None:
+    """Mirror live-ingested text into the Vector RAG corpus so both arms share the exact same corpus."""
+    flattener = _get_flattener()
+    artifact_type_map = {
+        "slack": "slack",
+        "incident": "slack",
+        "pr": "prs",
+        "doc_version": "documents",
+    }
+    art_type = artifact_type_map.get(req.source_type, "documents")
+    header_lines = [
+        f"[Artifact Type: {art_type} | Artifact ID: {artifact_id}]",
+        f"Date: {event_time_iso}",
+        f"Source Type: {req.source_type}",
+    ]
+    header_lines.extend(flattener._mention_lines(req.text))
+    new_chunks = flattener._make_chunks(
+        product=req.product,
+        artifact_type=art_type,
+        artifact_id=artifact_id,
+        occurrence_index=0,
+        header_lines=header_lines,
+        body=req.text.strip(),
+        metadata={"date": event_time_iso, "source_type": req.source_type, "live_ingest": True},
+    )
+    existing = _LIVE_INGESTED_CHUNKS.setdefault(req.product, [])
+    existing_ids = {c.chunk_id for c in existing}
+    added = False
+    for ch in new_chunks:
+        if ch.chunk_id not in existing_ids:
+            existing.append(ch)
+            existing_ids.add(ch.chunk_id)
+            added = True
+    if added:
+        _invalidate_vector_cache(req.product)
+
+
 def _get_vector_retriever(product: str) -> DenseVectorRetriever:
     embedder = _get_embedder()
     cache_key = (product, embedder.name)
@@ -138,9 +221,12 @@ def _get_vector_retriever(product: str) -> DenseVectorRetriever:
         return _VECTOR_RETRIEVER_CACHE[cache_key]
 
     flattener = _get_flattener()
-    chunks = flattener.flatten_product_dict(load_product(product, DATA_DIR), product_name=product)
+    base_chunks = flattener.flatten_product_dict(
+        load_product(product, DATA_DIR), product_name=product
+    )
+    live_chunks = list(_LIVE_INGESTED_CHUNKS.get(product, []))
 
-    precomputed: np.ndarray | None = None
+    base_precomputed: np.ndarray | None = None
     safe_backend = re.sub(r"[^a-zA-Z0-9._-]+", "_", embedder.name)
     cache_file: Path | None = None
     if not isinstance(embedder, DeterministicHashEmbeddingBackend):
@@ -149,18 +235,30 @@ def _get_vector_retriever(product: str) -> DenseVectorRetriever:
         if cache_file.exists():
             try:
                 loaded = np.load(cache_file)
-                if loaded.ndim == 2 and loaded.shape[0] == len(chunks):
-                    precomputed = loaded
+                if loaded.ndim == 2 and loaded.shape[0] == len(base_chunks):
+                    base_precomputed = loaded
             except (OSError, ValueError):
-                precomputed = None
+                base_precomputed = None
 
-    index = HERBCorpusIndex(chunks, embedder, precomputed_embeddings=precomputed)
-    if cache_file is not None and precomputed is None and index.embeddings.size > 0:
-        try:
-            np.save(cache_file, index.embeddings)
-        except OSError:
-            pass
+    if base_precomputed is None:
+        base_embs = embedder.embed_passages([c.text for c in base_chunks])
+        if cache_file is not None and base_embs.size > 0:
+            try:
+                np.save(cache_file, base_embs)
+            except OSError:
+                pass
+    else:
+        base_embs = base_precomputed
 
+    if live_chunks:
+        live_embs = embedder.embed_passages([c.text for c in live_chunks])
+        all_chunks = base_chunks + live_chunks
+        all_embs = np.vstack([base_embs, live_embs]) if base_embs.size > 0 else live_embs
+    else:
+        all_chunks = base_chunks
+        all_embs = base_embs
+
+    index = HERBCorpusIndex(all_chunks, embedder, precomputed_embeddings=all_embs)
     retriever = DenseVectorRetriever(index)
     _VECTOR_RETRIEVER_CACHE[cache_key] = retriever
     return retriever
@@ -370,6 +468,9 @@ def _run_vector_rag_comparison(
             if it.chunk.artifact_id in retired_set:
                 flags.append("SUPERSEDED / RETIRED VERSION")
                 retired_leak_ids.append(it.chunk.artifact_id)
+        elif it.chunk.artifact_id in retired_set:
+            flags.append("SUPERSEDED / RETIRED VERSION")
+            retired_leak_ids.append(it.chunk.artifact_id)
 
         snippet = re.sub(r"\s+", " ", it.chunk.text).strip()
         chunk_rows.append(
@@ -386,96 +487,129 @@ def _run_vector_rag_comparison(
             }
         )
 
+    # Derive verdicts and diagnostics strictly from checked retrieval observations
     failure_modes: list[str] = []
+    observed_gap = False
+
     if hydrabrain_abstained and items:
+        observed_gap = True
         verdict = "HALLUCINATION RISK · NO ABSTENTION GATE"
         failure_modes.append(
-            f"No abstention gate: retrieved top-{len(items)} chunks ({input_tokens:,} tokens) despite 0 qualifying graph paths."
+            f"Retrieval has no abstention gate: returned top-{len(items)} chunks ({input_tokens:,} tokens) despite 0 qualifying HydraDB paths."
         )
         if extracted_companies and ("company" in question.lower() or "companies" in question.lower()):
             noun = "company name" if len(extracted_companies) == 1 else "company names"
             failure_modes.append(
-                f"Surfaces {len(extracted_companies)} unverified {noun} ({', '.join(extracted_companies[:5])}) from unrelated bug-channel chatter."
+                f"Retrieved chunks contain {len(extracted_companies)} unverified {noun} ({', '.join(extracted_companies[:5])}) from unrelated bug-channel context."
             )
         elif extracted_eids:
             noun = "employee ID" if len(extracted_eids) == 1 else "employee IDs"
             failure_modes.append(
-                f"Surfaces {len(extracted_eids)} unverified {noun} ({', '.join(extracted_eids[:5])}) that violate the role/event constraint."
+                f"Retrieved chunks contain {len(extracted_eids)} unverified {noun} ({', '.join(extracted_eids[:5])}) that do not satisfy the query constraints."
             )
     elif query_kind == "bitemporal":
-        verdict = "TEMPORALLY BLIND TOP-K"
-        failure_modes.append(
-            f"Ignores bitemporal as_of={as_of or 'current'} filter — flat cosine search mixes base, final, and latest document chunks."
-        )
-        if future_leak_ids:
+        if future_leak_ids or retired_leak_ids:
+            observed_gap = True
+            verdict = "TEMPORALLY BLIND TOP-K"
+            if future_leak_ids:
+                failure_modes.append(
+                    f"Leaked {len(future_leak_ids)} future artifact(s) dated after {as_of}: {', '.join(future_leak_ids[:3])}."
+                )
+            if retired_leak_ids:
+                failure_modes.append(
+                    f"Retrieved {len(retired_leak_ids)} retired/superseded version(s): {', '.join(retired_leak_ids[:3])}."
+                )
+        else:
+            verdict = "NO TEMPORAL FILTER (TOP-K)"
             failure_modes.append(
-                f"Leaked {len(future_leak_ids)} future artifact(s) created after {as_of}: {', '.join(future_leak_ids[:3])}."
-            )
-        if retired_leak_ids:
-            failure_modes.append(
-                f"Cited {len(retired_leak_ids)} retired/superseded version(s): {', '.join(retired_leak_ids[:3])}."
+                f"Dense retrieval applies no as_of={as_of or 'latest'} filter (0 temporal leaks observed in these top-{len(items)} chunks)."
             )
     elif query_kind == "disambiguation":
-        verdict = "UNRESOLVED NAME COLLISIONS"
-        failure_modes.append(
-            "Flat top-k embeddings cannot separate colliding employee names into distinct canonical Person nodes with verified roles and edges."
-        )
-        resolved_eids = {
-            m.get("properties", {}).get("eid") or str(m.get("id", "")).removeprefix("person:")
-            for m in (hydrabrain_result.get("matches") or [])
-        }
+        if hydrabrain_result.get("matches"):
+            resolved_eids = {
+                m.get("properties", {}).get("eid") or str(m.get("id", "")).removeprefix("person:")
+                for m in hydrabrain_result["matches"]
+            }
+        else:
+            resolved_eids = set(hydrabrain_result.get("employee_ids") or [])
         missing_eids = sorted(resolved_eids - set(extracted_eids))
-        if missing_eids:
+        extra_eids = sorted(set(extracted_eids) - resolved_eids)
+        if missing_eids or extra_eids:
+            observed_gap = True
+            verdict = "UNRESOLVED NAME COLLISIONS"
+            if missing_eids:
+                failure_modes.append(
+                    f"Missed {len(missing_eids)} matching employee ID(s) in top-{len(items)} chunks: {', '.join(missing_eids[:5])}."
+                )
+            if extra_eids:
+                failure_modes.append(
+                    f"Mixed {len(extra_eids)} unrelated employee ID(s) into top-{len(items)} context: {', '.join(extra_eids[:5])}."
+                )
+        else:
+            verdict = "UNSTRUCTURED TOP-K (NO ENTITY GRAPH)"
             failure_modes.append(
-                f"Missed {len(missing_eids)} colliding identity ID(s) in top-{len(items)} chunks: {', '.join(missing_eids)}."
+                f"All {len(resolved_eids)} employee IDs appeared in top-{len(items)} text chunks, but without canonical Person disambiguation or typed provenance edges."
             )
     elif query_kind == "reopened_multihop":
-        verdict = "MISSED MULTI-HOP JOIN"
-        failure_modes.append(
-            "Flat vector chunks cannot traverse Person -> OPENED -> PR -> FIXES -> Bug (reopened=True) or rank distinct PR counts per engineer."
-        )
         gold_top = set(hydrabrain_result.get("top_pr_authors_tied") or [])
         hit_top = sorted(gold_top & set(extracted_eids))
         miss_top = sorted(gold_top - set(extracted_eids))
-        if gold_top:
+        extra_eids = sorted(set(extracted_eids) - gold_top)
+        if miss_top or extra_eids:
+            observed_gap = True
+            verdict = "MISSED MULTI-HOP JOIN"
+            if gold_top:
+                failure_modes.append(
+                    f"Retrieved only {len(hit_top)}/{len(gold_top)} verified top reopened-bug PR authors in top-{len(items)} chunks"
+                    + (f" (missed: {', '.join(miss_top[:5])})." if miss_top else ".")
+                )
+            if extra_eids:
+                failure_modes.append(
+                    f"Pulled {len(extra_eids)} non-top employee ID(s) into top-{len(items)} context without PR-to-reopened-Bug aggregation."
+                )
+        else:
+            verdict = "FLAT TOP-K (NO GRAPH AGGREGATION)"
             failure_modes.append(
-                f"Found only {len(hit_top)}/{len(gold_top)} true top reopened-bug PR authors in top-{len(items)} chunks (missed: {', '.join(miss_top[:5])})."
+                "Flat chunks contain candidate IDs but cannot verify or rank distinct PR counts across reopened bug events."
             )
     else:
         verdict = "FLAT TOP-K SIMILARITY"
         failure_modes.append(
-            f"Retrieved top-{len(items)} nearest chunks ({input_tokens:,} tokens) with no typed ontology join or citation verification."
+            f"Retrieved top-{len(items)} nearest chunks ({input_tokens:,} tokens) without typed ontology joins or source-path verification."
         )
 
-    # Build a grounded, deterministic answer preview showing exactly what Vector RAG hands to an LLM
+    # Build a grounded, deterministic preview of what dense retrieval surfaces
     if hydrabrain_abstained and items:
         if extracted_companies and ("company" in question.lower() or "companies" in question.lower()):
             answer_text = (
-                f"Unverified candidates from top-{len(items)} chunks (would hallucinate): "
+                f"Unverified company mentions in top-{len(items)} retrieved chunks: "
                 + ", ".join(extracted_companies[:8])
             )
         elif extracted_eids:
             answer_text = (
-                f"Unverified employee IDs from top-{len(items)} chunks (would hallucinate): "
+                f"Unverified employee ID mentions in top-{len(items)} retrieved chunks: "
                 + ", ".join(extracted_eids[:8])
             )
         else:
-            answer_text = f"Returned top-{len(items)} nearest chunks without abstaining: {chunk_rows[0]['artifact_id']}"
+            answer_text = (
+                f"Returned top-{len(items)} nearest chunks without an abstention gate: "
+                f"{chunk_rows[0]['artifact_id']}"
+            )
     elif query_kind == "bitemporal":
         doc_ids = [c["artifact_id"] for c in chunk_rows if c["artifact_type"] == "documents"][:4]
         answer_text = (
-            "Top retrieved document artifacts (no as_of filter): "
+            "Top retrieved document artifacts (unfiltered by as_of): "
             + (", ".join(doc_ids) if doc_ids else ", ".join(c["artifact_id"] for c in chunk_rows[:4]))
         )
     elif "company" in question.lower() or "companies" in question.lower():
         answer_text = (
-            "Extracted companies in top-k chunks: "
+            "Company mentions in top-k chunks: "
             + (", ".join(extracted_companies[:8]) if extracted_companies else "None found in top-k chunks")
         )
     elif extracted_eids:
-        answer_text = "Extracted employee IDs in top-k chunks: " + ", ".join(extracted_eids[:10])
+        answer_text = "Employee ID mentions in top-k chunks: " + ", ".join(extracted_eids[:10])
     elif extracted_pr_links:
-        answer_text = "Extracted PR links in top-k chunks: " + ", ".join(extracted_pr_links[:5])
+        answer_text = "PR link mentions in top-k chunks: " + ", ".join(extracted_pr_links[:5])
     else:
         answer_text = chunk_rows[0]["snippet"] if chunk_rows else "No chunks retrieved."
 
@@ -486,6 +620,7 @@ def _run_vector_rag_comparison(
         "latency_ms": latency_ms,
         "input_tokens": input_tokens,
         "abstained": len(items) == 0,
+        "observed_gap": observed_gap,
         "verdict": verdict,
         "answer": answer_text,
         "failure_modes": failure_modes,
@@ -503,7 +638,6 @@ def _run_vector_rag_comparison(
 def _summarize_hydrabrain(
     hb: dict[str, Any],
     question: str,
-    query_kind: str,
 ) -> tuple[str, bool, int]:
     tool = hb.get("tool", "")
     abstained = False
@@ -607,13 +741,316 @@ def _summarize_hydrabrain(
             else str(hb.get("context", ""))[:360]
         )
 
+    # Count complete untruncated comparable payload (excluding UI-only SVG layout arrays)
     compact_payload = {
         k: v
         for k, v in hb.items()
         if k not in ("traversal_path", "version_edges")
     }
-    input_tokens = count_tokens(f"{question}\n{json.dumps(compact_payload, default=str)[:4500]}")
+    input_tokens = count_tokens(f"{question}\n{json.dumps(compact_payload, default=str)}")
     return answer, abstained, input_tokens
+
+
+def _slug_id(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:56] or "note"
+
+
+def _extract_eids_from_pattern(pattern: re.Pattern[str], text: str) -> list[str]:
+    found: list[str] = []
+    for m in pattern.finditer(text):
+        for eid in _EID_RE.findall(m.group(1)):
+            if eid not in found:
+                found.append(eid)
+    return found
+
+
+def _extract_live_note_facts(
+    req: IngestNoteRequest,
+    artifact_id: str,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], str]:
+    """Turn pasted Slack/PR/incident/spec text into typed SelfGraph ontology entities & relations."""
+    meta = load_metadata(DATA_DIR)
+    employees: dict[str, dict[str, Any]] = meta["employees"]
+    customers_by_id: dict[str, dict[str, Any]] = {c["id"]: c for c in meta["customers"]}
+    known_companies = _get_known_companies()
+
+    text = req.text.strip()
+    tl = text.lower()
+    prod_nid = f"product:{req.product.lower()}"
+
+    entities: dict[str, dict[str, Any]] = {
+        prod_nid: {
+            "id": prod_nid,
+            "type": "Product",
+            "name": req.product,
+            "properties": {},
+            "aliases": [req.product],
+        }
+    }
+    relations: list[dict[str, Any]] = []
+    rel_keys: set[tuple[str, str, str]] = set()
+
+    def add_ent(
+        nid: str,
+        etype: str,
+        name: str,
+        props: dict[str, Any] | None = None,
+        aliases: list[str] | None = None,
+    ) -> None:
+        if nid not in entities:
+            entities[nid] = {
+                "id": nid,
+                "type": etype,
+                "name": name,
+                "properties": dict(props or {}),
+                "aliases": list(dict.fromkeys(aliases or [])),
+            }
+
+    def add_rel(src: str, rtype: str, dst: str, extra: dict[str, Any] | None = None) -> None:
+        key = (src, rtype, dst)
+        if key in rel_keys:
+            return
+        rel_keys.add(key)
+        props = dict(extra or {})
+        props["src"] = [artifact_id]
+        relations.append(
+            {
+                "from_entity": src,
+                "type": rtype,
+                "to_entity": dst,
+                "properties": props,
+            }
+        )
+
+    # 1. Resolve mentioned employees (eid_*) and parse explicit role phrases
+    person_nids: list[str] = []
+    for eid in dict.fromkeys(_EID_RE.findall(text)):
+        info = employees.get(eid, {})
+        full_name = info.get("name", eid)
+        p_nid = f"person:{eid}"
+        add_ent(
+            p_nid,
+            "Person",
+            f"{full_name} ({eid})",
+            {
+                "eid": eid,
+                "full_name": full_name,
+                "role": info.get("role", ""),
+                "org": info.get("org", ""),
+                "location": info.get("location", ""),
+            },
+            aliases=[eid, full_name],
+        )
+        add_rel(p_nid, "WORKS_ON", prod_nid)
+        person_nids.append(p_nid)
+
+    explicit_authors = [f"person:{e}" for e in _extract_eids_from_pattern(_AUTHOR_PHRASE_RE, text)]
+    explicit_reviewers = [f"person:{e}" for e in _extract_eids_from_pattern(_REVIEWER_PHRASE_RE, text)]
+    explicit_openers = [f"person:{e}" for e in _extract_eids_from_pattern(_OPENED_PHRASE_RE, text)]
+    explicit_assignees = [f"person:{e}" for e in _extract_eids_from_pattern(_ASSIGNED_PHRASE_RE, text)]
+
+    # 2. Resolve mentioned customers (CUST-XXXX) and companies
+    company_nids: list[str] = []
+    for cid in dict.fromkeys(_CUST_RE.findall(text)):
+        cinfo = customers_by_id.get(cid, {})
+        comp = cinfo.get("company", "")
+        c_nid = f"customer:{cid.lower()}"
+        add_ent(
+            c_nid,
+            "Customer",
+            f"{cinfo.get('name', cid)} ({cid})",
+            {"customer_id": cid, "company": comp, "role": cinfo.get("role", "")},
+            aliases=[cid],
+        )
+        if comp:
+            comp_nid = f"company:{_slug_id(comp)}"
+            add_ent(comp_nid, "Company", comp, {}, aliases=[comp])
+            add_rel(c_nid, "BELONGS_TO", comp_nid)
+            if comp_nid not in company_nids:
+                company_nids.append(comp_nid)
+
+    for comp in sorted(known_companies):
+        if comp.lower() in tl:
+            comp_nid = f"company:{_slug_id(comp)}"
+            add_ent(comp_nid, "Company", comp, {}, aliases=[comp])
+            if comp_nid not in company_nids:
+                company_nids.append(comp_nid)
+
+    # 3. Document version / supersession extraction
+    doc_kw = _find_doc_query(text)
+    doc_nid: str | None = None
+    if req.source_type == "doc_version" or (
+        doc_kw
+        and any(k in tl for k in ("version", "supersede", "authored", "reviewed", "v2", "v3", "v4", "update"))
+    ):
+        doc_type = (doc_kw or "Product Requirements Document").title()
+        vm = _VERSION_TAG_RE.search(text)
+        stage = vm.group(1).lower() if vm else "live"
+        doc_nid = f"document:{artifact_id}"
+        add_ent(
+            doc_nid,
+            "Document",
+            f"{doc_type} [{stage}] ({artifact_id})",
+            {
+                "doc_type": doc_type,
+                "version_stage": stage,
+                "date": req.event_time or datetime.now(UTC).isoformat(),
+                "artifact_id": artifact_id,
+            },
+            aliases=[artifact_id, doc_type],
+        )
+        add_rel(prod_nid, "CURRENT_VERSION", doc_nid, {"doc_type": doc_type})
+        for p_nid in explicit_authors:
+            add_rel(p_nid, "AUTHORED", doc_nid)
+        for p_nid in explicit_reviewers:
+            add_rel(p_nid, "REVIEWED", doc_nid)
+
+    # 4. PR extraction
+    pr_links = list(dict.fromkeys(_PR_LINK_RE.findall(text)))
+    pr_nums = list(dict.fromkeys(_PR_NUM_RE.findall(text)))
+    pr_nids: list[str] = []
+    for plink in pr_links:
+        num = int(plink.rsplit("/", 1)[-1])
+        pr_nid = f"pr:{req.product.lower()}:{num}"
+        add_ent(
+            pr_nid,
+            "PR",
+            f"PR#{num} (live ingest)",
+            {
+                "number": num,
+                "link": plink,
+                "title": text[:90],
+                "is_internal": True,
+                "is_revert": "revert" in tl,
+                "artifact_id": artifact_id,
+                "created_at": req.event_time or datetime.now(UTC).isoformat(),
+            },
+            aliases=[plink, f"PR#{num}"],
+        )
+        pr_nids.append(pr_nid)
+    if not pr_nids and pr_nums:
+        num = int(pr_nums[0])
+        pr_nid = f"pr:{req.product.lower()}:{num}"
+        link = f"https://github.com/salesforce/{req.product}/pull/{num}"
+        add_ent(
+            pr_nid,
+            "PR",
+            f"PR#{num} (live ingest)",
+            {
+                "number": num,
+                "link": link,
+                "title": text[:90],
+                "is_internal": True,
+                "is_revert": "revert" in tl,
+                "artifact_id": artifact_id,
+                "created_at": req.event_time or datetime.now(UTC).isoformat(),
+            },
+            aliases=[link, f"PR#{num}"],
+        )
+        pr_nids.append(pr_nid)
+
+    for pr_nid in pr_nids:
+        for opener_nid in explicit_openers:
+            add_rel(opener_nid, "OPENED", pr_nid)
+        for rev_nid in explicit_reviewers:
+            add_rel(rev_nid, "REVIEWED", pr_nid)
+
+    # 5. Bug / incident extraction (with negation-safe status parsing)
+    bug_nid: str | None = None
+    is_bug = req.source_type == "incident" or any(
+        k in tl for k in ("bug", "incident", "escalation", "p0", "reopen", "regression", "outage")
+    )
+    if is_bug and doc_nid is None:
+        qm = _QUOTED_TITLE_RE.search(text)
+        bug_title = qm.group(1) if qm else text.splitlines()[0][:72]
+        is_unresolved = bool(_UNRESOLVED_RE.search(text))
+        reopened = bool(_REOPENED_RE.search(text))
+        dismissed = bool(_DISMISSED_RE.search(text))
+        resolved = (
+            not is_unresolved
+            and not reopened
+            and not dismissed
+            and (bool(_RESOLVED_RE.search(text)) or bool(pr_nids))
+        )
+        status = (
+            "reopened"
+            if reopened
+            else ("dismissed" if dismissed else ("resolved" if resolved else "open"))
+        )
+        bug_nid = f"bug:{req.product.lower()}:{_slug_id(bug_title)}"
+        add_ent(
+            bug_nid,
+            "Bug",
+            bug_title,
+            {
+                "channel": f"live-{req.source_type}",
+                "status": status,
+                "reopened": reopened,
+                "dismissed": dismissed,
+                "artifact_id": artifact_id,
+            },
+            aliases=[bug_title, artifact_id],
+        )
+        ev_type = status.upper() if status != "open" else "REPORTED"
+        ev_nid = f"bugevent:{artifact_id}:{ev_type.lower()}"
+        ev_ts = req.event_time or datetime.now(UTC).isoformat()
+        add_ent(
+            ev_nid,
+            "BugEvent",
+            f"{ev_type} @ {ev_ts[:16]}",
+            {"event_type": ev_type, "timestamp": ev_ts, "artifact_id": artifact_id, "text": text[:240]},
+        )
+        add_rel(bug_nid, "HAS_EVENT", ev_nid)
+        for comp_nid in company_nids:
+            add_rel(bug_nid, "IMPACTS", comp_nid)
+        for pr_nid in pr_nids:
+            add_rel(pr_nid, "FIXES", bug_nid)
+        for asg_nid in explicit_assignees:
+            add_rel(bug_nid, "ASSIGNED_TO", asg_nid)
+
+    # Fallback Topic entity if user pasted arbitrary prose without structured markers
+    if len(relations) == 0:
+        topic_title = text.splitlines()[0][:64]
+        t_nid = f"topic:{artifact_id}"
+        add_ent(t_nid, "Topic", topic_title, {"artifact_id": artifact_id}, aliases=[topic_title])
+        if doc_nid:
+            add_rel(doc_nid, "CURRENT_STATE", t_nid)
+        else:
+            d_nid = f"document:{artifact_id}"
+            add_ent(
+                d_nid,
+                "Document",
+                f"Live Note ({artifact_id})",
+                {
+                    "doc_type": req.source_type,
+                    "date": req.event_time or datetime.now(UTC).isoformat(),
+                    "artifact_id": artifact_id,
+                },
+            )
+            add_rel(prod_nid, "CURRENT_VERSION", d_nid)
+            add_rel(d_nid, "CURRENT_STATE", t_nid)
+
+    # Suggest an immediate follow-up query for Evidence Explorer
+    if doc_nid is not None:
+        ev_date = (req.event_time or datetime.now(UTC).isoformat())[:10]
+        suggested_query = (
+            f"What is the current version of the {doc_kw or 'Product Requirements Document'} "
+            f"for {req.product} as of {ev_date}?"
+        )
+    elif bug_nid is not None and bool(_REOPENED_RE.search(text)):
+        suggested_query = (
+            f"Find the employee IDs of engineers who authored PRs in {req.product} "
+            f"for bug fixes that are now reopened by customers."
+        )
+    elif bug_nid is not None:
+        suggested_query = f"Find the names of companies affected by bugs in {req.product}?"
+    elif pr_nids and explicit_openers:
+        eid_0 = explicit_openers[0].removeprefix("person:")
+        suggested_query = f"Find all PR links submitted by {eid_0} in {req.product}?"
+    else:
+        suggested_query = f"Summarize recent updates and provenance for {req.product}"
+
+    return list(entities.values()), relations, suggested_query
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -679,29 +1116,47 @@ async def query_endpoint(req: QueryRequest) -> dict[str, Any]:
     known_companies = _get_known_companies()
     mentioned_comp = next((c for c in known_companies if c.lower() in ql), None)
 
-    is_bitemporal_q = bool(req.as_of) and any(
-        k in ql for k in ("version", "supersede", "superseded", "current", "as of", "as_of", "timeline", "prd", "spec", "document", "report")
-    ) or any(k in ql for k in ("as of", "as_of", "supersede", "superseded", "current version", "bitemporal"))
+    # Explicit version/timeline intent only — never hijack author/reviewer/bug/PR questions
+    asks_for_people = any(k in ql for k in ("author", "reviewer", "reviewed", "wrote", "employee id"))
+    asks_for_version = (
+        any(
+            k in ql
+            for k in (
+                "current version",
+                "which version",
+                "what version",
+                "supersede",
+                "superseded",
+                "timeline",
+                "bitemporal",
+            )
+        )
+        or ("version" in ql and doc_kw is not None)
+    ) and not asks_for_people
 
-    effective_as_of = req.as_of
-    if not effective_as_of and is_bitemporal_q:
-        dm = _DATE_RE.search(req.question)
-        if dm:
-            effective_as_of = dm.group(1)
+    effective_as_of: str | None = None
+    if not req.use_latest:
+        if req.as_of and req.as_of.strip():
+            effective_as_of = req.as_of.strip()
+        elif asks_for_version:
+            dm = _DATE_RE.search(req.question)
+            if dm:
+                effective_as_of = dm.group(1)
 
     query_kind = "general"
     tl: dict[str, Any] | None = None
 
     async with HydraBrainTools(req.product) as tools:
-        if is_bitemporal_q:
+        if asks_for_version:
             query_kind = "bitemporal"
             tl = await tools.timeline_as_of(as_of_iso=effective_as_of)
             as_of_view = _build_as_of_view(tl, effective_as_of, doc_filter=doc_kw)
             hb = {**tl, **as_of_view}
-        elif person_name and any(k in ql for k in ("disambiguate", "duplicate", "named", "who is", "collision", "same name")):
+        elif person_name and any(
+            k in ql for k in ("disambiguate", "duplicate", "named", "who is", "collision", "same name")
+        ):
             query_kind = "disambiguation"
             hb = await tools.resolve_entity(person_name, entity_type="Person", limit=15)
-            # Enrich traversal path with each disambiguated person and their linked document/PR relations
             entities, rels = await tools._load_namespace_snapshot(tools._shared_graph)
             matched_ids = {m["id"] for m in hb.get("matches", [])}
             traversal: list[dict[str, Any]] = []
@@ -714,7 +1169,7 @@ async def query_endpoint(req: QueryRequest) -> dict[str, Any]:
                 traversal.append(
                     {
                         "from": f"query:{person_name}",
-                        "from_label": f"Name: \"{person_name}\"",
+                        "from_label": f'Name: "{person_name}"',
                         "type": "DISAMBIGUATED_TO",
                         "to": m["id"],
                         "to_label": f"{person_name} [{eid}] · {role}",
@@ -749,7 +1204,7 @@ async def query_endpoint(req: QueryRequest) -> dict[str, Any]:
             }
             hb["evidence_ids"] = sorted(evidence_ids)
             hb["traversal_path"] = traversal
-        elif any(k in ql for k in ("author", "reviewer", "reviewed", "wrote")) and doc_kw:
+        elif asks_for_people and doc_kw:
             rev_only = ("reviewed" in ql or "reviewer" in ql) and not ("author" in ql or "wrote" in ql)
             hb = await tools.doc_people(doc_kw, role_filter=role_filter, reviewers_only=rev_only)
             if hb.get("name_collisions_disambiguated"):
@@ -786,7 +1241,7 @@ async def query_endpoint(req: QueryRequest) -> dict[str, Any]:
         if effective_as_of and tl is None:
             tl = await tools.timeline_as_of(as_of_iso=effective_as_of)
 
-    hb_answer, hb_abstained, hb_input_tokens = _summarize_hydrabrain(hb, req.question, query_kind)
+    hb_answer, hb_abstained, hb_input_tokens = _summarize_hydrabrain(hb, req.question)
     hb["answer"] = hb_answer
     hb["abstained"] = hb_abstained
     hb["verdict"] = "CERTIFIED ABSTENTION" if hb_abstained else "VERIFIED PATH"
@@ -828,282 +1283,11 @@ async def query_endpoint(req: QueryRequest) -> dict[str, Any]:
     }
 
 
-_CUST_RE = re.compile(r"\bCUST-\d{4}\b")
-_PR_NUM_RE = re.compile(r"\bPR#?\s*(\d+)\b", re.IGNORECASE)
-_QUOTED_TITLE_RE = re.compile(r"""['"]([^'"]{6,100})['"]""")
-_VERSION_TAG_RE = re.compile(r"\b(v\d+(?:\.\d+)?|base|final|latest|new)\b", re.IGNORECASE)
-
-
-def _slug_id(text: str) -> str:
-    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:56] or "note"
-
-
-def _extract_live_note_facts(
-    req: IngestNoteRequest,
-    artifact_id: str,
-) -> tuple[list[dict[str, Any]], list[dict[str, Any]], str]:
-    """Turn pasted Slack/PR/incident/spec text into typed SelfGraph ontology entities & relations."""
-    meta = load_metadata(DATA_DIR)
-    employees: dict[str, dict[str, Any]] = meta["employees"]
-    customers_by_id: dict[str, dict[str, Any]] = {c["id"]: c for c in meta["customers"]}
-    known_companies = _get_known_companies()
-
-    text = req.text.strip()
-    tl = text.lower()
-    prod_nid = f"product:{req.product.lower()}"
-
-    entities: dict[str, dict[str, Any]] = {
-        prod_nid: {
-            "id": prod_nid,
-            "type": "Product",
-            "name": req.product,
-            "properties": {},
-            "aliases": [req.product],
-        }
-    }
-    relations: list[dict[str, Any]] = []
-    rel_keys: set[tuple[str, str, str]] = set()
-
-    def add_ent(
-        nid: str,
-        etype: str,
-        name: str,
-        props: dict[str, Any] | None = None,
-        aliases: list[str] | None = None,
-    ) -> None:
-        if nid not in entities:
-            entities[nid] = {
-                "id": nid,
-                "type": etype,
-                "name": name,
-                "properties": dict(props or {}),
-                "aliases": list(dict.fromkeys(aliases or [])),
-            }
-
-    def add_rel(src: str, rtype: str, dst: str, extra: dict[str, Any] | None = None) -> None:
-        key = (src, rtype, dst)
-        if key in rel_keys:
-            return
-        rel_keys.add(key)
-        props = dict(extra or {})
-        props["src"] = [artifact_id]
-        relations.append(
-            {
-                "from_entity": src,
-                "type": rtype,
-                "to_entity": dst,
-                "properties": props,
-            }
-        )
-
-    # 1. Resolve mentioned employees (eid_*)
-    person_nids: list[str] = []
-    for eid in dict.fromkeys(_EID_RE.findall(text)):
-        info = employees.get(eid, {})
-        full_name = info.get("name", eid)
-        p_nid = f"person:{eid}"
-        add_ent(
-            p_nid,
-            "Person",
-            f"{full_name} ({eid})",
-            {
-                "eid": eid,
-                "full_name": full_name,
-                "role": info.get("role", ""),
-                "org": info.get("org", ""),
-                "location": info.get("location", ""),
-            },
-            aliases=[eid, full_name],
-        )
-        add_rel(p_nid, "WORKS_ON", prod_nid)
-        person_nids.append(p_nid)
-
-    # 2. Resolve mentioned customers (CUST-XXXX) and companies
-    company_nids: list[str] = []
-    for cid in dict.fromkeys(_CUST_RE.findall(text)):
-        cinfo = customers_by_id.get(cid, {})
-        comp = cinfo.get("company", "")
-        c_nid = f"customer:{cid.lower()}"
-        add_ent(
-            c_nid,
-            "Customer",
-            f"{cinfo.get('name', cid)} ({cid})",
-            {"customer_id": cid, "company": comp, "role": cinfo.get("role", "")},
-            aliases=[cid],
-        )
-        if comp:
-            comp_nid = f"company:{_slug_id(comp)}"
-            add_ent(comp_nid, "Company", comp, {}, aliases=[comp])
-            add_rel(c_nid, "BELONGS_TO", comp_nid)
-            if comp_nid not in company_nids:
-                company_nids.append(comp_nid)
-
-    for comp in sorted(known_companies):
-        if comp.lower() in tl:
-            comp_nid = f"company:{_slug_id(comp)}"
-            add_ent(comp_nid, "Company", comp, {}, aliases=[comp])
-            if comp_nid not in company_nids:
-                company_nids.append(comp_nid)
-
-    # 3. Document version / supersession extraction
-    doc_kw = _find_doc_query(text)
-    doc_nid: str | None = None
-    if req.source_type == "doc_version" or (doc_kw and any(k in tl for k in ("version", "supersede", "authored", "reviewed", "v2", "v3", "v4", "update"))):
-        doc_type = (doc_kw or "Product Requirements Document").title()
-        vm = _VERSION_TAG_RE.search(text)
-        stage = vm.group(1).lower() if vm else "live"
-        doc_nid = f"document:{artifact_id}"
-        add_ent(
-            doc_nid,
-            "Document",
-            f"{doc_type} [{stage}] ({artifact_id})",
-            {
-                "doc_type": doc_type,
-                "version_stage": stage,
-                "date": req.event_time or datetime.now(UTC).isoformat(),
-                "artifact_id": artifact_id,
-            },
-            aliases=[artifact_id, doc_type],
-        )
-        add_rel(prod_nid, "CURRENT_VERSION", doc_nid, {"doc_type": doc_type})
-        for idx, p_nid in enumerate(person_nids):
-            rel_t = "REVIEWED" if ("review" in tl and idx > 0) else "AUTHORED"
-            add_rel(p_nid, rel_t, doc_nid)
-
-    # 4. PR extraction
-    pr_links = list(dict.fromkeys(_PR_LINK_RE.findall(text)))
-    pr_nums = list(dict.fromkeys(_PR_NUM_RE.findall(text)))
-    pr_nids: list[str] = []
-    for plink in pr_links:
-        num = int(plink.rsplit("/", 1)[-1])
-        pr_nid = f"pr:{req.product.lower()}:{num}"
-        add_ent(
-            pr_nid,
-            "PR",
-            f"PR#{num} (live ingest)",
-            {
-                "number": num,
-                "link": plink,
-                "title": text[:90],
-                "is_internal": True,
-                "is_revert": "revert" in tl,
-                "artifact_id": artifact_id,
-                "created_at": req.event_time or datetime.now(UTC).isoformat(),
-            },
-            aliases=[plink, f"PR#{num}"],
-        )
-        pr_nids.append(pr_nid)
-    if not pr_nids and pr_nums:
-        num = int(pr_nums[0])
-        pr_nid = f"pr:{req.product.lower()}:{num}"
-        link = f"https://github.com/salesforce/{req.product}/pull/{num}"
-        add_ent(
-            pr_nid,
-            "PR",
-            f"PR#{num} (live ingest)",
-            {
-                "number": num,
-                "link": link,
-                "title": text[:90],
-                "is_internal": True,
-                "is_revert": "revert" in tl,
-                "artifact_id": artifact_id,
-                "created_at": req.event_time or datetime.now(UTC).isoformat(),
-            },
-            aliases=[link, f"PR#{num}"],
-        )
-        pr_nids.append(pr_nid)
-
-    for pr_nid in pr_nids:
-        if person_nids:
-            add_rel(person_nids[0], "OPENED", pr_nid)
-        for rev_nid in person_nids[1:]:
-            add_rel(rev_nid, "REVIEWED", pr_nid)
-
-    # 5. Bug / incident extraction
-    bug_nid: str | None = None
-    is_bug = req.source_type == "incident" or any(
-        k in tl for k in ("bug", "incident", "escalation", "p0", "reopen", "regression", "outage", "fix")
-    )
-    if is_bug and doc_nid is None:
-        qm = _QUOTED_TITLE_RE.search(text)
-        bug_title = qm.group(1) if qm else text.splitlines()[0][:72]
-        reopened = "reopen" in tl
-        dismissed = any(k in tl for k in ("not a bug", "no fix", "dismissed", "won't fix"))
-        resolved = ("resolved" in tl or "merged" in tl or bool(pr_nids)) and not reopened
-        status = "reopened" if reopened else ("dismissed" if dismissed else ("resolved" if resolved else "open"))
-        bug_nid = f"bug:{req.product.lower()}:{_slug_id(bug_title)}"
-        add_ent(
-            bug_nid,
-            "Bug",
-            bug_title,
-            {
-                "channel": f"live-{req.source_type}",
-                "status": status,
-                "reopened": reopened,
-                "dismissed": dismissed,
-                "artifact_id": artifact_id,
-            },
-            aliases=[bug_title, artifact_id],
-        )
-        ev_type = status.upper() if status != "open" else "REPORTED"
-        ev_nid = f"bugevent:{artifact_id}:{ev_type.lower()}"
-        ev_ts = req.event_time or datetime.now(UTC).isoformat()
-        add_ent(
-            ev_nid,
-            "BugEvent",
-            f"{ev_type} @ {ev_ts[:16]}",
-            {"event_type": ev_type, "timestamp": ev_ts, "artifact_id": artifact_id, "text": text[:240]},
-        )
-        add_rel(bug_nid, "HAS_EVENT", ev_nid)
-        for comp_nid in company_nids:
-            add_rel(bug_nid, "IMPACTS", comp_nid)
-        for pr_nid in pr_nids:
-            add_rel(pr_nid, "FIXES", bug_nid)
-        if person_nids:
-            add_rel(bug_nid, "ASSIGNED_TO", person_nids[0])
-
-    # Fallback Topic entity if user pasted arbitrary prose without IDs
-    if len(relations) == 0:
-        topic_title = text.splitlines()[0][:64]
-        t_nid = f"topic:{artifact_id}"
-        add_ent(t_nid, "Topic", topic_title, {"artifact_id": artifact_id}, aliases=[topic_title])
-        if doc_nid:
-            add_rel(doc_nid, "CURRENT_STATE", t_nid)
-        else:
-            d_nid = f"document:{artifact_id}"
-            add_ent(
-                d_nid,
-                "Document",
-                f"Live Note ({artifact_id})",
-                {"doc_type": req.source_type, "date": req.event_time or datetime.now(UTC).isoformat(), "artifact_id": artifact_id},
-            )
-            add_rel(prod_nid, "CURRENT_VERSION", d_nid)
-            add_rel(d_nid, "CURRENT_STATE", t_nid)
-
-    # Suggest an immediate follow-up query for Evidence Explorer
-    if doc_nid is not None:
-        ev_date = (req.event_time or datetime.now(UTC).isoformat())[:10]
-        suggested_query = f"What is the current version of the {doc_kw or 'Product Requirements Document'} for {req.product} as of {ev_date}?"
-    elif bug_nid is not None and "reopen" in tl:
-        suggested_query = f"Find the employee IDs of engineers who authored PRs in {req.product} for bug fixes that are now reopened by customers."
-    elif bug_nid is not None:
-        suggested_query = f"Find the names of companies affected by bugs in {req.product}?"
-    elif pr_nids and person_nids:
-        eid_0 = person_nids[0].removeprefix("person:")
-        suggested_query = f"Find all PR links submitted by {eid_0} in {req.product}?"
-    else:
-        suggested_query = f"Summarize recent updates and provenance for {req.product}"
-
-    return list(entities.values()), relations, suggested_query
-
-
 @app.post("/api/ingest/note")
 async def ingest_note_endpoint(req: IngestNoteRequest) -> dict[str, Any]:
     """Turn raw pasted text into typed HydraDB nodes & edges live via SelfGraph."""
     t0 = time.perf_counter()
     ev_dt = _parse_iso_dt(req.event_time) or datetime.now(UTC)
-    artifact_id = f"live_{req.source_type}_{uuid4().hex[:8]}"
     doc_kw = _find_doc_query(req.text)
 
     if req.source_id and req.source_id.strip():
@@ -1111,7 +1295,16 @@ async def ingest_note_endpoint(req: IngestNoteRequest) -> dict[str, Any]:
     elif req.source_type == "doc_version" and doc_kw:
         source_id = f"doc_series:{req.product.lower()}:{_slug_id(doc_kw)}"
     else:
-        source_id = f"live:{req.product.lower()}:{artifact_id}"
+        content_sig = hashlib.sha256(
+            f"{req.product}|{req.source_type}|{req.text.strip()}".encode()
+        ).hexdigest()[:10]
+        source_id = f"live:{req.product.lower()}:{content_sig}"
+
+    # Deterministic content-addressed artifact_id prevents duplicate Document versions on identical repeats
+    artifact_hash = hashlib.sha256(
+        f"{req.product}|{source_id}|{req.source_type}|{req.text.strip()}".encode()
+    ).hexdigest()[:10]
+    artifact_id = f"live_{req.source_type}_{artifact_hash}"
 
     entities, relations, suggested_query = _extract_live_note_facts(req, artifact_id)
 
@@ -1135,7 +1328,14 @@ async def ingest_note_endpoint(req: IngestNoteRequest) -> dict[str, Any]:
             facts={"entities": entities, "relations": relations},
         )
 
-    retired_count = len(insert_res.source_diff.retired) if insert_res.source_diff and insert_res.source_diff.retired else 0
+    # Mirror the live note into Vector RAG's corpus for fair side-by-side comparison
+    _register_live_vector_chunks(req, artifact_id, ev_dt.isoformat())
+
+    retired_count = (
+        len(insert_res.source_diff.retired)
+        if insert_res.source_diff and insert_res.source_diff.retired
+        else 0
+    )
     ent_by_id = {e["id"]: e for e in entities}
     traversal_path = [
         {
