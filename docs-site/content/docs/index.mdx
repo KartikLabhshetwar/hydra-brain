@@ -3,8 +3,6 @@ title: Overview
 description: Why HydraBrain uses HydraDB and SelfGraph to beat flat Vector RAG across Gemini 4 Neon, OpenAI GPT-6.3 Astra, Claude Opus 4.5, and all 30 Salesforce/HERB products.
 ---
 
-# HydraBrain Overview
-
 **HydraBrain** is a verifiable, bitemporal Company Brain built on **HydraDB v0.5.0** and **SelfGraph v0.3.0**, evaluated end-to-end on the public **Salesforce/HERB** enterprise benchmark (30 products, 38,600 heterogeneous artifacts, 1,514 questions).
 
 > **Try it live on Cloudflare Workers:** [Open HydraBrain Evidence-Path Studio](https://hydrabrain-studio.kartik-labhshetwar.workers.dev) — run side-by-side HydraBrain vs. Dense Vector RAG queries, replay bitemporal `as_of` document versions, and ingest live notes via SelfGraph.
@@ -28,11 +26,11 @@ Flat vector search finds the passage that *looks* right. It cannot tell you how 
 | **Deterministic `held_out`** (24 unseen) | 1,197 | 9.82% | 10.18% | **41.19% (4.19×)** | **2.30×** | **-67.5%** | **-40.8%** |
 | **Deterministic All 30 Products** | 1,514 | 10.41% | 10.91% | **42.19% (4.05×)** | **2.29×** | **-66.9%** | **-40.5%** |
 
-<img src="/images/benchmark-multi-model.png" alt="Same-LLM 3-Model Frontier Benchmark across Gemini 4 Neon, GPT-6.3 Astra, and Claude Opus 4.5" />
+<Figure src="/images/benchmark-multi-model.png" alt="Same-LLM 3-Model Frontier Benchmark across Gemini 4 Neon, GPT-6.3 Astra, and Claude Opus 4.5" width={3212} height={1210} />
 
 ## System Architecture at a Glance
 
-<img src="/images/diagram-architecture.svg" alt="HydraBrain System Architecture and SelfGraph Bitemporal Ontology" />
+<Figure src="/images/diagram-architecture.svg" alt="HydraBrain System Architecture and SelfGraph Bitemporal Ontology" width={1320} height={690} />
 
 ## Next Steps
 

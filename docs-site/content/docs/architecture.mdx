@@ -3,13 +3,11 @@ title: Architecture & Ontology
 description: How HydraBrain structures 38,600 heterogeneous enterprise artifacts into isolated bitemporal HydraDB namespaces via SelfGraph.
 ---
 
-# Architecture & Ontology
-
 HydraBrain isolates every product into its own HydraDB v0.5.0 namespace (`herb_<product>`) managed through **SelfGraph v0.3.0** (`HydraDBStore`). No cross-product leakage can occur, every edge preserves its exact source record IDs (`src`), and the LLM never writes free-form Cypher.
 
 ## 1. System Architecture & SelfGraph Bitemporal Ontology
 
-<img src="/images/diagram-architecture.svg" alt="HydraBrain System Architecture and SelfGraph Bitemporal Ontology Diagram" />
+<Figure src="/images/diagram-architecture.svg" alt="HydraBrain System Architecture and SelfGraph Bitemporal Ontology Diagram" width={1320} height={690} />
 
 1. **Deterministic Ingestion (`hydrabrain.graph.ingest`):** Parses Slack channels (`bug-*`, `planning-*`, `develop-*`), GitHub PRs (separating internal Salesforce PRs from external OSS reference PRs, tracking review approvals, reverts, and sprint-review `DISCUSSED_IN` edges), versioned documents, meeting transcripts, meeting chats, URLs, employees, and customer directories.
 2. **Bitemporal Document Supersession:** Versioned specs (`base → final → latest → new`) are written through `graph.insert.text(..., source_id=series_id, event_time=..., replace_source=True)`. SelfGraph automatically stamps `invalidated_at` on retired `CURRENT_VERSION` edges and returns `source_diff`.
@@ -18,13 +16,13 @@ HydraBrain isolates every product into its own HydraDB v0.5.0 namespace (`herb_<
 
 ## 2. Multi-Hop Graph Traversal vs. Flat Vector RAG
 
-<img src="/images/diagram-multihop-vs-rag.svg" alt="Multi-Hop Graph Traversal vs Flat Vector RAG Comparison Diagram" />
+<Figure src="/images/diagram-multihop-vs-rag.svg" alt="Multi-Hop Graph Traversal vs Flat Vector RAG Comparison Diagram" width={1320} height={670} />
 
 In `ContextForce`, answering *"Which engineers authored the most PR fixes for bugs now reopened by customers?"* requires a 4-hop join (`Person -[OPENED]-> PR -[FIXES]-> Bug -[HAS_EVENT(RESOLVED → REOPENED)]-> BugEvent`) plus `Bug -[IMPACTS]-> Customer -[BELONGS_TO]-> Company`. Flat Vector RAG drops PR #37 (`eid_2542cff3`) outside top-10 chunks and pulls 4 unrelated Slack bystanders; HydraBrain's `bug_board` returns all 5/5 tied authors, 6/6 impacted companies, and 26 verified `src` record IDs.
 
 ## 3. Bitemporal `as_of` Supersession Timeline
 
-<img src="/images/diagram-bitemporal-timeline.svg" alt="Bitemporal as_of Supersession Timeline Diagram" />
+<Figure src="/images/diagram-bitemporal-timeline.svg" alt="Bitemporal as_of Supersession Timeline Diagram" width={1320} height={640} />
 
 Because SelfGraph tracks both `event_time` and `invalidated_at` on `CURRENT_VERSION` edges, `timeline_as_of("2026-07-05")` returns `PRD [final]` (2026-07-02) as **ACTIVE**, marks `PRD [base]` (2026-06-28) as **RETIRED**, and strictly excludes `PRD [latest]` (2026-07-07) as **FUTURE (EXCLUDED)**. Flat Vector RAG leaks 5 future artifacts—including `PRD [latest]` as its #1 cosine hit (`0.7103`).
 
@@ -32,9 +30,9 @@ Because SelfGraph tracks both `event_time` and `invalidated_at` on `CURRENT_VERS
 
 You can test live note ingestion and duplicate-name disambiguation directly in [Evidence-Path Studio](https://hydrabrain-studio.kartik-labhshetwar.workers.dev):
 
-<img src="/images/duplicate-name-disambiguation.png" alt="Evidence-Path Studio resolving 3 colliding Ian Miller identities with exact eid_* provenance" />
+<Figure src="/images/duplicate-name-disambiguation.png" alt="Evidence-Path Studio resolving 3 colliding Ian Miller identities with exact eid_* provenance" width={3010} height={3332} />
 
-<img src="/images/live-selfgraph-ingest.png" alt="Live SelfGraph Ingest modal writing typed ontology nodes and bitemporal supersession edges" />
+<Figure src="/images/live-selfgraph-ingest.png" alt="Live SelfGraph Ingest modal writing typed ontology nodes and bitemporal supersession edges" width={3040} height={2040} />
 
 ## 5. Enterprise Ontology (11 Entities · 18 Relations)
 
