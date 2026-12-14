@@ -45,6 +45,7 @@ app.add_middleware(
 
 STUDIO_HTML = ROOT_DIR / "ui" / "index.html"
 VECTOR_CACHE_DIR = ROOT_DIR / ".hydradb" / "vector_cache"
+LIVE_NOTES_DIR = ROOT_DIR / ".hydradb" / "live_notes"
 
 _EID_RE = re.compile(r"\beid_[0-9a-fA-F]{8}\b")
 _PR_LINK_RE = re.compile(r"https://github\.com/salesforce/[^/\s\]\),\">]+/pull/\d+")
@@ -75,13 +76,13 @@ _ASSIGNED_PHRASE_RE = re.compile(
 
 # Word-boundary lifecycle status patterns (negation-safe)
 _UNRESOLVED_RE = re.compile(
-    r"\b(?:unresolved|not\s+resolved|not\s+yet\s+resolved|still\s+open|not\s+fixed|unfixed)\b",
+    r"\b(?:unresolved|not\s+(?:yet\s+)?resolved|still\s+open|not\s+(?:yet\s+)?fixed|unfixed|not\s+(?:yet\s+)?merged|unmerged|no\s+fix\s+(?:yet|available|deployed)|pending\s+fix)\b",
     re.IGNORECASE,
 )
 _RESOLVED_RE = re.compile(r"\b(?:resolved|fixed|merged)\b", re.IGNORECASE)
 _REOPENED_RE = re.compile(r"\breopen(?:ed|ing|s)?\b", re.IGNORECASE)
 _DISMISSED_RE = re.compile(
-    r"\b(?:not\s+a\s+bug|no\s+fix(?:\s+is)?(?:\s+needed|\s+required)?|dismissed|won['’]t\s+fix|invalid\s+bug)\b",
+    r"\b(?:not\s+a\s+bug|no\s+fix\s+(?:is\s+)?(?:needed|required)|does\s+not\s+require\s+(?:a\s+)?fix|doesn['’]t\s+require\s+(?:a\s+)?fix|dismissed|won['’]t\s+fix|invalid\s+bug)\b",
     re.IGNORECASE,
 )
 
@@ -173,12 +174,33 @@ def _invalidate_vector_cache(product: str) -> None:
         del _VECTOR_RETRIEVER_CACHE[key]
 
 
-def _register_live_vector_chunks(
-    req: IngestNoteRequest,
-    artifact_id: str,
-    event_time_iso: str,
-) -> None:
-    """Mirror live-ingested text into the Vector RAG corpus so both arms share the exact same corpus."""
+def _live_notes_path(product: str) -> Path:
+    LIVE_NOTES_DIR.mkdir(parents=True, exist_ok=True)
+    safe_prod = re.sub(r"[^a-zA-Z0-9._-]+", "_", product)
+    return LIVE_NOTES_DIR / f"{safe_prod}.jsonl"
+
+
+def _read_persisted_live_notes(product: str) -> list[dict[str, Any]]:
+    path = _live_notes_path(product)
+    if not path.exists():
+        return []
+    records: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
+    try:
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            rec = json.loads(line)
+            aid = str(rec.get("artifact_id", ""))
+            if aid and aid not in seen_ids:
+                seen_ids.add(aid)
+                records.append(rec)
+    except (OSError, ValueError):
+        return []
+    return records
+
+
+def _build_chunks_for_live_record(rec: dict[str, Any]) -> list[ArtifactChunk]:
     flattener = _get_flattener()
     artifact_type_map = {
         "slack": "slack",
@@ -186,32 +208,80 @@ def _register_live_vector_chunks(
         "pr": "prs",
         "doc_version": "documents",
     }
-    art_type = artifact_type_map.get(req.source_type, "documents")
+    source_type = str(rec.get("source_type", "slack"))
+    art_type = artifact_type_map.get(source_type, "documents")
+    artifact_id = str(rec["artifact_id"])
+    event_time_iso = str(rec.get("event_time", ""))
+    body = str(rec.get("text", "")).strip()
     header_lines = [
         f"[Artifact Type: {art_type} | Artifact ID: {artifact_id}]",
         f"Date: {event_time_iso}",
-        f"Source Type: {req.source_type}",
+        f"Source Type: {source_type}",
     ]
-    header_lines.extend(flattener._mention_lines(req.text))
-    new_chunks = flattener._make_chunks(
-        product=req.product,
+    header_lines.extend(flattener._mention_lines(body))
+    return flattener._make_chunks(
+        product=str(rec["product"]),
         artifact_type=art_type,
         artifact_id=artifact_id,
         occurrence_index=0,
         header_lines=header_lines,
-        body=req.text.strip(),
-        metadata={"date": event_time_iso, "source_type": req.source_type, "live_ingest": True},
+        body=body,
+        metadata={"date": event_time_iso, "source_type": source_type, "live_ingest": True},
     )
-    existing = _LIVE_INGESTED_CHUNKS.setdefault(req.product, [])
+
+
+def _load_live_vector_chunks(product: str) -> list[ArtifactChunk]:
+    """Load persisted + in-memory live-ingested chunks so restarts preserve cross-arm corpus parity."""
+    if product not in _LIVE_INGESTED_CHUNKS:
+        loaded: list[ArtifactChunk] = []
+        for rec in _read_persisted_live_notes(product):
+            loaded.extend(_build_chunks_for_live_record(rec))
+        _LIVE_INGESTED_CHUNKS[product] = loaded
+    return list(_LIVE_INGESTED_CHUNKS[product])
+
+
+def _register_live_vector_chunks(
+    req: IngestNoteRequest,
+    source_id: str,
+    artifact_id: str,
+    event_time_iso: str,
+) -> dict[str, Any] | None:
+    """Persist and mirror live-ingested text into the Vector RAG corpus.
+
+    Returns the prior record if an identical (source_id, artifact_id) was already persisted.
+    """
+    persisted = _read_persisted_live_notes(req.product)
+    prior = next(
+        (r for r in persisted if r.get("artifact_id") == artifact_id and r.get("source_id") == source_id),
+        None,
+    )
+    record = {
+        "product": req.product,
+        "source_id": source_id,
+        "artifact_id": artifact_id,
+        "source_type": req.source_type,
+        "event_time": event_time_iso,
+        "text": req.text.strip(),
+    }
+    if prior is None:
+        try:
+            with _live_notes_path(req.product).open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps(record) + "\n")
+        except OSError:
+            pass
+
+    existing = _load_live_vector_chunks(req.product)
     existing_ids = {c.chunk_id for c in existing}
     added = False
-    for ch in new_chunks:
+    for ch in _build_chunks_for_live_record(record):
         if ch.chunk_id not in existing_ids:
             existing.append(ch)
             existing_ids.add(ch.chunk_id)
             added = True
+    _LIVE_INGESTED_CHUNKS[req.product] = existing
     if added:
         _invalidate_vector_cache(req.product)
+    return prior
 
 
 def _get_vector_retriever(product: str) -> DenseVectorRetriever:
@@ -224,7 +294,7 @@ def _get_vector_retriever(product: str) -> DenseVectorRetriever:
     base_chunks = flattener.flatten_product_dict(
         load_product(product, DATA_DIR), product_name=product
     )
-    live_chunks = list(_LIVE_INGESTED_CHUNKS.get(product, []))
+    live_chunks = _load_live_vector_chunks(product)
 
     base_precomputed: np.ndarray | None = None
     safe_backend = re.sub(r"[^a-zA-Z0-9._-]+", "_", embedder.name)
@@ -965,7 +1035,7 @@ def _extract_live_note_facts(
         bug_title = qm.group(1) if qm else text.splitlines()[0][:72]
         is_unresolved = bool(_UNRESOLVED_RE.search(text))
         reopened = bool(_REOPENED_RE.search(text))
-        dismissed = bool(_DISMISSED_RE.search(text))
+        dismissed = (not is_unresolved) and bool(_DISMISSED_RE.search(text))
         resolved = (
             not is_unresolved
             and not reopened
@@ -1295,12 +1365,13 @@ async def ingest_note_endpoint(req: IngestNoteRequest) -> dict[str, Any]:
     elif req.source_type == "doc_version" and doc_kw:
         source_id = f"doc_series:{req.product.lower()}:{_slug_id(doc_kw)}"
     else:
+        # Include normalized event_time in default source_id so re-ingesting with a corrected timestamp registers a new version
         content_sig = hashlib.sha256(
-            f"{req.product}|{req.source_type}|{req.text.strip()}".encode()
+            f"{req.product}|{req.source_type}|{ev_dt.isoformat()}|{req.text.strip()}".encode()
         ).hexdigest()[:10]
         source_id = f"live:{req.product.lower()}:{content_sig}"
 
-    # Deterministic content-addressed artifact_id prevents duplicate Document versions on identical repeats
+    # Deterministic content-addressed artifact_id prevents duplicate Document versions on identical (source_id, text) repeats
     artifact_hash = hashlib.sha256(
         f"{req.product}|{source_id}|{req.source_type}|{req.text.strip()}".encode()
     ).hexdigest()[:10]
@@ -1328,8 +1399,18 @@ async def ingest_note_endpoint(req: IngestNoteRequest) -> dict[str, Any]:
             facts={"entities": entities, "relations": relations},
         )
 
-    # Mirror the live note into Vector RAG's corpus for fair side-by-side comparison
-    _register_live_vector_chunks(req, artifact_id, ev_dt.isoformat())
+    # Persist & mirror the live note into Vector RAG's corpus so restarts keep cross-arm parity
+    prior_rec = _register_live_vector_chunks(req, source_id, artifact_id, ev_dt.isoformat())
+    deduplicated = prior_rec is not None
+    effective_event_time = (
+        str(prior_rec.get("event_time", ev_dt.isoformat())) if deduplicated else ev_dt.isoformat()
+    )
+    notice: str | None = None
+    if deduplicated and effective_event_time != ev_dt.isoformat():
+        notice = (
+            f"Identical text already ingested under source_id '{source_id}' at {effective_event_time}; "
+            "SelfGraph retained the existing source version rather than registering a new event_time."
+        )
 
     retired_count = (
         len(insert_res.source_diff.retired)
@@ -1355,7 +1436,10 @@ async def ingest_note_endpoint(req: IngestNoteRequest) -> dict[str, Any]:
         "namespace": namespace,
         "source_id": source_id,
         "artifact_id": artifact_id,
-        "event_time": ev_dt.isoformat(),
+        "event_time": effective_event_time,
+        "requested_event_time": ev_dt.isoformat(),
+        "deduplicated": deduplicated,
+        "notice": notice,
         "replace_source": req.replace_source,
         "entities_created": entities,
         "relations_created": relations,

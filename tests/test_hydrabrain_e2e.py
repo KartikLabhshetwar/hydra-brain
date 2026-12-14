@@ -7,6 +7,7 @@ from uuid import uuid4
 import pytest
 from fastapi.testclient import TestClient
 
+from hydrabrain.api import server as studio_server
 from hydrabrain.api.server import app
 from hydrabrain.data.loader import load_metadata, load_product, resolve_split
 from hydrabrain.graph.ingest import extract_product_graph_payload
@@ -324,3 +325,102 @@ def test_studio_api_review_regressions(monkeypatch: pytest.MonkeyPatch) -> None:
     )
     assert r_vec.status_code == 200
     assert d_inc["artifact_id"] in r_vec.json()["vector_rag"]["retrieved_artifact_ids"]
+
+
+def test_studio_api_round2_ingest_regressions(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("HYDRABRAIN_VECTOR_BACKEND", "hash")
+    client = TestClient(app)
+
+    # 1. 'unresolved; no fix yet' must remain open (not dismissed), and 'PR not merged yet' must remain open (not resolved)
+    r_nofix = client.post(
+        "/api/ingest/note",
+        json={
+            "product": "LeadForce",
+            "source_type": "incident",
+            "event_time": "2026-09-02",
+            "text": "Incident 'OAuth Token Refresh' is unresolved; no fix yet.",
+        },
+    )
+    assert r_nofix.status_code == 200
+    bug1 = next(e for e in r_nofix.json()["entities_created"] if e["type"] == "Bug")
+    assert bug1["properties"]["status"] == "open"
+    assert bug1["properties"]["dismissed"] is False
+
+    r_unmerged = client.post(
+        "/api/ingest/note",
+        json={
+            "product": "LeadForce",
+            "source_type": "incident",
+            "event_time": "2026-09-02",
+            "text": "Incident 'Cache Lock Storm' has PR#911 not merged yet.",
+        },
+    )
+    assert r_unmerged.status_code == 200
+    bug2 = next(e for e in r_unmerged.json()["entities_created"] if e["type"] == "Bug")
+    assert bug2["properties"]["status"] == "open"
+
+    # 2. Live-ingested chunks persist across in-memory restart (cache cleared)
+    marker = f"restartpersist{uuid4().hex[:6]}"
+    r_pers = client.post(
+        "/api/ingest/note",
+        json={
+            "product": "LeadForce",
+            "source_type": "incident",
+            "event_time": "2026-09-03",
+            "text": f"Incident 'Shard {marker}' is unresolved for TechCorp.",
+        },
+    )
+    assert r_pers.status_code == 200
+    aid = r_pers.json()["artifact_id"]
+    studio_server._LIVE_INGESTED_CHUNKS.clear()
+    studio_server._VECTOR_RETRIEVER_CACHE.clear()
+    r_after_restart = client.post(
+        "/api/query",
+        json={"product": "LeadForce", "question": f"Shard {marker} TechCorp", "top_k": 5},
+    )
+    assert r_after_restart.status_code == 200
+    assert aid in r_after_restart.json()["vector_rag"]["retrieved_artifact_ids"]
+
+    # 3. Identical text with corrected event_time:
+    #    (a) default source_id registers a new version at the corrected time
+    txt_time = f"Release checklist note {uuid4().hex[:6]} for LeadForce."
+    r_t1 = client.post(
+        "/api/ingest/note",
+        json={"product": "LeadForce", "source_type": "slack", "event_time": "2026-09-04", "text": txt_time},
+    )
+    r_t2 = client.post(
+        "/api/ingest/note",
+        json={"product": "LeadForce", "source_type": "slack", "event_time": "2026-09-05", "text": txt_time},
+    )
+    assert r_t1.status_code == 200 and r_t2.status_code == 200
+    assert r_t2.json()["source_id"] != r_t1.json()["source_id"]
+    assert r_t2.json()["deduplicated"] is False
+
+    #    (b) explicit same source_id + identical text + different event_time reports deduplication notice
+    explicit_src = f"live:test:leadforce:dedupe-{uuid4().hex[:8]}"
+    txt_e = f"Product Requirements Document v7 {uuid4().hex[:6]} authored by eid_fd8cecea."
+    r_e1 = client.post(
+        "/api/ingest/note",
+        json={
+            "product": "LeadForce",
+            "source_type": "doc_version",
+            "source_id": explicit_src,
+            "event_time": "2026-09-04",
+            "text": txt_e,
+        },
+    )
+    r_e2 = client.post(
+        "/api/ingest/note",
+        json={
+            "product": "LeadForce",
+            "source_type": "doc_version",
+            "source_id": explicit_src,
+            "event_time": "2026-09-10",
+            "replace_source": True,
+            "text": txt_e,
+        },
+    )
+    assert r_e1.status_code == 200 and r_e2.status_code == 200
+    assert r_e2.json()["deduplicated"] is True
+    assert r_e2.json()["event_time"] == r_e1.json()["event_time"]
+    assert r_e2.json()["notice"] is not None
