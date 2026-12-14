@@ -2,6 +2,9 @@
 
 **Verifiable, bitemporal Company Brain built on [HydraDB](https://github.com/hydra-db/hydradb) + [SelfGraph](https://github.com/hydra-db/selfgraph), benchmarked against fair Vector RAG & Hybrid RAG on [Salesforce/HERB](https://huggingface.co/datasets/Salesforce/HERB).**
 
+> **Live Demo & Docs (Cloudflare Workers):** [Evidence-Path Studio](https://hydrabrain-studio.kartik-labhshetwar.workers.dev) · [Documentation & Benchmarks (Fumadocs)](https://hydrabrain-docs.kartik-labhshetwar.workers.dev) · [Cloudflare Deploy Config](deploy/cloudflare/README.md)  
+> *Cloudflare Studio runs FastAPI on Cloudflare Python Workers over a synced HydraDB v0.5.0 + SelfGraph v0.3.0 ontology snapshot with Cloudflare Workers KV live note ingestion and Workers AI (`@cf/baai/bge-small-en-v1.5`). Run `make up && make demo` locally for the full embedded HydraDB v0.5.0 Docker node.*
+
 ## Verified Benchmark Results — Full 30-Product Salesforce/HERB Corpus (1,514 Questions)
 
 Evaluated across all **30 products / 38,600 enterprise artifacts** (strict 6-product `dev` / 24-product unseen `held_out` split per `PREREG.md`), running live on **HydraDB v0.5.0 + SelfGraph v0.3.0**:

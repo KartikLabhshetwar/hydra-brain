@@ -1,0 +1,109 @@
+{
+  "split": "all_30 (6 dev + 24 held_out)",
+  "products": [
+    "ActionGenie",
+    "AnomalyForce",
+    "AutoTuneForce",
+    "CoachForce",
+    "CollaborateForce",
+    "CollaborationForce",
+    "ConnectForce",
+    "ContentForce",
+    "ContextForce",
+    "EdgeForce",
+    "ExplainabilityForce",
+    "FeedbackForce",
+    "FlowForce",
+    "ForecastForce",
+    "InsightForce",
+    "KnowledgeForce",
+    "LeadForce",
+    "MonitorForce",
+    "PersonalizeForce",
+    "PitchForce",
+    "ProposalForce",
+    "SearchFlow",
+    "SearchForce",
+    "SecurityForce",
+    "SentimentForce",
+    "SummarizeForce",
+    "SupportForce",
+    "TrendForce",
+    "VizForce",
+    "WorkFlowGenie"
+  ],
+  "mode": "deterministic_eval (published 30-product HERB report)",
+  "model": "gpt-4o-mini",
+  "source_report": "docs/BENCHMARK_REPORT.md",
+  "summary": {
+    "vector_rag": {
+      "n_questions": 1197,
+      "n_answerable": 630,
+      "n_unanswerable": 567,
+      "overall_score": 9.82,
+      "answerable_score": 18.65,
+      "unanswerable_abstention": 0,
+      "by_type": {
+        "company": 34.1,
+        "content": 7.8,
+        "person": 21.91,
+        "pr": 19.87,
+        "unanswerable": 0,
+        "url": 2.95
+      },
+      "median_input_tokens": 1861,
+      "mean_input_tokens": 2034,
+      "mean_cost_usd": 0.000375,
+      "p50_latency_ms": 22.1
+    },
+    "hybrid_rag": {
+      "n_questions": 1197,
+      "n_answerable": 630,
+      "n_unanswerable": 567,
+      "overall_score": 10.18,
+      "answerable_score": 19.34,
+      "unanswerable_abstention": 0,
+      "by_type": {
+        "company": 35.59,
+        "content": 8.22,
+        "person": 26.5,
+        "pr": 12.56,
+        "unanswerable": 0,
+        "url": 13.99
+      },
+      "median_input_tokens": 2237,
+      "mean_input_tokens": 2189.2,
+      "mean_cost_usd": 0.000397,
+      "p50_latency_ms": 43.7
+    },
+    "hydrabrain": {
+      "n_questions": 1197,
+      "n_answerable": 630,
+      "n_unanswerable": 567,
+      "overall_score": 26.2,
+      "answerable_score": 26.45,
+      "unanswerable_abstention": 25.93,
+      "by_type": {
+        "company": 48.48,
+        "content": 11.49,
+        "person": 36.85,
+        "pr": 14.42,
+        "unanswerable": 25.93,
+        "url": 30.46
+      },
+      "median_input_tokens": 1083,
+      "mean_input_tokens": 1467.8,
+      "mean_cost_usd": 0.000262,
+      "p50_latency_ms": 986.7
+    }
+  },
+  "all_30_summary": {
+    "n_questions": 1514,
+    "dev_questions": 317,
+    "held_out_questions": 1197,
+    "vector_rag_overall": 10.41,
+    "hybrid_rag_overall": 10.91,
+    "hydrabrain_overall": 26.9,
+    "product_wins": "28 / 30 (93.3%)"
+  }
+}
