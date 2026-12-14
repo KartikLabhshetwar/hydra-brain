@@ -1,0 +1,32 @@
+---
+title: Go-To-Market & OSS
+description: Target enterprise ICP, willingness-to-pay pricing, MCP distribution wedge, and upstream SelfGraph OSS findings.
+---
+
+# Go-To-Market & Upstream OSS
+
+## Who Needs HydraBrain and Why They Pay
+
+| Dimension | Details |
+| :--- | :--- |
+| **Primary Buyer (ICP)** | VP of Engineering, Principal/Staff Engineers, Technical Program Managers, and M&A Technical Due Diligence leads at 150–5,000 person software companies. |
+| **Burning Pain** | Inheriting a product, triaging P0 customer escalations, or running compliance/M&A audits across fragmented Slack, GitHub, Jira, PRDs, and meeting notes. |
+| **Why Incumbents Fail** | Flat enterprise search (Glean, ChatGPT Enterprise, Notion AI) retrieves look-alike chunks, merges duplicate employee names, cites reverted PRs/stale v1 specs, and hallucinates on unanswerable questions. |
+| **Distribution Wedge** | Zero-trust **read-only MCP Server** (`make mcp`) plugging directly into Claude Code, Cursor, and Codex with one isolated HydraDB namespace per product or repository. |
+
+## Pricing & Unit Economics
+
+| Tier | Price | Included Capabilities |
+| :--- | :--- | :--- |
+| **Open Source** | Free (Apache-2.0) | Local HydraDB + SelfGraph ingestion, `make eval` benchmark harness, Evidence-Path Studio, stdio MCP server. |
+| **Team** | **$499 / mo** | Up to 5 isolated product namespaces, live GitHub + Slack + Google Docs sync, hosted MCP + Studio UI. |
+| **Enterprise** | **$2,500–$8,000 / mo** ($30k–$96k ACV) | Unlimited namespaces, SSO & per-product ACLs, bitemporal `as_of` compliance replay, signed citation exports. |
+
+**Infrastructure moat:** Because **HydraDB** persists graphs directly to S3-compatible object storage instead of requiring always-on high-RAM clusters, HydraBrain can provision millions of isolated per-product and per-customer graphs at a fraction of legacy graph database hosting costs.
+
+## Upstream SelfGraph OSS Contributions Identified
+
+While stress-testing `selfgraph==0.3.0` live against `HydraDB v0.5.0`, our validation suite uncovered and reproduced two concrete bugs on `hydra-db/selfgraph@main`:
+
+1. **`HydraDBStore.create_edges` missing `r.id IN $ids` predicate (`src/selfgraph/stores/hydradb.py:1009-1024`):** Causes false-positive synchronous `REMOVE` write flushes on every new edge once a source node has any retired edge, plus unbatched `$sources`/`ends` writes.
+2. **Full-graph row streaming in `count_nodes_by_ns` / `count_edges_by_ns` (`src/selfgraph/stores/hydradb.py:917-936`):** Streams every node and edge across every namespace over Bolt to count in Python instead of using HydraDB 0.5.0 native server-side `count(*)`.

@@ -1,0 +1,75 @@
+---
+title: Quickstart
+description: Boot HydraDB v0.5.0, download Salesforce/HERB, ingest into SelfGraph, and rerun make eval in minutes.
+---
+
+# Quickstart
+
+Every number reported in HydraBrain is reproducible from a clean checkout using `make`.
+
+## Prerequisites
+
+| Requirement | Version / Notes |
+| :--- | :--- |
+| Python | 3.11+ with [`uv`](https://docs.astral.sh/uv/) installed |
+| Docker | Running daemon for `ghcr.io/hydra-db/hydradb:latest` (v0.5.0+) |
+| LLM API Key *(optional)* | `OPENAI_API_KEY`, `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`, or `OPENROUTER_API_KEY` (omit for deterministic mode) |
+
+## Step-by-Step Setup
+
+### 1. Clone and install dependencies
+
+```bash
+git clone https://github.com/KartikLabhshetwar/hydra-brain.git
+cd hydra-brain
+uv venv .venv
+uv pip install --python .venv/bin/python -e ".[dev]"
+```
+
+### 2. Start local HydraDB v0.5.0 node
+
+```bash
+make up
+make status
+# HydraDB READY (Bolt 127.0.0.1:7687, HTTP 127.0.0.1:8443)
+```
+
+### 3. Download Salesforce/HERB (30 products + 3 global metadata files)
+
+```bash
+make data
+# Downloads 33 JSON files (~27.6 MB) into data/herb/
+```
+
+### 4. Ingest into HydraDB via SelfGraph
+
+```bash
+make ingest SPLIT=dev      # 6 dev products (~15s total)
+make ingest SPLIT=all      # All 30 products (isolated herb_<product> namespace per product)
+```
+
+### 5. Rerun the head-to-head benchmark
+
+```bash
+make eval SPLIT=dev LIMIT=20          # Fast dev check
+make eval SPLIT=held_out LIMIT=0      # Full 1,197-question strictly unseen held-out benchmark
+```
+
+### 6. Launch Evidence-Path Studio or MCP Server
+
+```bash
+make demo   # FastAPI + Interactive Evidence-Path Studio on http://127.0.0.1:8000
+make mcp    # Read-only MCPServer for Claude Code, Cursor, or Codex
+```
+
+## Makefile Reference
+
+| Command | Purpose |
+| :--- | :--- |
+| `make up` / `make down` | Start or stop the local HydraDB v0.5.0 Docker container |
+| `make data` | Fetch all 30 HERB products + 3 global metadata JSONs from HuggingFace |
+| `make ingest SPLIT=...` | Run deterministic + bitemporal SelfGraph ingestion into HydraDB |
+| `make eval SPLIT=... LIMIT=...` | Run Vector RAG vs. Hybrid RAG vs. HydraBrain and write `outputs/eval_results.json` |
+| `make test` | Run unit, baseline RAG, and live HydraDB end-to-end test suites |
+| `make demo` | Launch the interactive Evidence-Path Studio UI |
+| `make mcp` | Start the read-only MCP server over stdio |

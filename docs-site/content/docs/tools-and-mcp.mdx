@@ -1,0 +1,50 @@
+---
+title: Tools & MCP Server
+description: Parameterized read-only HydraDB graph tools and Model Context Protocol integration for AI coding and research agents.
+---
+
+# Parameterized Read-Only Tools & MCP Server
+
+HydraBrain never lets an LLM generate free-form Cypher. Every agent call routes through **10 fixed, typed, read-only tools** in `hydrabrain.tools.graph_tools.HydraBrainTools`, and every response returns:
+- Exact structured answers (`employee_ids`, `links`, `impacted_companies`, `top_pr_authors_tied`)
+- Exact source record IDs (`evidence_ids`)
+- Directed `traversal_path` edges for visual inspection in Evidence-Path Studio
+- Wall-clock `latency_ms`
+
+## Tool Reference
+
+| Tool | Parameters | Graph Join Performed |
+| :--- | :--- | :--- |
+| `resolve_entity` | `query`, `entity_type`, `limit` | Resolves colliding employee names, docs, bugs, PRs, customers, and companies. |
+| `doc_people` | `doc_query`, `role_filter`, `reviewers_only` | Joins `Person -[AUTHORED/REVIEWED]-> Document` across all versions, disambiguating same-name employees. |
+| `bug_board` | `reopened_only`, `dismissed_only`, `resolved_only`, `unresolved_only`, `component`, `company` | Multi-hop join across `Person → PR → Bug → BugEvent → Customer → Company` with tie-aware rankings. |
+| `pr_board` | `reverted_only`, `internal_only`, `topic_query`, `author_eid`, `company` | Filters internal PRs and separates original reverted PRs from revert PRs via `REVERTS` edges. |
+| `feature_board` | `topic_query`, `reverted_only`, `reason_filter` | Surfaces added, reverted, or delayed features across internal PRs and revert rationales. |
+| `customer_impact` | `dismissed_only`, `reopened_only` | Joins `Company ← Customer(CUST-XXXX) ← Bug` to list affected enterprise accounts. |
+| `timeline_as_of` | `as_of_iso` | Queries active vs. retired `CURRENT_VERSION` and `SUPERSEDES` edges at any historical timestamp. |
+| `url_lookup` | `category`, `query` | Retrieves competitor demos (`external_url`) and previous-release demos (`internal_demo`). |
+| `check_answerable_gate` | `question` | Runs SelfGraph's LLM-free `check_answerable` to verify term & path coverage before answering. |
+| `graph_retrieve_and_verify` | `query`, `depth`, `k` | Runs SelfGraph numbered retrieval + `check_citations` provenance verification. |
+
+## Connecting via MCP (Claude Code, Cursor, Codex)
+
+Start the read-only `MCPServer` (`mcp>=2.0`):
+
+```bash
+make mcp
+```
+
+Or register it in your agent's MCP configuration:
+
+```json
+{
+  "mcpServers": {
+    "hydrabrain": {
+      "command": "/path/to/hydra-brain/.venv/bin/python",
+      "args": ["-m", "hydrabrain.mcp.server"]
+    }
+  }
+}
+```
+
+Because every tool is strictly read-only and scoped to a single `herb_<product>` namespace, agents can cross-examine company records without any risk of mutating graph state or leaking data across products.

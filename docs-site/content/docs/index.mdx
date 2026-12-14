@@ -1,0 +1,33 @@
+---
+title: Overview
+description: Why HydraBrain uses HydraDB and SelfGraph to beat flat Vector RAG on multi-hop enterprise truth.
+---
+
+# HydraBrain Overview
+
+**HydraBrain** is a verifiable, bitemporal Company Brain built on **HydraDB v0.5.0** and **SelfGraph v0.3.0**, evaluated end-to-end on the public **Salesforce/HERB** enterprise benchmark (30 products, 38,600 heterogeneous artifacts, 1,514 questions).
+
+Flat vector search retrieves paragraphs that *look* similar. It fails on four core questions enterprise teams actually pay to answer:
+
+| Failure Mode | Why Flat Vector RAG Fails | How HydraBrain Solves It |
+| :--- | :--- | :--- |
+| **Multi-hop provenance** | Top-k similarity misses joins across Slack → PR → Bug → Customer → Company. | Fixed, parameterized read-only graph joins over HydraDB with exact `src` record IDs on every edge. |
+| **Entity name collisions** | In HERB, **98.87%** of employees share colliding full names (e.g., two Alice Davises). | Every `Person` node is keyed strictly by immutable `eid_*` with full-name aliases preserved. |
+| **Temporal supersession** | Old v1 specs and reverted PRs look lexically identical to current ones. | SelfGraph `replace_source=True` + `event_time` retires superseded `CURRENT_VERSION` edges for `as_of` replay. |
+| **Silent hallucination** | Vector search always returns top-k chunks even when no evidence exists (0% abstention). | Structured 0-path checks + SelfGraph's LLM-free `check_answerable` emit **Certified Abstentions**. |
+
+## Headline Benchmark Results (30 Products · 1,514 Questions)
+
+| Split | Questions | Vector RAG (`bge-small`) | Hybrid RAG (BM25 + RRF) | **HydraBrain** | Token Savings | Cost Savings |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `dev` (6 products) | 317 | 12.67% | 13.67% | **29.54%** (2.33×) | -26.7% | -26.2% |
+| **`held_out` (24 unseen)** | **1,197** | **9.82%** | **10.18%** | **26.20% (2.67×)** | **-41.8%** | **-30.1%** |
+| **All 30 Products** | **1,514** | **10.41%** | **10.91%** | **26.90% (2.58×)** | **-39.7%** | **-29.2%** |
+
+<img src="/images/benchmark-overall.png" alt="HydraBrain vs Vector RAG and Hybrid RAG on Salesforce/HERB" />
+
+## Next Steps
+
+- Follow the [Quickstart](/docs/quickstart) to boot HydraDB and rerun `make eval` locally.
+- Explore the [Architecture & Ontology](/docs/architecture) behind SelfGraph bitemporal versioning on HydraDB.
+- Review all [10 Read-Only Tools & MCP Server](/docs/tools-and-mcp) endpoints.

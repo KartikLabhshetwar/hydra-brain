@@ -1,0 +1,11 @@
+{
+  "title": "HydraBrain Docs",
+  "pages": [
+    "index",
+    "quickstart",
+    "architecture",
+    "tools-and-mcp",
+    "benchmarks",
+    "gtm"
+  ]
+}

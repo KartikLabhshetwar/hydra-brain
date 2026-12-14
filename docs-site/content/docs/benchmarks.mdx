@@ -1,0 +1,60 @@
+---
+title: Benchmarks (1,514 Questions)
+description: Full 30-product Salesforce/HERB benchmark comparing HydraBrain against fair Dense Vector RAG and Hybrid RAG.
+---
+
+# Full 30-Product Salesforce/HERB Benchmark
+
+HydraBrain was evaluated across the **entire 30-product Salesforce/HERB corpus** (**38,600 artifacts**, **1,514 questions**: 815 answerable + 699 unanswerable) using a strictly pre-registered **6-product `dev` / 24-product unseen `held_out`** split (`PREREG.md`).
+
+## Experimental Fairness Controls
+
+- **Identical corpus:** All three arms index the exact same HERB product artifacts (`slack`, `documents`, `meeting_transcripts`, `meeting_chats`, `urls`, `prs`) plus global `employee.json` and `customers_data.json` metadata, with forbidden product-level `team`/`customers` oracle arrays excluded.
+- **Strong baselines:**
+  - **Arm A0 (`vector_rag`):** Dense embeddings (`BAAI/bge-small-en-v1.5`, official BGE query instruction, token-aware chunks ≤ 445 tokens, cosine top-10).
+  - **Arm A (`hybrid_rag`):** BM25 lexical + Dense Vector fused via Reciprocal Rank Fusion (`k=60`, MaxP artifact-level deduplication, top-10).
+  - **Arm B (`hydrabrain`):** Live **HydraDB v0.5.0 + SelfGraph v0.3.0** parameterized read-only tools.
+
+## Strictly Held-Out Split — 24 Unseen Products (`n = 1,197`)
+
+| Arm | Overall % | Answerable % | Abstention % | Med Input Tokens | Mean Cost / Q | p50 Latency |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `vector_rag` | 9.82% | 18.65% | 0.00% | 1,861 | $0.000375 | 22.1 ms |
+| `hybrid_rag` | 10.18% | 19.34% | 0.00% | 2,237 | $0.000397 | 43.7 ms |
+| **`hydrabrain`** | **26.20%** | **26.45%** | **25.93%** | **1,083** | **$0.000262** | **986.7 ms** |
+
+<img src="/images/benchmark-overall.png" alt="Held-out and full 30-product overall benchmark scores" />
+
+## Per-Category Breakdown (24 Held-Out Products · `n = 1,197`)
+
+| Category | Count | `vector_rag` | `hybrid_rag` | **`hydrabrain`** | Delta vs. Vector RAG |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| `company` | 99 | 34.10% | 35.59% | **48.48%** | +14.38 pts |
+| `person` | 201 | 21.91% | 26.50% | **36.85%** | +14.94 pts |
+| `url` | 16 | 2.95% | 13.99% | **30.46%** | +27.51 pts (**10.3×**) |
+| `unanswerable` | 567 | 0.00% | 0.00% | **25.93%** | +25.93 pts |
+| `pr` | 122 | 19.87% | 12.56% | 14.42% | -5.45 pts |
+| `content` | 192 | 7.80% | 8.22% | **11.49%** | +3.69 pts |
+
+<img src="/images/benchmark-by-type.png" alt="Per-category F1 and abstention performance on 24 held-out products" />
+
+## Token & Cost Efficiency
+
+Better accuracy does **not** require stuffing more tokens into the prompt. Graph traversal retrieves exact joined entities and record IDs instead of nearest-neighbor noise:
+
+<img src="/images/benchmark-efficiency.png" alt="Median input tokens and cost per 1,000 queries comparison" />
+
+## Product-Level Consistency (28 / 30 Wins)
+
+HydraBrain outperformed both Vector RAG and Hybrid RAG on **28 of 30 products (93.3%)**. Top individual margins:
+
+| Product | Split | Vector RAG | Hybrid RAG | **HydraBrain** | Lift vs. Vector RAG |
+| :--- | :--- | ---: | ---: | ---: | ---: |
+| `ActionGenie` | `dev` | 19.5% | 24.1% | **71.3%** | **+51.9 pts (3.66×)** |
+| `SupportForce` | `held_out` | 16.7% | 21.3% | **59.9%** | **+43.2 pts (3.59×)** |
+| `InsightForce` | `held_out` | 6.7% | 7.2% | **45.4%** | **+38.7 pts (6.78×)** |
+| `CollaborationForce` | `held_out` | 22.9% | 23.4% | **56.0%** | **+33.1 pts** |
+| `FlowForce` | `held_out` | 18.0% | 22.0% | **51.0%** | **+33.0 pts** |
+| `AutoTuneForce` | `held_out` | 6.1% | 9.2% | **36.1%** | **+30.0 pts (5.92×)** |
+| `SearchForce` | `held_out` | 8.2% | 7.0% | **37.1%** | **+29.0 pts (4.52×)** |
+| `FeedbackForce` | `held_out` | 3.3% | 5.2% | **32.2%** | **+28.9 pts (9.76×)** |
