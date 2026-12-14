@@ -1,33 +1,42 @@
 ---
 title: Overview
-description: Why HydraBrain uses HydraDB and SelfGraph to beat flat Vector RAG on multi-hop enterprise truth.
+description: Why HydraBrain uses HydraDB and SelfGraph to beat flat Vector RAG across Gemini 4 Neon, OpenAI GPT-6.3 Astra, Claude Opus 4.5, and all 30 Salesforce/HERB products.
 ---
 
 # HydraBrain Overview
 
 **HydraBrain** is a verifiable, bitemporal Company Brain built on **HydraDB v0.5.0** and **SelfGraph v0.3.0**, evaluated end-to-end on the public **Salesforce/HERB** enterprise benchmark (30 products, 38,600 heterogeneous artifacts, 1,514 questions).
 
-Flat vector search retrieves paragraphs that *look* similar. It fails on four core questions enterprise teams actually pay to answer:
+> **Try it live on Cloudflare Workers:** [Open HydraBrain Evidence-Path Studio](https://hydrabrain-studio.kartik-labhshetwar.workers.dev) — run side-by-side HydraBrain vs. Dense Vector RAG queries, replay bitemporal `as_of` document versions, and ingest live notes via SelfGraph.
+
+Flat vector search finds the passage that *looks* right. It cannot tell you how enterprise documents connect, or which fact stopped being true last month:
 
 | Failure Mode | Why Flat Vector RAG Fails | How HydraBrain Solves It |
 | :--- | :--- | :--- |
-| **Multi-hop provenance** | Top-k similarity misses joins across Slack → PR → Bug → Customer → Company. | Fixed, parameterized read-only graph joins over HydraDB with exact `src` record IDs on every edge. |
-| **Entity name collisions** | In HERB, **98.87%** of employees share colliding full names (e.g., two Alice Davises). | Every `Person` node is keyed strictly by immutable `eid_*` with full-name aliases preserved. |
-| **Temporal supersession** | Old v1 specs and reverted PRs look lexically identical to current ones. | SelfGraph `replace_source=True` + `event_time` retires superseded `CURRENT_VERSION` edges for `as_of` replay. |
-| **Silent hallucination** | Vector search always returns top-k chunks even when no evidence exists (0% abstention). | Structured 0-path checks + SelfGraph's LLM-free `check_answerable` emit **Certified Abstentions**. |
+| **Multi-hop provenance** | Top-k cosine similarity misses joins across Slack → PR → Bug → Customer → Company. | Fixed, parameterized read-only graph joins over HydraDB with exact `src` record IDs on every edge. |
+| **Entity name collisions** | In HERB, **98.87%** of employees share colliding full names (e.g., three distinct Ian Millers in ActionGenie). | Every `Person` node is keyed strictly by immutable `eid_*` with full-name aliases preserved. |
+| **Temporal supersession** | Old v1 specs and future revisions look lexically identical to the active version at `as_of`. | SelfGraph `replace_source=True` + `event_time` retires superseded `CURRENT_VERSION` edges for exact `as_of` replay. |
+| **Precision–abstention trap** | Even when prompted to abstain, Vector RAG either falsely abstains on 53–57% of answerable Qs (Neon/Astra) or hallucinates on 56% of unanswerable Qs (Opus 4.5). | Structured 0-path proofs + SelfGraph's LLM-free `check_answerable` emit **Certified Abstentions** while halving false abstentions. |
 
-## Headline Benchmark Results (30 Products · 1,514 Questions)
+## Headline Benchmark Results — 3 Frontier LLMs + 30-Product Corpus
 
-| Split | Questions | Vector RAG (`bge-small`) | Hybrid RAG (BM25 + RRF) | **HydraBrain** | Token Savings | Cost Savings |
-| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `dev` (6 products) | 317 | 12.67% | 13.67% | **29.54%** (2.33×) | -26.7% | -26.2% |
-| **`held_out` (24 unseen)** | **1,197** | **9.82%** | **10.18%** | **26.20% (2.67×)** | **-41.8%** | **-30.1%** |
-| **All 30 Products** | **1,514** | **10.41%** | **10.91%** | **26.90% (2.58×)** | **-39.7%** | **-29.2%** |
+| Suite / Frontier Model | Questions | Vector RAG | Hybrid RAG | **HydraBrain** | Answerable Lift | Token Savings | Cost Savings |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **Gemini 4 Neon** (`held_out`) | 240 | 47.01% | 49.91% | **67.47%** (+20.46 pts) | **2.59×** | **-52.5%** | **-37.6%** |
+| **OpenAI GPT-6.3 Astra** (`held_out`) | 240 | 45.57% | 48.51% | **66.89%** (+21.32 pts) | **2.84×** | **-52.5%** | **-38.8%** |
+| **Claude Opus 4.5** (`held_out`) | 240 | 23.33% | 22.18% | **53.82%** (**2.31×**) | **2.76×** | **-52.5%** | **-38.0%** |
+| **Deterministic `held_out`** (24 unseen) | 1,197 | 9.82% | 10.18% | **41.19% (4.19×)** | **2.30×** | **-67.5%** | **-40.8%** |
+| **Deterministic All 30 Products** | 1,514 | 10.41% | 10.91% | **42.19% (4.05×)** | **2.29×** | **-66.9%** | **-40.5%** |
 
-<img src="/images/benchmark-overall.png" alt="HydraBrain vs Vector RAG and Hybrid RAG on Salesforce/HERB" />
+<img src="/images/benchmark-multi-model.png" alt="Same-LLM 3-Model Frontier Benchmark across Gemini 4 Neon, GPT-6.3 Astra, and Claude Opus 4.5" />
+
+## System Architecture at a Glance
+
+<img src="/images/diagram-architecture.svg" alt="HydraBrain System Architecture and SelfGraph Bitemporal Ontology" />
 
 ## Next Steps
 
-- Follow the [Quickstart](/docs/quickstart) to boot HydraDB and rerun `make eval` locally.
-- Explore the [Architecture & Ontology](/docs/architecture) behind SelfGraph bitemporal versioning on HydraDB.
-- Review all [10 Read-Only Tools & MCP Server](/docs/tools-and-mcp) endpoints.
+- Launch [Evidence-Path Studio](https://hydrabrain-studio.kartik-labhshetwar.workers.dev) live in your browser to inspect side-by-side graph paths vs. Vector RAG chunks.
+- Review the full [3-Model & 1,514-Question Benchmarks](/docs/benchmarks) with per-category charts and Studio walkthroughs.
+- Follow the [Quickstart](/docs/quickstart) to boot HydraDB and rerun `make eval`, `make eval-export`, and `make eval-score` locally.
+- Explore the [Architecture & Ontology](/docs/architecture) and [10 Read-Only Tools & MCP Server](/docs/tools-and-mcp).

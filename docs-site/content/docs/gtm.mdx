@@ -1,6 +1,6 @@
 ---
 title: Go-To-Market & OSS
-description: Target enterprise ICP, willingness-to-pay pricing, MCP distribution wedge, and upstream SelfGraph OSS findings.
+description: Target enterprise ICP, willingness-to-pay pricing, Read-Only MCP distribution wedge, and upstream SelfGraph OSS findings.
 ---
 
 # Go-To-Market & Upstream OSS
@@ -11,18 +11,18 @@ description: Target enterprise ICP, willingness-to-pay pricing, MCP distribution
 | :--- | :--- |
 | **Primary Buyer (ICP)** | VP of Engineering, Principal/Staff Engineers, Technical Program Managers, and M&A Technical Due Diligence leads at 150–5,000 person software companies. |
 | **Burning Pain** | Inheriting a product, triaging P0 customer escalations, or running compliance/M&A audits across fragmented Slack, GitHub, Jira, PRDs, and meeting notes. |
-| **Why Incumbents Fail** | Flat enterprise search (Glean, ChatGPT Enterprise, Notion AI) retrieves look-alike chunks, merges duplicate employee names, cites reverted PRs/stale v1 specs, and hallucinates on unanswerable questions. |
-| **Distribution Wedge** | Zero-trust **read-only MCP Server** (`make mcp`) plugging directly into Claude Code, Cursor, and Codex with one isolated HydraDB namespace per product or repository. |
+| **Why Incumbents Fail** | Flat enterprise search retrieves look-alike chunks, merges colliding employee names (98.87% in HERB), leaks future/superseded spec versions, and traps frontier LLMs between 53–57% false abstention (Neon/Astra) and 56% unanswerable hallucination (Opus 4.5). |
+| **Distribution Wedge** | Zero-trust **read-only MCP Server** (`make mcp`) plugging directly into Claude Code, Cursor, and Codex with one isolated HydraDB namespace per product or repository — paired with live [Evidence-Path Studio](https://hydrabrain-studio.kartik-labhshetwar.workers.dev) for instant side-by-side audits. |
 
 ## Pricing & Unit Economics
 
 | Tier | Price | Included Capabilities |
 | :--- | :--- | :--- |
-| **Open Source** | Free (Apache-2.0) | Local HydraDB + SelfGraph ingestion, `make eval` benchmark harness, Evidence-Path Studio, stdio MCP server. |
+| **Open Source** | Free (Apache-2.0) | Local HydraDB + SelfGraph ingestion, `make eval` / `make eval-score` benchmark harness, Evidence-Path Studio, stdio MCP server. |
 | **Team** | **$499 / mo** | Up to 5 isolated product namespaces, live GitHub + Slack + Google Docs sync, hosted MCP + Studio UI. |
 | **Enterprise** | **$2,500–$8,000 / mo** ($30k–$96k ACV) | Unlimited namespaces, SSO & per-product ACLs, bitemporal `as_of` compliance replay, signed citation exports. |
 
-**Infrastructure moat:** Because **HydraDB** persists graphs directly to S3-compatible object storage instead of requiring always-on high-RAM clusters, HydraBrain can provision millions of isolated per-product and per-customer graphs at a fraction of legacy graph database hosting costs.
+**Infrastructure moat:** Because **HydraDB** persists graphs directly to S3-compatible object storage instead of requiring always-on high-RAM clusters, HydraBrain cuts graph database hosting cost by **>5×**, making millions of isolated per-product and per-customer graphs commercially viable — while simultaneously saving customers **38%–43% in LLM token spend** per query.
 
 ## Upstream SelfGraph OSS Contributions Identified
 

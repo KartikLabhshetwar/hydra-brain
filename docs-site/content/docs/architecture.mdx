@@ -1,20 +1,42 @@
 ---
 title: Architecture & Ontology
-description: How HydraBrain structures 38,600 heterogeneous enterprise artifacts into bitemporal HydraDB namespaces via SelfGraph.
+description: How HydraBrain structures 38,600 heterogeneous enterprise artifacts into isolated bitemporal HydraDB namespaces via SelfGraph.
 ---
 
 # Architecture & Ontology
 
-HydraBrain isolates every product into its own HydraDB namespace (`herb_<product>`) managed through **SelfGraph v0.3.0** (`HydraDBStore`). No cross-product leakage can occur, and every edge preserves its exact source record IDs (`src`).
+HydraBrain isolates every product into its own HydraDB v0.5.0 namespace (`herb_<product>`) managed through **SelfGraph v0.3.0** (`HydraDBStore`). No cross-product leakage can occur, every edge preserves its exact source record IDs (`src`), and the LLM never writes free-form Cypher.
 
-## System Pipeline
+## 1. System Architecture & SelfGraph Bitemporal Ontology
 
-1. **Deterministic Ingestion (`hydrabrain.graph.ingest`):** Parses Slack channels (`bug-*`, `planning-*`, `develop-*`), GitHub PRs (separating internal Salesforce PRs from external OSS reference PRs), versioned documents, meeting transcripts, meeting chats, URLs, employees, and customer directories.
-2. **Bitemporal Document Supersession:** Versioned specs (`base → final → latest → new`) are written through `graph.insert.text(..., source_id=series_id, event_time=..., replace_source=True)`. SelfGraph automatically sets `invalidated_at` on retired `CURRENT_VERSION` edges and returns `source_diff`.
+<img src="/images/diagram-architecture.svg" alt="HydraBrain System Architecture and SelfGraph Bitemporal Ontology Diagram" />
+
+1. **Deterministic Ingestion (`hydrabrain.graph.ingest`):** Parses Slack channels (`bug-*`, `planning-*`, `develop-*`), GitHub PRs (separating internal Salesforce PRs from external OSS reference PRs, tracking review approvals, reverts, and sprint-review `DISCUSSED_IN` edges), versioned documents, meeting transcripts, meeting chats, URLs, employees, and customer directories.
+2. **Bitemporal Document Supersession:** Versioned specs (`base → final → latest → new`) are written through `graph.insert.text(..., source_id=series_id, event_time=..., replace_source=True)`. SelfGraph automatically stamps `invalidated_at` on retired `CURRENT_VERSION` edges and returns `source_diff`.
 3. **Parameterized Read-Only Query Layer (`hydrabrain.tools.graph_tools`):** Executes direct Bolt OpenCypher queries over pooled `HydraDBStore` connections—decoded from SelfGraph's `n.doc` / `r.doc` (`properties_json`)—with zero free-form LLM Cypher generation.
-4. **Verification & Abstention Gate:** Combines deterministic 0-path checks with SelfGraph's LLM-free `check_answerable` and `check_citations`.
+4. **Verification & Certified Abstention Gate:** Combines deterministic 0-path checks with SelfGraph's LLM-free `check_answerable` and `check_citations`.
 
-## Enterprise Ontology (11 Entities · 18 Relations)
+## 2. Multi-Hop Graph Traversal vs. Flat Vector RAG
+
+<img src="/images/diagram-multihop-vs-rag.svg" alt="Multi-Hop Graph Traversal vs Flat Vector RAG Comparison Diagram" />
+
+In `ContextForce`, answering *"Which engineers authored the most PR fixes for bugs now reopened by customers?"* requires a 4-hop join (`Person -[OPENED]-> PR -[FIXES]-> Bug -[HAS_EVENT(RESOLVED → REOPENED)]-> BugEvent`) plus `Bug -[IMPACTS]-> Customer -[BELONGS_TO]-> Company`. Flat Vector RAG drops PR #37 (`eid_2542cff3`) outside top-10 chunks and pulls 4 unrelated Slack bystanders; HydraBrain's `bug_board` returns all 5/5 tied authors, 6/6 impacted companies, and 26 verified `src` record IDs.
+
+## 3. Bitemporal `as_of` Supersession Timeline
+
+<img src="/images/diagram-bitemporal-timeline.svg" alt="Bitemporal as_of Supersession Timeline Diagram" />
+
+Because SelfGraph tracks both `event_time` and `invalidated_at` on `CURRENT_VERSION` edges, `timeline_as_of("2026-07-05")` returns `PRD [final]` (2026-07-02) as **ACTIVE**, marks `PRD [base]` (2026-06-28) as **RETIRED**, and strictly excludes `PRD [latest]` (2026-07-07) as **FUTURE (EXCLUDED)**. Flat Vector RAG leaks 5 future artifacts—including `PRD [latest]` as its #1 cosine hit (`0.7103`).
+
+## 4. Live SelfGraph Ingestion & Duplicate-Name Disambiguation
+
+You can test live note ingestion and duplicate-name disambiguation directly in [Evidence-Path Studio](https://hydrabrain-studio.kartik-labhshetwar.workers.dev):
+
+<img src="/images/duplicate-name-disambiguation.png" alt="Evidence-Path Studio resolving 3 colliding Ian Miller identities with exact eid_* provenance" />
+
+<img src="/images/live-selfgraph-ingest.png" alt="Live SelfGraph Ingest modal writing typed ontology nodes and bitemporal supersession edges" />
+
+## 5. Enterprise Ontology (11 Entities · 18 Relations)
 
 ### Entity Types
 
@@ -25,7 +47,7 @@ HydraBrain isolates every product into its own HydraDB namespace (`herb_<product
 | `Customer` | `customer:cust-xxxx` | Linked from raw `CUST-\d{4}` Slack mentions to `Company`. |
 | `Company` | `company:<slug>` | Enterprise account name (appears 0 times in raw artifacts; requires `BELONGS_TO` join). |
 | `Document` | `document:<id>` | Version stage (`base`/`final`/`latest`/`new`), `doc_type`, `date`, `link`. |
-| `PR` | `pr:<id>` | `number`, `link`, `merged`, `is_internal`, `is_revert`, `was_reverted`, `reverts_pr_number`. |
+| `PR` | `pr:<id>` | `number`, `link`, `merged`, `approved`, `is_internal`, `is_revert`, `was_reverted`, `revert_reason`. |
 | `Bug` | `bug:<ch>:<slug>` | `component`, `status` (`open`/`resolved`/`reopened`/`dismissed`), `reopened`, `dismissed`. |
 | `BugEvent` | `bugevent:<ch>:<n>:<type>` | Timestamped lifecycle events: `REPORTED`, `RESOLVED`, `REOPENED`, `DISMISSED`. |
 | `Meeting` | `meeting:<id>` | `date`, `document_type`, participant `eid_*` roster. |
@@ -39,12 +61,6 @@ HydraBrain isolates every product into its own HydraDB namespace (`herb_<product
 | `AUTHORED` / `REVIEWED` | `Person → Document / PR` | Deduplicates authors vs. reviewers across doc versions, feedback, meetings, and Slack threads. |
 | `SUPERSEDES` / `CURRENT_VERSION` | `Document → Document` / `Product → Document` | Bitemporal version chain; older `CURRENT_VERSION` edges are retired on `replace_source=True`. |
 | `OPENED` / `REVERTS` / `FIXES` | `Person → PR`, `PR → PR`, `PR → Bug` | Distinguishes original reverted PRs from revert PRs and links fixing PRs to defects. |
+| `DISCUSSED_IN` | `PR → Meeting / Slack` | Grounds sprint-review merge/close decisions for approved open PRs. |
 | `HAS_EVENT` / `ASSIGNED_TO` | `Bug → BugEvent / Person` | Tracks exact `RESOLVED → REOPENED` temporal order and active unresolved assignees. |
 | `IMPACTS` / `BELONGS_TO` | `Bug → Customer/Company`, `Customer → Company` | Resolves 100% of company-impact questions without name leakage. |
-
-## HydraDB v0.5.0 OpenCypher Design Notes
-
-All queries in `HydraBrainTools` are verified live against HydraDB v0.5.0 over Bolt:
-- Namespace scoping uses `WHERE NOT n.ns <> $ns` and `WHERE NOT r.ns <> $ns AND r.is_current = true`.
-- Entity and relation custom attributes are unpacked from SelfGraph's `properties_json` inside `n.doc` / `r.doc`.
-- Distinct aggregations and tie-aware rankings (`top_pr_authors_tied`, `top_companies_tied`) run deterministically in Python over exact Cypher projections.

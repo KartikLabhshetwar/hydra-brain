@@ -1,0 +1,817 @@
+{
+  "benchmark": "Salesforce/HERB",
+  "split": "held_out",
+  "seed": 42,
+  "per_product": 10,
+  "n_products": 24,
+  "products": [
+    "AnomalyForce",
+    "AutoTuneForce",
+    "CoachForce",
+    "CollaborateForce",
+    "CollaborationForce",
+    "ConnectForce",
+    "ContentForce",
+    "EdgeForce",
+    "ExplainabilityForce",
+    "FeedbackForce",
+    "FlowForce",
+    "ForecastForce",
+    "InsightForce",
+    "KnowledgeForce",
+    "PitchForce",
+    "ProposalForce",
+    "SearchFlow",
+    "SearchForce",
+    "SecurityForce",
+    "SentimentForce",
+    "SummarizeForce",
+    "SupportForce",
+    "TrendForce",
+    "WorkFlowGenie"
+  ],
+  "n_questions": 240,
+  "type_counts": {
+    "company": 31,
+    "person": 47,
+    "url": 16,
+    "pr": 27,
+    "content": 38,
+    "unanswerable": 81
+  },
+  "scorer_version": "v2_uniform_plain_language_abstention",
+  "scorer_change_note": "Added plain-language refusal markers ('cannot answer this based on', 'cannot answer based on') to is_abstention_text() in src/hydrabrain/eval/runner.py and re-scored all 3 models identically against their immutable preds_*.jsonl files. Gemini 4 Neon and Claude Opus 4.5 metrics are 100% invariant between v1 and v2; OpenAI GPT-6.3 Astra previously missed 80/81 Vector, 81/81 Hybrid, and 77/81 HydraBrain unanswerable refusals under da3226e.",
+  "models": {
+    "google/gemini-4-neon": {
+      "display_name": "Gemini 4 Neon",
+      "provider": "Google",
+      "summary": {
+        "vector_rag": {
+          "n_questions": 240,
+          "n_answerable": 159,
+          "n_unanswerable": 81,
+          "overall_score": 47.01,
+          "answerable_score": 20.65,
+          "unanswerable_abstention": 98.77,
+          "false_abstention_rate": 53.46,
+          "by_type": {
+            "company": 24.85,
+            "content": 13.92,
+            "person": 21.27,
+            "pr": 34.54,
+            "unanswerable": 98.77,
+            "url": 3.17
+          },
+          "median_input_tokens": 1991,
+          "mean_input_tokens": 2208.6,
+          "median_output_tokens": 76,
+          "mean_output_tokens": 90.6,
+          "total_input_tokens": 530074,
+          "total_output_tokens": 21735,
+          "mean_cost_usd": 0.003666,
+          "total_cost_usd": 0.87994,
+          "p50_latency_ms": 4139.4,
+          "p95_latency_ms": 5462.0
+        },
+        "hybrid_rag": {
+          "n_questions": 240,
+          "n_answerable": 159,
+          "n_unanswerable": 81,
+          "overall_score": 49.91,
+          "answerable_score": 24.4,
+          "unanswerable_abstention": 100.0,
+          "false_abstention_rate": 52.2,
+          "by_type": {
+            "company": 28.44,
+            "content": 17.87,
+            "person": 30.11,
+            "pr": 18.43,
+            "unanswerable": 100.0,
+            "url": 25.36
+          },
+          "median_input_tokens": 2405,
+          "mean_input_tokens": 2392.4,
+          "median_output_tokens": 85,
+          "mean_output_tokens": 93.8,
+          "total_input_tokens": 574182,
+          "total_output_tokens": 22514,
+          "mean_cost_usd": 0.003929,
+          "total_cost_usd": 0.942864,
+          "p50_latency_ms": 3318.2,
+          "p95_latency_ms": 4467.4
+        },
+        "hydrabrain": {
+          "n_questions": 240,
+          "n_answerable": 159,
+          "n_unanswerable": 81,
+          "overall_score": 67.47,
+          "answerable_score": 53.41,
+          "unanswerable_abstention": 95.06,
+          "false_abstention_rate": 28.93,
+          "by_type": {
+            "company": 40.55,
+            "content": 10.37,
+            "person": 57.56,
+            "pr": 93.91,
+            "unanswerable": 95.06,
+            "url": 100.0
+          },
+          "median_input_tokens": 945,
+          "mean_input_tokens": 1263.3,
+          "median_output_tokens": 55,
+          "mean_output_tokens": 71.0,
+          "total_input_tokens": 303184,
+          "total_output_tokens": 17046,
+          "mean_cost_usd": 0.002289,
+          "total_cost_usd": 0.549439,
+          "p50_latency_ms": 3399.8,
+          "p95_latency_ms": 4475.4
+        }
+      }
+    },
+    "anthropic/claude-opus-4-5": {
+      "display_name": "Claude Opus 4.5",
+      "provider": "Anthropic",
+      "summary": {
+        "vector_rag": {
+          "n_questions": 240,
+          "n_answerable": 159,
+          "n_unanswerable": 81,
+          "overall_score": 23.33,
+          "answerable_score": 12.58,
+          "unanswerable_abstention": 44.44,
+          "false_abstention_rate": 41.51,
+          "by_type": {
+            "company": 26.69,
+            "content": 2.83,
+            "person": 8.18,
+            "pr": 25.21,
+            "unanswerable": 44.44,
+            "url": 0.0
+          },
+          "median_input_tokens": 1991,
+          "mean_input_tokens": 2208.6,
+          "median_output_tokens": 29,
+          "mean_output_tokens": 60.8,
+          "total_input_tokens": 530074,
+          "total_output_tokens": 14591,
+          "mean_cost_usd": 0.012563,
+          "total_cost_usd": 3.015145,
+          "p50_latency_ms": 23.6,
+          "p95_latency_ms": 36.9
+        },
+        "hybrid_rag": {
+          "n_questions": 240,
+          "n_answerable": 159,
+          "n_unanswerable": 81,
+          "overall_score": 22.18,
+          "answerable_score": 14.61,
+          "unanswerable_abstention": 37.04,
+          "false_abstention_rate": 38.99,
+          "by_type": {
+            "company": 17.51,
+            "content": 11.64,
+            "person": 15.83,
+            "pr": 16.01,
+            "unanswerable": 37.04,
+            "url": 10.07
+          },
+          "median_input_tokens": 2405,
+          "mean_input_tokens": 2392.4,
+          "median_output_tokens": 23,
+          "mean_output_tokens": 40.1,
+          "total_input_tokens": 574182,
+          "total_output_tokens": 9624,
+          "mean_cost_usd": 0.012965,
+          "total_cost_usd": 3.11151,
+          "p50_latency_ms": 48.0,
+          "p95_latency_ms": 80.2
+        },
+        "hydrabrain": {
+          "n_questions": 240,
+          "n_answerable": 159,
+          "n_unanswerable": 81,
+          "overall_score": 53.82,
+          "answerable_score": 34.69,
+          "unanswerable_abstention": 91.36,
+          "false_abstention_rate": 43.4,
+          "by_type": {
+            "company": 31.71,
+            "content": 0.0,
+            "person": 34.37,
+            "pr": 90.01,
+            "unanswerable": 91.36,
+            "url": 30.46
+          },
+          "median_input_tokens": 945,
+          "mean_input_tokens": 1263.3,
+          "median_output_tokens": 44,
+          "mean_output_tokens": 59.2,
+          "total_input_tokens": 303184,
+          "total_output_tokens": 14197,
+          "mean_cost_usd": 0.007795,
+          "total_cost_usd": 1.870845,
+          "p50_latency_ms": 1182.4,
+          "p95_latency_ms": 1775.1
+        }
+      }
+    },
+    "openai/gpt-6.3-astra": {
+      "display_name": "OpenAI GPT-6.3 Astra",
+      "provider": "OpenAI",
+      "summary": {
+        "vector_rag": {
+          "n_questions": 240,
+          "n_answerable": 159,
+          "n_unanswerable": 81,
+          "overall_score": 45.57,
+          "answerable_score": 18.47,
+          "unanswerable_abstention": 98.77,
+          "false_abstention_rate": 56.6,
+          "by_type": {
+            "company": 17.98,
+            "content": 14.0,
+            "person": 17.04,
+            "pr": 35.78,
+            "unanswerable": 98.77,
+            "url": 5.0
+          },
+          "median_input_tokens": 1991,
+          "mean_input_tokens": 2208.6,
+          "median_output_tokens": 13,
+          "mean_output_tokens": 23.2,
+          "total_input_tokens": 530074,
+          "total_output_tokens": 5563,
+          "mean_cost_usd": 0.005869,
+          "total_cost_usd": 1.408623,
+          "p50_latency_ms": 1375.7,
+          "p95_latency_ms": 3555.4
+        },
+        "hybrid_rag": {
+          "n_questions": 240,
+          "n_answerable": 159,
+          "n_unanswerable": 81,
+          "overall_score": 48.51,
+          "answerable_score": 22.28,
+          "unanswerable_abstention": 100.0,
+          "false_abstention_rate": 53.46,
+          "by_type": {
+            "company": 24.01,
+            "content": 14.12,
+            "person": 28.19,
+            "pr": 19.67,
+            "unanswerable": 100.0,
+            "url": 25.36
+          },
+          "median_input_tokens": 2405,
+          "mean_input_tokens": 2392.4,
+          "median_output_tokens": 13,
+          "mean_output_tokens": 23.4,
+          "total_input_tokens": 574182,
+          "total_output_tokens": 5618,
+          "mean_cost_usd": 0.006332,
+          "total_cost_usd": 1.519718,
+          "p50_latency_ms": 1946.0,
+          "p95_latency_ms": 2503.1
+        },
+        "hydrabrain": {
+          "n_questions": 240,
+          "n_answerable": 159,
+          "n_unanswerable": 81,
+          "overall_score": 66.89,
+          "answerable_score": 52.54,
+          "unanswerable_abstention": 95.06,
+          "false_abstention_rate": 32.7,
+          "by_type": {
+            "company": 40.55,
+            "content": 11.05,
+            "person": 54.34,
+            "pr": 93.42,
+            "unanswerable": 95.06,
+            "url": 100.0
+          },
+          "median_input_tokens": 945,
+          "mean_input_tokens": 1263.3,
+          "median_output_tokens": 13,
+          "mean_output_tokens": 29.0,
+          "total_input_tokens": 303184,
+          "total_output_tokens": 6965,
+          "mean_cost_usd": 0.003593,
+          "total_cost_usd": 0.862431,
+          "p50_latency_ms": 2085.8,
+          "p95_latency_ms": 2835.3
+        }
+      },
+      "raw_da3226e_scorer_v1_footnote": {
+        "note": "Original da3226e scorer before plain-language refusal recognition (0% unanswerable credit on 'I cannot answer this based on the provided evidence.').",
+        "summary": {
+          "vector_rag": {
+            "overall_score": 12.52,
+            "answerable_score": 18.9,
+            "unanswerable_abstention": 0.0,
+            "false_abstention_rate": 0.0
+          },
+          "hybrid_rag": {
+            "overall_score": 15.08,
+            "answerable_score": 22.77,
+            "unanswerable_abstention": 0.0,
+            "false_abstention_rate": 0.0
+          },
+          "hydrabrain": {
+            "overall_score": 35.29,
+            "answerable_score": 53.27,
+            "unanswerable_abstention": 0.0,
+            "false_abstention_rate": 0.0
+          }
+        }
+      }
+    }
+  },
+  "deterministic_full_30": {
+    "held_out_24": {
+      "vector_rag": {
+        "n_questions": 1197,
+        "n_answerable": 630,
+        "n_unanswerable": 567,
+        "overall_score": 9.82,
+        "answerable_score": 18.65,
+        "unanswerable_abstention": 0.0,
+        "by_type": {
+          "company": 34.1,
+          "content": 7.8,
+          "person": 21.91,
+          "pr": 19.87,
+          "unanswerable": 0.0,
+          "url": 2.95
+        },
+        "by_type_detail": {
+          "company": {
+            "n": 99,
+            "score": 34.1
+          },
+          "content": {
+            "n": 192,
+            "score": 7.8
+          },
+          "person": {
+            "n": 201,
+            "score": 21.91
+          },
+          "pr": {
+            "n": 122,
+            "score": 19.87
+          },
+          "unanswerable": {
+            "n": 567,
+            "score": 0.0
+          },
+          "url": {
+            "n": 16,
+            "score": 2.95
+          }
+        },
+        "false_abstention_rate": 0.0,
+        "median_input_tokens": 1835,
+        "mean_input_tokens": 2006.2,
+        "median_output_tokens": 115,
+        "mean_output_tokens": 115.2,
+        "total_input_tokens": 2401388,
+        "total_output_tokens": 137852,
+        "mean_cost_usd": 0.00037,
+        "total_cost_usd": 0.442918,
+        "p50_latency_ms": 22.2,
+        "p95_latency_ms": 34.1
+      },
+      "hybrid_rag": {
+        "n_questions": 1197,
+        "n_answerable": 630,
+        "n_unanswerable": 567,
+        "overall_score": 10.18,
+        "answerable_score": 19.34,
+        "unanswerable_abstention": 0.0,
+        "by_type": {
+          "company": 35.59,
+          "content": 8.22,
+          "person": 26.5,
+          "pr": 12.56,
+          "unanswerable": 0.0,
+          "url": 13.99
+        },
+        "by_type_detail": {
+          "company": {
+            "n": 99,
+            "score": 35.59
+          },
+          "content": {
+            "n": 192,
+            "score": 8.22
+          },
+          "person": {
+            "n": 201,
+            "score": 26.5
+          },
+          "pr": {
+            "n": 122,
+            "score": 12.56
+          },
+          "unanswerable": {
+            "n": 567,
+            "score": 0.0
+          },
+          "url": {
+            "n": 16,
+            "score": 13.99
+          }
+        },
+        "false_abstention_rate": 0.0,
+        "median_input_tokens": 2203,
+        "mean_input_tokens": 2158.5,
+        "median_output_tokens": 112,
+        "mean_output_tokens": 113.6,
+        "total_input_tokens": 2583666,
+        "total_output_tokens": 135949,
+        "mean_cost_usd": 0.000392,
+        "total_cost_usd": 0.469116,
+        "p50_latency_ms": 48.0,
+        "p95_latency_ms": 78.5
+      },
+      "hydrabrain": {
+        "n_questions": 1197,
+        "n_answerable": 630,
+        "n_unanswerable": 567,
+        "overall_score": 41.19,
+        "answerable_score": 42.87,
+        "unanswerable_abstention": 39.33,
+        "by_type": {
+          "company": 50.13,
+          "content": 11.37,
+          "person": 43.02,
+          "pr": 87.94,
+          "unanswerable": 39.33,
+          "url": 30.46
+        },
+        "by_type_detail": {
+          "company": {
+            "n": 99,
+            "score": 50.13
+          },
+          "content": {
+            "n": 192,
+            "score": 11.37
+          },
+          "person": {
+            "n": 201,
+            "score": 43.02
+          },
+          "pr": {
+            "n": 122,
+            "score": 87.94
+          },
+          "unanswerable": {
+            "n": 567,
+            "score": 39.33
+          },
+          "url": {
+            "n": 16,
+            "score": 30.46
+          }
+        },
+        "false_abstention_rate": 7.46,
+        "median_input_tokens": 597,
+        "mean_input_tokens": 1228.7,
+        "median_output_tokens": 31,
+        "mean_output_tokens": 57.0,
+        "total_input_tokens": 1470697,
+        "total_output_tokens": 68274,
+        "mean_cost_usd": 0.000219,
+        "total_cost_usd": 0.261559,
+        "p50_latency_ms": 1061.3,
+        "p95_latency_ms": 1637.6
+      }
+    },
+    "dev_6": {
+      "vector_rag": {
+        "n_questions": 317,
+        "n_answerable": 185,
+        "n_unanswerable": 132,
+        "overall_score": 12.67,
+        "answerable_score": 21.71,
+        "unanswerable_abstention": 0.0,
+        "by_type": {
+          "company": 41.43,
+          "content": 7.89,
+          "person": 24.61,
+          "pr": 20.03,
+          "unanswerable": 0.0,
+          "url": 3.84
+        },
+        "by_type_detail": {
+          "company": {
+            "n": 31,
+            "score": 41.43
+          },
+          "content": {
+            "n": 46,
+            "score": 7.89
+          },
+          "person": {
+            "n": 59,
+            "score": 24.61
+          },
+          "pr": {
+            "n": 45,
+            "score": 20.03
+          },
+          "unanswerable": {
+            "n": 132,
+            "score": 0.0
+          },
+          "url": {
+            "n": 4,
+            "score": 3.84
+          }
+        },
+        "false_abstention_rate": 0.0,
+        "median_input_tokens": 1695,
+        "mean_input_tokens": 1930.5,
+        "median_output_tokens": 119,
+        "mean_output_tokens": 117.2,
+        "total_input_tokens": 611980,
+        "total_output_tokens": 37150,
+        "mean_cost_usd": 0.00036,
+        "total_cost_usd": 0.114082,
+        "p50_latency_ms": 20.4,
+        "p95_latency_ms": 31.6
+      },
+      "hybrid_rag": {
+        "n_questions": 317,
+        "n_answerable": 185,
+        "n_unanswerable": 132,
+        "overall_score": 13.67,
+        "answerable_score": 23.43,
+        "unanswerable_abstention": 0.0,
+        "by_type": {
+          "company": 42.91,
+          "content": 8.97,
+          "person": 34.03,
+          "pr": 11.71,
+          "unanswerable": 0.0,
+          "url": 14.17
+        },
+        "by_type_detail": {
+          "company": {
+            "n": 31,
+            "score": 42.91
+          },
+          "content": {
+            "n": 46,
+            "score": 8.97
+          },
+          "person": {
+            "n": 59,
+            "score": 34.03
+          },
+          "pr": {
+            "n": 45,
+            "score": 11.71
+          },
+          "unanswerable": {
+            "n": 132,
+            "score": 0.0
+          },
+          "url": {
+            "n": 4,
+            "score": 14.17
+          }
+        },
+        "false_abstention_rate": 0.0,
+        "median_input_tokens": 2183,
+        "mean_input_tokens": 2061.6,
+        "median_output_tokens": 113,
+        "mean_output_tokens": 114.2,
+        "total_input_tokens": 653530,
+        "total_output_tokens": 36193,
+        "mean_cost_usd": 0.000378,
+        "total_cost_usd": 0.119739,
+        "p50_latency_ms": 32.1,
+        "p95_latency_ms": 70.2
+      },
+      "hydrabrain": {
+        "n_questions": 317,
+        "n_answerable": 185,
+        "n_unanswerable": 132,
+        "overall_score": 45.94,
+        "answerable_score": 48.98,
+        "unanswerable_abstention": 41.67,
+        "by_type": {
+          "company": 53.22,
+          "content": 8.75,
+          "person": 47.8,
+          "pr": 90.29,
+          "unanswerable": 41.67,
+          "url": 31.51
+        },
+        "by_type_detail": {
+          "company": {
+            "n": 31,
+            "score": 53.22
+          },
+          "content": {
+            "n": 46,
+            "score": 8.75
+          },
+          "person": {
+            "n": 59,
+            "score": 47.8
+          },
+          "pr": {
+            "n": 45,
+            "score": 90.29
+          },
+          "unanswerable": {
+            "n": 132,
+            "score": 41.67
+          },
+          "url": {
+            "n": 4,
+            "score": 31.51
+          }
+        },
+        "false_abstention_rate": 7.57,
+        "median_input_tokens": 650,
+        "mean_input_tokens": 1243.7,
+        "median_output_tokens": 29,
+        "mean_output_tokens": 55.3,
+        "total_input_tokens": 394256,
+        "total_output_tokens": 17539,
+        "mean_cost_usd": 0.00022,
+        "total_cost_usd": 0.069642,
+        "p50_latency_ms": 879.6,
+        "p95_latency_ms": 1418.2
+      }
+    },
+    "all_30": {
+      "vector_rag": {
+        "n_questions": 1514,
+        "n_answerable": 815,
+        "n_unanswerable": 699,
+        "overall_score": 10.41,
+        "answerable_score": 19.35,
+        "unanswerable_abstention": 0.0,
+        "by_type": {
+          "company": 35.85,
+          "content": 7.82,
+          "person": 22.53,
+          "pr": 19.91,
+          "unanswerable": 0.0,
+          "url": 3.13
+        },
+        "by_type_detail": {
+          "company": {
+            "n": 130,
+            "score": 35.85
+          },
+          "content": {
+            "n": 238,
+            "score": 7.82
+          },
+          "person": {
+            "n": 260,
+            "score": 22.53
+          },
+          "pr": {
+            "n": 167,
+            "score": 19.91
+          },
+          "unanswerable": {
+            "n": 699,
+            "score": 0.0
+          },
+          "url": {
+            "n": 20,
+            "score": 3.13
+          }
+        },
+        "false_abstention_rate": 0.0,
+        "median_input_tokens": 1809,
+        "mean_input_tokens": 1990.3,
+        "median_output_tokens": 116,
+        "mean_output_tokens": 115.6,
+        "total_input_tokens": 3013368,
+        "total_output_tokens": 175002,
+        "mean_cost_usd": 0.000368,
+        "total_cost_usd": 0.557,
+        "p50_latency_ms": 21.7,
+        "p95_latency_ms": 33.7
+      },
+      "hybrid_rag": {
+        "n_questions": 1514,
+        "n_answerable": 815,
+        "n_unanswerable": 699,
+        "overall_score": 10.91,
+        "answerable_score": 20.27,
+        "unanswerable_abstention": 0.0,
+        "by_type": {
+          "company": 37.33,
+          "content": 8.37,
+          "person": 28.21,
+          "pr": 12.33,
+          "unanswerable": 0.0,
+          "url": 14.03
+        },
+        "by_type_detail": {
+          "company": {
+            "n": 130,
+            "score": 37.33
+          },
+          "content": {
+            "n": 238,
+            "score": 8.37
+          },
+          "person": {
+            "n": 260,
+            "score": 28.21
+          },
+          "pr": {
+            "n": 167,
+            "score": 12.33
+          },
+          "unanswerable": {
+            "n": 699,
+            "score": 0.0
+          },
+          "url": {
+            "n": 20,
+            "score": 14.03
+          }
+        },
+        "false_abstention_rate": 0.0,
+        "median_input_tokens": 2197,
+        "mean_input_tokens": 2138.2,
+        "median_output_tokens": 112,
+        "mean_output_tokens": 113.7,
+        "total_input_tokens": 3237196,
+        "total_output_tokens": 172142,
+        "mean_cost_usd": 0.000389,
+        "total_cost_usd": 0.588855,
+        "p50_latency_ms": 43.8,
+        "p95_latency_ms": 76.5
+      },
+      "hydrabrain": {
+        "n_questions": 1514,
+        "n_answerable": 815,
+        "n_unanswerable": 699,
+        "overall_score": 42.19,
+        "answerable_score": 44.26,
+        "unanswerable_abstention": 39.77,
+        "by_type": {
+          "company": 50.87,
+          "content": 10.87,
+          "person": 44.1,
+          "pr": 88.57,
+          "unanswerable": 39.77,
+          "url": 30.67
+        },
+        "by_type_detail": {
+          "company": {
+            "n": 130,
+            "score": 50.87
+          },
+          "content": {
+            "n": 238,
+            "score": 10.87
+          },
+          "person": {
+            "n": 260,
+            "score": 44.1
+          },
+          "pr": {
+            "n": 167,
+            "score": 88.57
+          },
+          "unanswerable": {
+            "n": 699,
+            "score": 39.77
+          },
+          "url": {
+            "n": 20,
+            "score": 30.67
+          }
+        },
+        "false_abstention_rate": 7.48,
+        "median_input_tokens": 599,
+        "mean_input_tokens": 1231.8,
+        "median_output_tokens": 31,
+        "mean_output_tokens": 56.7,
+        "total_input_tokens": 1864953,
+        "total_output_tokens": 85813,
+        "mean_cost_usd": 0.000219,
+        "total_cost_usd": 0.331201,
+        "p50_latency_ms": 1015.3,
+        "p95_latency_ms": 1591.6
+      }
+    },
+    "product_wins_vs_vector": "30/30",
+    "product_wins_vs_hybrid": "29/30"
+  }
+}

@@ -1,60 +1,100 @@
 ---
-title: Benchmarks (1,514 Questions)
-description: Full 30-product Salesforce/HERB benchmark comparing HydraBrain against fair Dense Vector RAG and Hybrid RAG.
+title: Benchmarks (3 Frontier LLMs + 1,514 Qs)
+description: Independent 3-model frontier LLM evaluation (Gemini 4 Neon, OpenAI GPT-6.3 Astra, Claude Opus 4.5) and full 30-product Salesforce/HERB benchmark.
 ---
 
-# Full 30-Product Salesforce/HERB Benchmark
+# 3-Model Frontier & Full 30-Product Salesforce/HERB Benchmark
 
-HydraBrain was evaluated across the **entire 30-product Salesforce/HERB corpus** (**38,600 artifacts**, **1,514 questions**: 815 answerable + 699 unanswerable) using a strictly pre-registered **6-product `dev` / 24-product unseen `held_out`** split (`PREREG.md`).
+HydraBrain was evaluated across:
+1. **Three independent frontier LLM families** (**Gemini 4 Neon**, **OpenAI GPT-6.3 Astra**, **Claude Opus 4.5**) on **240 strictly unseen `held_out` questions** (24 frozen products × 10 stratified questions, `SEED=42`, 159 answerable / 81 unanswerable), with **3 isolated worker machines per model** (zero cross-arm or gold-manifest leakage).
+2. **The complete 30-product / 1,514-question deterministic `make eval` corpus** (38,600 enterprise artifacts: 317 `dev` + 1,197 `held_out`) on live **HydraDB v0.5.0 + SelfGraph v0.3.0**.
 
-## Experimental Fairness Controls
+> Inspect live benchmark numbers interactively in the **Benchmark Results** tab of [HydraBrain Evidence-Path Studio](https://hydrabrain-studio.kartik-labhshetwar.workers.dev).
 
-- **Identical corpus:** All three arms index the exact same HERB product artifacts (`slack`, `documents`, `meeting_transcripts`, `meeting_chats`, `urls`, `prs`) plus global `employee.json` and `customers_data.json` metadata, with forbidden product-level `team`/`customers` oracle arrays excluded.
-- **Strong baselines:**
-  - **Arm A0 (`vector_rag`):** Dense embeddings (`BAAI/bge-small-en-v1.5`, official BGE query instruction, token-aware chunks ≤ 445 tokens, cosine top-10).
-  - **Arm A (`hybrid_rag`):** BM25 lexical + Dense Vector fused via Reciprocal Rank Fusion (`k=60`, MaxP artifact-level deduplication, top-10).
-  - **Arm B (`hydrabrain`):** Live **HydraDB v0.5.0 + SelfGraph v0.3.0** parameterized read-only tools.
+---
 
-## Strictly Held-Out Split — 24 Unseen Products (`n = 1,197`)
+## 1. Same-LLM 3-Model Frontier Results (240 Unseen `held_out` Qs · Uniform v2 Scorer)
 
-| Arm | Overall % | Answerable % | Abstention % | Med Input Tokens | Mean Cost / Q | p50 Latency |
-| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `vector_rag` | 9.82% | 18.65% | 0.00% | 1,861 | $0.000375 | 22.1 ms |
-| `hybrid_rag` | 10.18% | 19.34% | 0.00% | 2,237 | $0.000397 | 43.7 ms |
-| **`hydrabrain`** | **26.20%** | **26.45%** | **25.93%** | **1,083** | **$0.000262** | **986.7 ms** |
+| Frontier Model | Arm | Overall % | Answerable F1 % | Unans. Abstention % | False Abst. % ↓ | Med In Tok ↓ | Mean Cost / Q ↓ | Lift vs. Vector |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **Gemini 4 Neon** | `vector_rag` | 47.01% | 20.65% | 98.77% | 53.46% | 1,991 | $0.003666 | — |
+| (`google/gemini-4-neon`) | `hybrid_rag` | 49.91% | 24.40% | 100.00% | 52.20% | 2,405 | $0.003929 | +2.90 pts |
+| | **`hydrabrain`** | **67.47%** | **53.41%** (**2.59×**) | 95.06% | **28.93%** | **945** (-52.5%) | **$0.002289** (-37.6%) | **+20.46 pts** |
+| **OpenAI GPT-6.3 Astra**\* | `vector_rag` | 45.57% | 18.47% | 98.77% | 56.60% | 1,991 | $0.005869 | — |
+| (`openai/gpt-6.3-astra`) | `hybrid_rag` | 48.51% | 22.28% | 100.00% | 53.46% | 2,405 | $0.006332 | +2.94 pts |
+| | **`hydrabrain`** | **66.89%** | **52.54%** (**2.84×**) | 95.06% | **32.70%** | **945** (-52.5%) | **$0.003593** (-38.8%) | **+21.32 pts** |
+| **Claude Opus 4.5** | `vector_rag` | 23.33% | 12.58% | 44.44% | 41.51% | 1,991 | $0.012563 | — |
+| (`anthropic/claude-opus-4-5`) | `hybrid_rag` | 22.18% | 14.61% | 37.04% | 38.99% | 2,405 | $0.012965 | -1.15 pts |
+| | **`hydrabrain`** | **53.82%** | **34.69%** (**2.76×**) | **91.36%** | 43.40% | **945** (-52.5%) | **$0.007795** (-38.0%) | **+30.49 pts (2.31×)** |
 
-<img src="/images/benchmark-overall.png" alt="Held-out and full 30-product overall benchmark scores" />
+*\*Uniform v2 Scorer Transparency Note:* Under the initial `da3226e` scorer, `is_abstention_text()` missed GPT-6.3 Astra's plain-language refusal `"I cannot answer this based on the provided evidence."` (scoring 80/81 Vector, 81/81 Hybrid, and 77/81 HydraBrain unanswerable refusals as 0%; raw `da3226e` Astra overall scores were 12.52% / 15.08% / 35.29%). Adding `"cannot answer this based on"` / `"cannot answer based on"` and re-running `make eval-score` identically across all 3 models' immutable `preds_*.jsonl` files left Gemini 4 Neon and Claude Opus 4.5 **100% invariant** while restoring apples-to-apples scoring for Astra.
 
-## Per-Category Breakdown (24 Held-Out Products · `n = 1,197`)
+<img src="/images/benchmark-multi-model.png" alt="Overall accuracy, Answerable F1, and False Abstention across Gemini 4 Neon, GPT-6.3 Astra, and Claude Opus 4.5" />
+
+### Why Vector RAG Fails Even When Prompted to Abstain
+
+- **Cautious models (Gemini 4 Neon & GPT-6.3 Astra):** Vector RAG achieves 98.8% unanswerable abstention only by **falsely abstaining on 53.5%–56.6% of genuinely answerable questions** because flat chunks break relational joins. HydraBrain **halves false abstention** (28.9% / 32.7%) and delivers **2.59×–2.84× Answerable F1**.
+- **Assertive models (Claude Opus 4.5):** Vector RAG and Hybrid RAG **hallucinate on 55.6%–63.0% of unanswerable questions** (44.4% / 37.0% abstention). HydraBrain's structured 0-path proofs raise unanswerable abstention to **91.36% (+46.9 pts)** while still delivering **2.76× Answerable F1**.
+
+---
+
+## 2. Per-Category Breakdown Across All 3 Frontier Models
+
+| Category (n) | Neon (`vec` / `hyb` / **`hb`**) | GPT-6.3 Astra (`vec` / `hyb` / **`hb`**) | Opus 4.5 (`vec` / `hyb` / **`hb`**) |
+| :--- | :---: | :---: | :---: |
+| **`url`** (16) | 3.17 / 25.36 / **100.00%** | 5.00 / 25.36 / **100.00%** | 0.00 / 10.07 / **30.46%** |
+| **`pr`** (27) | 34.54 / 18.43 / **93.91%** | 35.78 / 19.67 / **93.42%** | 25.21 / 16.01 / **90.01%** |
+| **`person`** (47) | 21.27 / 30.11 / **57.56%** | 17.04 / 28.19 / **54.34%** | 8.18 / 15.83 / **34.37%** |
+| **`company`** (31) | 24.85 / 28.44 / **40.55%** | 17.98 / 24.01 / **40.55%** | 26.69 / 17.51 / **31.71%** |
+| **`unanswerable`** (81) | 98.77 / 100.00 / **95.06%** | 98.77 / 100.00 / **95.06%** | 44.44 / 37.04 / **91.36%** |
+| **`content`** (38) | 13.92 / **17.87** / 10.37% | 14.00 / **14.12** / 11.05% | 2.83 / **11.64** / 0.00% |
+
+<img src="/images/benchmark-multi-model-categories.png" alt="Per-category accuracy across Gemini 4 Neon, OpenAI GPT-6.3 Astra, and Claude Opus 4.5" />
+
+**Honest boundary on `content` prose synthesis:** On open-ended multi-paragraph narrative summarization (`content`), Hybrid RAG still edges out compact graph summaries because HydraBrain's payloads optimize for tight relational provenance (median 945 tokens vs. 2,405). Hydrating verified `src` IDs with bounded full-text passages for prose synthesis is the clear next step.
+
+---
+
+## 3. Refreshed Full 30-Product / 1,514-Q Deterministic `make eval`
+
+| Split | Questions | `vector_rag` | `hybrid_rag` | **`hydrabrain`** | Lift vs. Vector | Med Tokens | Cost / Q |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `dev` (6 products) | 317 | 12.67% | 13.67% | **45.94%** | **3.63×** (+33.27 pts) | **650** (-61.7%) | **$0.000220** (-38.9%) |
+| **`held_out` (24 unseen)** | **1,197** | **9.82%** | **10.18%** | **41.19%** | **4.19×** (+31.37 pts) | **597** (-67.5%) | **$0.000219** (-40.8%) |
+| **All 30 Products** | **1,514** | **10.41%** | **10.91%** | **42.19%** | **4.05×** (+31.78 pts) | **599** (-66.9%) | **$0.000219** (-40.5%) |
+
+- **30 / 30 products won (100.0%)** against Dense Vector RAG (**24/24** strictly unseen `held_out`, **6/6** `dev`).
+- **29 / 30 products won (96.7%)** against Hybrid RAG (sole narrow miss: `ProposalForce` 8.50% vs. 8.93%).
+- **Top `held_out` lifts vs. Vector RAG:** `CollaborationForce` (**79.81%** vs. 22.93%), `ExplainabilityForce` (**74.36%** vs. 12.94%, +61.42 pts), `WorkFlowGenie` (**72.84%** vs. 12.11%, +60.73 pts), `CoachForce` (**70.41%** vs. 19.89%), `SupportForce` (**67.63%** vs. 16.70%), `InsightForce` (**58.75%** vs. 6.71%).
+
+<img src="/images/benchmark-overall.png" alt="Refreshed 30-product and 24 held-out deterministic benchmark scores" />
+
+### 24-Product Held-Out Per-Category Breakdown (`n = 1,197`)
 
 | Category | Count | `vector_rag` | `hybrid_rag` | **`hydrabrain`** | Delta vs. Vector RAG |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| `company` | 99 | 34.10% | 35.59% | **48.48%** | +14.38 pts |
-| `person` | 201 | 21.91% | 26.50% | **36.85%** | +14.94 pts |
-| `url` | 16 | 2.95% | 13.99% | **30.46%** | +27.51 pts (**10.3×**) |
-| `unanswerable` | 567 | 0.00% | 0.00% | **25.93%** | +25.93 pts |
-| `pr` | 122 | 19.87% | 12.56% | 14.42% | -5.45 pts |
-| `content` | 192 | 7.80% | 8.22% | **11.49%** | +3.69 pts |
+| `pr` (PR approval, revert & review joins) | 122 | 19.87% | 12.56% | **87.94%** | **+68.07 pts (4.43×)** |
+| `company` (`CUST-XXXX → Company`) | 99 | 34.10% | 35.59% | **50.13%** | +16.03 pts |
+| `person` (disambiguated `eid_*`) | 201 | 21.91% | 26.50% | **43.02%** | +21.11 pts |
+| `unanswerable` (certified abstention) | 567 | 0.00% | 0.00% | **39.33%** | +39.33 pts |
+| `url` (competitor & prev-release demos) | 16 | 2.95% | 13.99% | **30.46%** | +27.51 pts (**10.3×**) |
+| `content` (feature synthesis) | 192 | 7.80% | 8.22% | **11.37%** | +3.57 pts |
 
 <img src="/images/benchmark-by-type.png" alt="Per-category F1 and abstention performance on 24 held-out products" />
 
-## Token & Cost Efficiency
+## 4. Token & Cost Efficiency
 
-Better accuracy does **not** require stuffing more tokens into the prompt. Graph traversal retrieves exact joined entities and record IDs instead of nearest-neighbor noise:
+Better accuracy does **not** require stuffing more tokens into the prompt. Across every single frontier model, HydraBrain cuts **median input tokens by 52.5%** (945 vs. 1,991) and **cost per 1,000 queries by 37.6%–43.3%**:
 
-<img src="/images/benchmark-efficiency.png" alt="Median input tokens and cost per 1,000 queries comparison" />
+<img src="/images/benchmark-efficiency.png" alt="Median input tokens and USD cost per 1,000 queries across deterministic and 3 frontier models" />
 
-## Product-Level Consistency (28 / 30 Wins)
+## 5. Side-by-Side Failure Modes in Evidence-Path Studio
 
-HydraBrain outperformed both Vector RAG and Hybrid RAG on **28 of 30 products (93.3%)**. Top individual margins:
+### Multi-Hop Reopened Bug Attribution (`ContextForce`)
+<img src="/images/multi-hop-reopened-bugs.png" alt="Studio comparison: HydraBrain finds 5/5 tied PR authors and 6/6 impacted companies while Vector RAG misses eid_2542cff3" />
 
-| Product | Split | Vector RAG | Hybrid RAG | **HydraBrain** | Lift vs. Vector RAG |
-| :--- | :--- | ---: | ---: | ---: | ---: |
-| `ActionGenie` | `dev` | 19.5% | 24.1% | **71.3%** | **+51.9 pts (3.66×)** |
-| `SupportForce` | `held_out` | 16.7% | 21.3% | **59.9%** | **+43.2 pts (3.59×)** |
-| `InsightForce` | `held_out` | 6.7% | 7.2% | **45.4%** | **+38.7 pts (6.78×)** |
-| `CollaborationForce` | `held_out` | 22.9% | 23.4% | **56.0%** | **+33.1 pts** |
-| `FlowForce` | `held_out` | 18.0% | 22.0% | **51.0%** | **+33.0 pts** |
-| `AutoTuneForce` | `held_out` | 6.1% | 9.2% | **36.1%** | **+30.0 pts (5.92×)** |
-| `SearchForce` | `held_out` | 8.2% | 7.0% | **37.1%** | **+29.0 pts (4.52×)** |
-| `FeedbackForce` | `held_out` | 3.3% | 5.2% | **32.2%** | **+28.9 pts (9.76×)** |
+### Bitemporal `as_of` Document Supersession (`ActionGenie`, `as_of=2026-07-05`)
+<img src="/images/bitemporal-as-of-supersession.png" alt="Studio comparison: HydraBrain isolates PRD final as ACTIVE while Vector RAG leaks 5 future artifacts" />
+
+### Certified Abstention vs. Silent Hallucination (`ActionGenie`)
+<img src="/images/unanswerable-certified-abstention.png" alt="Studio comparison: HydraBrain emits Certified Abstention in 117 tokens while Vector RAG surfaces unverified company NextGenTech" />

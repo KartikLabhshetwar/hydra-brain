@@ -86,6 +86,8 @@ ABSTENTION_MARKERS = (
     "no information",
     "unanswerable",
     "unable to answer",
+    "cannot answer this based on",
+    "cannot answer based on",
     "none found",
     "no matching",
 )

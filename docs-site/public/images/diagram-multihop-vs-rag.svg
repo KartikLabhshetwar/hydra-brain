@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 670" width="1320" height="670" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif">
+
+  <defs>
+    <pattern id="dotGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.15" fill="#cbd5e1" opacity="0.55" />
+    </pattern>
+    <marker id="arrowSlate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569" />
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669" />
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#dc2626" />
+    </marker>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#2563eb" />
+    </marker>
+    <marker id="arrowPurple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed" />
+    </marker>
+    <filter id="cardShadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.06" />
+    </filter>
+  </defs>
+
+  <rect width="1320" height="670" rx="18" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5" />
+  <rect width="1320" height="670" rx="18" fill="url(#dotGrid)" />
+
+  <text x="48" y="52" font-size="24" font-weight="700" fill="#0f172a">Why Multi-Hop Graph Traversal Beats Flat Vector RAG</text>
+  <text x="48" y="78" font-size="14" fill="#475569">Real Salesforce/HERB Query (ContextForce): "Find employee IDs of engineers who authored maximum PRs for bug fixes now reopened by customers."</text>
+
+  <g filter="url(#cardShadow)">
+    <rect x="44" y="106" width="586" height="522" rx="16" fill="#ffffff" stroke="#fca5a5" stroke-width="2.0" />
+  </g>
+  <rect x="64" y="126" width="266" height="26" rx="13" fill="#fef2f2" stroke="#fca5a5" />
+  <text x="78" y="143" font-size="11.5" font-weight="700" fill="#b91c1c">FLAT VECTOR RAG (bge-small-en-v1.5)</text>
+  <text x="424" y="143" font-size="12" font-weight="700" fill="#991b1b">1,897 input tokens · MISSED JOIN</text>
+
+  <rect x="64" y="172" width="546" height="44" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3" />
+  <text x="80" y="199" font-size="13" font-weight="600" fill="#334155">Embed query → Cosine Top-10 over 1,200+ disconnected text chunks</text>
+  <path d="M 337 216 L 337 246" fill="none" stroke="#dc2626" stroke-width="2" marker-end="url(#arrowRed)" />
+
+  <rect x="64" y="250" width="262" height="72" rx="10" fill="#fff1f2" stroke="#fda4af" stroke-width="1.2" />
+  <text x="78" y="271" font-size="12" font-weight="700" fill="#9f1239">#1 Slack · cos=0.7012</text>
+  <text x="78" y="290" font-size="11.2" fill="#475569">Alice Brown [eid_92c62291] mentions</text>
+  <text x="78" y="307" font-size="11.2" fill="#475569">Ian Smith [eid_82e9fcef]: "thought resolved"</text>
+
+  <rect x="348" y="250" width="262" height="72" rx="10" fill="#fff1f2" stroke="#fda4af" stroke-width="1.2" />
+  <text x="362" y="271" font-size="12" font-weight="700" fill="#9f1239">#2 Slack · cos=0.6978</text>
+  <text x="362" y="290" font-size="11.2" fill="#475569">George Miller [eid_8d6fe78d] mentions</text>
+  <text x="362" y="307" font-size="11.2" fill="#475569">Julia Taylor [eid_fa16fefb] in #bug-*</text>
+
+  <rect x="64" y="336" width="262" height="68" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="5,4" />
+  <text x="78" y="358" font-size="12" font-weight="700" fill="#64748b">PR #37 (David Taylor · eid_2542cff3)</text>
+  <text x="78" y="377" font-size="11.2" fill="#b91c1c" font-weight="600">✗ DROPPED OUTSIDE TOP-10 CHUNKS</text>
+  <text x="78" y="393" font-size="11" fill="#64748b">No lexical overlap with "reopened"</text>
+
+  <rect x="348" y="336" width="262" height="68" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="5,4" />
+  <text x="362" y="358" font-size="12" font-weight="700" fill="#64748b">4 of 6 Impacted Companies</text>
+  <text x="362" y="377" font-size="11.2" fill="#b91c1c" font-weight="600">✗ CUST-XXXX → Company JOIN LOST</text>
+  <text x="362" y="393" font-size="11" fill="#64748b">Company names never appear in Slack</text>
+
+  <path d="M 337 406 L 337 438" fill="none" stroke="#dc2626" stroke-width="2" marker-end="url(#arrowRed)" />
+
+  <rect x="64" y="444" width="546" height="162" rx="12" fill="#fef2f2" stroke="#f87171" stroke-width="1.5" />
+  <text x="82" y="470" font-size="13.5" font-weight="700" fill="#991b1b">Result: Incomplete + Polluted Answer (or False Abstention)</text>
+  <text x="82" y="495" font-size="12" fill="#7f1d1d">• Missed true author eid_2542cff3 (only found 4/5 tied PR authors)</text>
+  <text x="82" y="516" font-size="12" fill="#7f1d1d">• Leaked 4 non-author Slack bystanders (eid_14a5889d, eid_82e9fcef, ...)</text>
+  <text x="82" y="537" font-size="12" fill="#7f1d1d">• Cannot verify RESOLVED → REOPENED chronological order</text>
+  <text x="82" y="563" font-size="12" font-weight="700" fill="#991b1b">Across 240 held-out Qs: Vector RAG falsely abstains on 53–57% of</text>
+  <text x="82" y="581" font-size="12" font-weight="700" fill="#991b1b">answerable Qs (Neon/Astra) or hallucinates on 56% of unanswerable (Opus).</text>
+
+  <g filter="url(#cardShadow)">
+    <rect x="662" y="106" width="614" height="522" rx="16" fill="#ffffff" stroke="#34d399" stroke-width="2.0" />
+  </g>
+  <rect x="682" y="126" width="252" height="26" rx="13" fill="#ecfdf5" stroke="#6ee7b7" />
+  <text x="696" y="143" font-size="11.5" font-weight="700" fill="#065f46">HYDRABRAIN (HydraDB + SelfGraph)</text>
+  <text x="1044" y="143" font-size="12" font-weight="700" fill="#047857">1,632 tok (-14%) · VERIFIED PATH</text>
+
+  <rect x="682" y="172" width="574" height="44" rx="10" fill="#f0fdf4" stroke="#86efac" stroke-width="1.3" />
+  <text x="698" y="199" font-size="13" font-weight="700" fill="#065f46">Tool call: bug_board(product="ContextForce", reopened_only=True)</text>
+
+  <rect x="682" y="248" width="128" height="82" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.8" />
+  <text x="696" y="271" font-size="12.5" font-weight="700" fill="#1d4ed8">Person</text>
+  <text x="696" y="290" font-size="11" fill="#1e3a8a">5 tied eid_*:</text>
+  <text x="696" y="306" font-size="10.5" fill="#1e40af">eid_2542cff3</text>
+  <text x="696" y="320" font-size="10.5" fill="#1e40af">+ 4 authors</text>
+
+  <path d="M 810 289 L 856 289" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#arrowGreen)" />
+  <text x="813" y="279" font-size="9.5" font-weight="700" fill="#047857">OPENED</text>
+
+  <rect x="860" y="248" width="114" height="82" rx="10" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="1.8" />
+  <text x="874" y="271" font-size="12.5" font-weight="700" fill="#6d28d9">Internal PR</text>
+  <text x="874" y="290" font-size="11" fill="#4c1d95">PR #33, #35,</text>
+  <text x="874" y="306" font-size="11" fill="#4c1d95">#36, #37, #42</text>
+  <text x="874" y="321" font-size="10" fill="#6d28d9">is_internal=true</text>
+
+  <path d="M 974 289 L 1018 289" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#arrowGreen)" />
+  <text x="980" y="279" font-size="9.5" font-weight="700" fill="#047857">FIXES</text>
+
+  <rect x="1022" y="248" width="104" height="82" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.8" />
+  <text x="1036" y="271" font-size="12.5" font-weight="700" fill="#b45309">Bug (×5)</text>
+  <text x="1036" y="290" font-size="10.8" fill="#78350f">reopened=True</text>
+  <text x="1036" y="306" font-size="10.5" fill="#78350f">XSS, Caching,</text>
+  <text x="1036" y="320" font-size="10.5" fill="#78350f">Token Expiry</text>
+
+  <path d="M 1126 289 L 1164 289" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#arrowGreen)" />
+  <text x="1128" y="279" font-size="8.8" font-weight="700" fill="#047857">EVENT</text>
+
+  <rect x="1168" y="248" width="88" height="82" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="1.8" />
+  <text x="1177" y="271" font-size="11.5" font-weight="700" fill="#065f46">BugEvent</text>
+  <text x="1177" y="291" font-size="10" fill="#047857">RESOLVED</text>
+  <text x="1177" y="305" font-size="10" fill="#047857">↓ then</text>
+  <text x="1177" y="320" font-size="10" font-weight="700" fill="#065f46">REOPENED</text>
+
+  <path d="M 1074 330 L 1074 373 L 966 373" fill="none" stroke="#2563eb" stroke-width="1.9" marker-end="url(#arrowBlue)" />
+  <text x="990" y="365" font-size="9.5" font-weight="700" fill="#1d4ed8">IMPACTS</text>
+
+  <rect x="838" y="344" width="124" height="58" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="1.5" />
+  <text x="852" y="366" font-size="12" font-weight="700" fill="#0f172a">Customer</text>
+  <text x="852" y="384" font-size="10.8" fill="#475569">CUST-XXXX IDs</text>
+
+  <path d="M 838 373 L 788 373" fill="none" stroke="#2563eb" stroke-width="1.9" marker-end="url(#arrowBlue)" />
+  <text x="790" y="364" font-size="8.8" font-weight="700" fill="#1d4ed8">BELONGS</text>
+
+  <rect x="682" y="344" width="102" height="58" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.8" />
+  <text x="694" y="366" font-size="12" font-weight="700" fill="#1d4ed8">Company</text>
+  <text x="694" y="384" font-size="10.5" fill="#1e40af">6 accounts</text>
+
+  <rect x="682" y="444" width="574" height="162" rx="12" fill="#ecfdf5" stroke="#34d399" stroke-width="1.5" />
+  <text x="700" y="470" font-size="13.5" font-weight="700" fill="#065f46">Result: Exact 5/5 Tied Authors + 6/6 Impacted Companies + 26 src IDs</text>
+  <text x="700" y="495" font-size="12" fill="#064e3b">• Verified 100% of true authors: eid_2542cff3, eid_5782059f, eid_8d6fe78d,</text>
+  <text x="700" y="513" font-size="12" fill="#064e3b">  eid_92c62291, eid_b4d260c1 — zero Slack bystander leakage</text>
+  <text x="700" y="534" font-size="12" fill="#064e3b">• Verified 6 impacted accounts: CloudSync, ComputeWorks, FusionTech, ...</text>
+  <text x="700" y="560" font-size="12" font-weight="700" fill="#065f46">Across 3 frontier LLMs: 2.59×–2.84× Answerable F1, 90–94% PR F1,</text>
+  <text x="700" y="578" font-size="12" font-weight="700" fill="#065f46">100% URL F1 (Neon &amp; Astra), and -52.5% median input tokens.</text>
+</svg>
