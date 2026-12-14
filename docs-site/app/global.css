@@ -11,31 +11,92 @@ html > body[data-scroll-locked] {
   --removed-body-scroll-bar-size: 0px !important;
 }
 
+.prose {
+  line-height: 1.7;
+}
+
 .prose :where(h1, h2, h3, h4) {
   text-wrap: balance;
+}
+
+.prose :where(h2):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+  margin-top: 3rem;
+}
+
+.prose :where(h3):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+  margin-top: 2.25rem;
 }
 
 .prose :where(p, li, blockquote) {
   text-wrap: pretty;
 }
 
-.prose table {
+.prose :where(li):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+  margin-block: 0.5rem;
+}
+
+.prose :where(hr):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+  margin-block: 3rem;
+}
+
+.prose :where(div:has(> table)):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+  margin-block: 2rem;
+  border-radius: 1rem;
+}
+
+.prose :where(table):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+  margin-block: 0;
+  border-radius: 1rem;
   font-variant-numeric: tabular-nums;
 }
 
-.prose :where(th) {
-  vertical-align: bottom;
+.prose :where(th, td):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+  padding: 0.875rem 1rem;
+  border-inline-start: none;
 }
 
-.prose :where(td) {
+.prose :where(th):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+  vertical-align: bottom;
+  font-weight: 500;
+  color: var(--color-fd-muted-foreground);
+  white-space: nowrap;
+}
+
+.prose :where(td):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
   vertical-align: top;
 }
 
+.prose :where(tbody tr):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+  transition: background-color 150ms ease;
+}
+
+.prose :where(tbody tr:hover):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+  background: color-mix(in oklab, var(--color-fd-muted) 55%, transparent);
+}
 
 .prose :where(td) code {
   white-space: nowrap;
 }
 
+.prose :where(blockquote):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+  margin-block: 2rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--color-fd-border);
+  border-radius: 1rem;
+  background: var(--color-fd-card);
+  font-style: normal;
+}
+
+.prose :where(blockquote p:first-of-type)::before,
+.prose :where(blockquote p:last-of-type)::after {
+  content: none;
+}
+
 .prose :where(pre) {
   max-width: 100%;
+}
+
+.prose :where(figure:has(pre)):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+  margin-block: 2rem;
+  border-radius: 1rem;
 }
