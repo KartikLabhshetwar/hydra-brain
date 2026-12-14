@@ -693,3 +693,126 @@ def test_effective_pr_approval_respects_later_changes_requested_or_dismissed() -
     assert prs["pr:pr_revoked"]["changes_requested"] is True
     assert prs["pr:pr_reapproved"]["approved"] is True
     assert prs["pr:pr_reapproved"]["changes_requested"] is False
+
+
+@pytest.mark.asyncio
+async def test_pr_link_question_mentioning_bug_still_routes_to_pr_board() -> None:
+    calls: list[tuple[str, dict[str, Any]]] = []
+
+    class _SpyTools:
+        product_name = "ActionGenie"
+
+        async def pr_board(self, **kwargs: Any) -> dict[str, Any]:
+            calls.append(("pr_board", kwargs))
+            return {
+                "count": 1,
+                "links": ["https://github.com/salesforce/ActionGenie/pull/42"],
+                "prs": [{"link": "https://github.com/salesforce/ActionGenie/pull/42", "approved": True}],
+                "evidence_ids": ["pr_42"],
+            }
+
+        async def bug_board(self, **kwargs: Any) -> dict[str, Any]:
+            calls.append(("bug_board", kwargs))
+            return {"bug_count": 0, "bugs": [], "ranked_pr_authors": [], "top_pr_authors_tied": [], "impacted_companies": [], "top_companies_tied": [], "evidence_ids": []}
+
+    out = await route_hydrabrain_deterministic(
+        _SpyTools(),  # type: ignore[arg-type]
+        "Provide links to the approved PRs that address the login bug in ActionGenie",
+        set(),
+    )
+    assert calls[-1][0] == "pr_board"
+    assert calls[-1][1]["approved"] is True
+    assert out["pred_set"] == {"https://github.com/salesforce/ActionGenie/pull/42"}
+
+
+@pytest.mark.asyncio
+async def test_tool_agent_synthesizes_collected_evidence_when_budget_hits_reserve() -> None:
+    turn = 0
+    seen_tools_flag: list[bool] = []
+
+    def _handler(request: httpx.Request) -> httpx.Response:
+        nonlocal turn
+        turn += 1
+        body = json.loads(request.content.decode("utf-8"))
+        seen_tools_flag.append("tools" in body and bool(body["tools"]))
+        if turn == 1:
+            return httpx.Response(
+                200,
+                json={
+                    "choices": [
+                        {
+                            "finish_reason": "tool_calls",
+                            "message": {
+                                "content": "",
+                                "tool_calls": [
+                                    {
+                                        "id": "call_1",
+                                        "type": "function",
+                                        "function": {"name": "pr_board", "arguments": "{}"},
+                                    }
+                                ],
+                            },
+                        }
+                    ],
+                    "usage": {"prompt_tokens": 100, "completion_tokens": 420, "total_tokens": 520},
+                },
+            )
+        return httpx.Response(
+            200,
+            json={
+                "choices": [
+                    {
+                        "finish_reason": "stop",
+                        "message": {"content": "https://github.com/salesforce/ActionGenie/pull/7 [pr_7]"},
+                    }
+                ],
+                "usage": {"prompt_tokens": 140, "completion_tokens": 40, "total_tokens": 180},
+            },
+        )
+
+    adapter = AsyncLLMAdapter(
+        provider="openai_compat",
+        model="local-test",
+        base_url="http://127.0.0.1:11434/v1",
+        http_transport=httpx.MockTransport(_handler),
+    )
+
+    class _MockTools:
+        product_name = "ActionGenie"
+
+        async def dispatch_tool(self, name: str, arguments: dict[str, Any] | None = None) -> dict[str, Any]:
+            return {
+                "links": ["https://github.com/salesforce/ActionGenie/pull/7"],
+                "evidence_ids": ["pr_7"],
+            }
+
+    out = await run_hydrabrain_tool_agent(
+        _MockTools(),  # type: ignore[arg-type]
+        adapter,
+        "Which PRs exist?",
+        max_tokens=512,
+        max_tool_steps=4,
+    )
+    assert seen_tools_flag == [True, False]
+    assert out["abstained"] is False
+    assert "pull/7" in out["answer_text"]
+    assert out["output_tokens"] == 460
+
+
+def test_refusal_citing_nearby_url_still_counts_as_abstention() -> None:
+    refusal = (
+        "The review date is not in the documents; the closest match is "
+        "https://github.com/salesforce/ActionGenie/pull/3"
+    )
+    assert is_abstention_text(refusal) is True
+    score, _ = score_prediction(
+        q_type="unanswerable",
+        is_unanswerable=True,
+        gold=None,
+        gold_citations=set(),
+        known_companies=set(),
+        answer_text=refusal,
+        abstained=is_abstention_text(refusal),
+        evidence_ids=["pr_3"],
+    )
+    assert score == 1.0

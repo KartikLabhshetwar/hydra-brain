@@ -81,6 +81,8 @@ ABSTENTION_MARKERS = (
     "no qualifying",
     "does not provide",
     "not mentioned",
+    "not in the document",
+    "not found in",
     "no information",
     "unanswerable",
     "unable to answer",
@@ -119,11 +121,12 @@ def is_abstention_text(text: str) -> bool:
         return True
     if low.startswith(("abstain", "abstained")):
         return True
-    # If the response contains concrete entity answers (eid_*, GitHub PR URL, or HTTP URL),
-    # incidental caveat phrases like "date is not mentioned" are NOT an abstention.
-    if EID_RE.search(raw) or PR_LINK_RE.search(raw) or URL_RE.search(raw):
+    if not any(marker in low for marker in ABSTENTION_MARKERS):
         return False
-    return any(marker in low for marker in ABSTENTION_MARKERS)
+    first_clause = re.split(r"[;\n]|(?:\.\s+)", raw, maxsplit=1)[0]
+    if any(marker in first_clause.lower() for marker in ABSTENTION_MARKERS):
+        return True
+    return not (EID_RE.search(first_clause) or PR_LINK_RE.search(first_clause) or URL_RE.search(first_clause))
 
 
 def _find_role_filter(question: str) -> str | None:
@@ -465,6 +468,25 @@ async def route_hydrabrain_deterministic(
         abstained = len(pred_set) == 0
     elif is_pr_query and not (
         any(k in ql for k in ("bug", "issue"))
+        and (
+            wants_max
+            or any(
+                k in ql
+                for k in (
+                    "author",
+                    "authors",
+                    "engineer",
+                    "engineers",
+                    "employee",
+                    "employees",
+                    "company",
+                    "companies",
+                    "customer",
+                    "customers",
+                    "who",
+                )
+            )
+        )
         and not mentioned_eids
         and not mentioned_comp
         and "revert" not in ql
@@ -769,8 +791,12 @@ async def run_hydrabrain_tool_agent(
     final_text = ""
     nudged_for_tool = False
 
+    synth_reserve = min(128, max(64, max_tokens // 4)) if max_tokens >= 128 else max(32, max_tokens // 2)
+
     for _step in range(max_tool_steps):
         remaining_budget = max_tokens - total_completion_tokens
+        if tools_called and remaining_budget <= synth_reserve:
+            break
         if remaining_budget <= 32:
             break
         resp = await llm.chat_with_tools(
@@ -847,8 +873,8 @@ async def run_hydrabrain_tool_agent(
                     "content": serialized,
                 }
             )
-    else:
-        remaining_budget = max(64, max_tokens - total_completion_tokens)
+    if not final_text and tools_called:
+        synth_budget = max(32, max_tokens - total_completion_tokens)
         messages.append(
             {
                 "role": "user",
@@ -860,7 +886,7 @@ async def run_hydrabrain_tool_agent(
             tools=None,
             system_prompt=FAIR_HYDRABRAIN_SYSTEM_PROMPT,
             temperature=temperature,
-            max_tokens=remaining_budget,
+            max_tokens=synth_budget,
         )
         total_prompt_tokens += final_resp.prompt_tokens
         total_completion_tokens += final_resp.completion_tokens
