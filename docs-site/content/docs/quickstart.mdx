@@ -1,11 +1,11 @@
 ---
 title: Quickstart
-description: Boot HydraDB v0.5.0, download Salesforce/HERB, ingest into SelfGraph, and rerun make eval in minutes.
+description: Try HydraBrain Studio live on Cloudflare or boot HydraDB v0.5.0 locally to reproduce all 30-product and 3-model benchmarks.
 ---
 
 # Quickstart
 
-Every number reported in HydraBrain is reproducible from a clean checkout using `make`.
+Try HydraBrain immediately in the browser at **[https://hydrabrain-studio.kartik-labhshetwar.workers.dev](https://hydrabrain-studio.kartik-labhshetwar.workers.dev)** — or reproduce every single number locally from a clean checkout using `make`.
 
 ## Prerequisites
 
@@ -13,7 +13,7 @@ Every number reported in HydraBrain is reproducible from a clean checkout using 
 | :--- | :--- |
 | Python | 3.11+ with [`uv`](https://docs.astral.sh/uv/) installed |
 | Docker | Running daemon for `ghcr.io/hydra-db/hydradb:latest` (v0.5.0+) |
-| LLM API Key *(optional)* | `OPENAI_API_KEY`, `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`, or `OPENROUTER_API_KEY` (omit for deterministic mode) |
+| LLM API Key *(optional)* | `OPENAI_API_KEY`, `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENROUTER_API_KEY`, or local Ollama/vLLM via `LLM_BASE_URL` (omit for zero-key deterministic mode) |
 
 ## Step-by-Step Setup
 
@@ -48,11 +48,24 @@ make ingest SPLIT=dev      # 6 dev products (~15s total)
 make ingest SPLIT=all      # All 30 products (isolated herb_<product> namespace per product)
 ```
 
-### 5. Rerun the head-to-head benchmark
+### 5. Rerun the head-to-head benchmarks
 
 ```bash
-make eval SPLIT=dev LIMIT=20          # Fast dev check
-make eval SPLIT=held_out LIMIT=0      # Full 1,197-question strictly unseen held-out benchmark
+# Deterministic zero-API-key benchmark (30/30 product wins, 41.19% held_out)
+make eval SPLIT=dev LIMIT=20
+make eval SPLIT=held_out LIMIT=0
+
+# Reproduce all 3 frontier-model v2 tables bit-for-bit from committed traces (zero API key)
+make eval-score OUT_DIR=docs/eval_traces/held_out_240 PREDS_DIR=docs/eval_traces/held_out_240/eval-neon LLM_MODEL=google/gemini-4-neon OUT_JSON=outputs/neon_v2.json OUT_MD=outputs/neon_v2.md
+make eval-score OUT_DIR=docs/eval_traces/held_out_240 PREDS_DIR=docs/eval_traces/held_out_240/eval-gpt63-astra LLM_MODEL=openai/gpt-6.3-astra OUT_JSON=outputs/astra_v2.json OUT_MD=outputs/astra_v2.md
+make eval-score OUT_DIR=docs/eval_traces/held_out_240 PREDS_DIR=docs/eval_traces/held_out_240/eval-opus45 LLM_MODEL=anthropic/claude-opus-4-5 OUT_JSON=outputs/opus45_v2.json OUT_MD=outputs/opus45_v2.md
+
+# Or export fresh leak-free prompts for your own model
+make eval-export SPLIT=held_out PER_PRODUCT=10 SEED=42 OUT_DIR=outputs/batch_held_out
+
+# Live BYO-key or local Ollama / vLLM evaluation
+make eval SPLIT=held_out LIMIT=20 LLM_MODEL=google/gemini-4-neon
+make eval SPLIT=held_out LIMIT=20 LLM_BASE_URL=http://127.0.0.1:11434/v1 LLM_MODEL=qwen2.5:14b
 ```
 
 ### 6. Launch Evidence-Path Studio or MCP Server
@@ -70,6 +83,7 @@ make mcp    # Read-only MCPServer for Claude Code, Cursor, or Codex
 | `make data` | Fetch all 30 HERB products + 3 global metadata JSONs from HuggingFace |
 | `make ingest SPLIT=...` | Run deterministic + bitemporal SelfGraph ingestion into HydraDB |
 | `make eval SPLIT=... LIMIT=...` | Run Vector RAG vs. Hybrid RAG vs. HydraBrain and write `outputs/eval_results.json` |
-| `make test` | Run unit, baseline RAG, and live HydraDB end-to-end test suites |
-| `make demo` | Launch the interactive Evidence-Path Studio UI |
-| `make mcp` | Start the read-only MCP server over stdio |
+| `make eval-export` | Export leak-free stratified per-arm prompt JSONLs + sealed `manifest.json` |
+| `make eval-score` | Score saved per-arm `preds_*.jsonl` with uniform v2 abstention + HERB set-F1 |
+| `make test` / `make lint` | Run pytest verification suite and ruff lint checks |
+| `make demo` / `make mcp` | Launch Evidence-Path Studio UI or read-only stdio MCP server |

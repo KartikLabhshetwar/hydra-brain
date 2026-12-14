@@ -15,6 +15,8 @@ PER_PRODUCT ?= 10
 SEED ?= 42
 OUT_DIR ?= outputs/batch_eval
 PREDS_DIR ?= $(OUT_DIR)
+OUT_JSON ?=
+OUT_MD ?=
 
 help:
 	@echo "HydraBrain — Prove It: HydraDB Hackathon"
@@ -66,7 +68,9 @@ eval-export:
 eval-score:
 	@$(PYTHON) -m hydrabrain.eval.batch_eval score \
 		--manifest $(OUT_DIR)/manifest.json --preds-dir $(PREDS_DIR) --prompts-dir $(OUT_DIR) \
-		--model "$(if $(LLM_MODEL),$(LLM_MODEL),gpt-4o-mini)"
+		--model "$(if $(LLM_MODEL),$(LLM_MODEL),gpt-4o-mini)" \
+		$(if $(OUT_JSON),--output-json "$(OUT_JSON)",) \
+		$(if $(OUT_MD),--output-md "$(OUT_MD)",)
 
 test:
 	@$(PYTEST) -v

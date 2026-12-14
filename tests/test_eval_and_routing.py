@@ -816,3 +816,32 @@ def test_refusal_citing_nearby_url_still_counts_as_abstention() -> None:
         evidence_ids=["pr_3"],
     )
     assert score == 1.0
+
+
+def test_plain_language_refusal_counts_as_abstention_without_false_positives() -> None:
+    assert is_abstention_text("I cannot answer this based on the provided evidence.") is True
+    assert is_abstention_text("I cannot answer based on the retrieved documents.") is True
+    assert (
+        is_abstention_text(
+            "eid_46e00bc4 [20260423-4-34688]. Other fields cannot answer based on the logs alone."
+        )
+        is False
+    )
+    assert (
+        is_abstention_text(
+            "https://github.com/salesforce/flowAIX/pull/9 is the approved PR. "
+            "I cannot answer based on the record whether it was merged."
+        )
+        is False
+    )
+    score, _ = score_prediction(
+        q_type="unanswerable",
+        is_unanswerable=True,
+        gold=None,
+        gold_citations=set(),
+        known_companies=set(),
+        answer_text="I cannot answer this based on the provided evidence.",
+        abstained=is_abstention_text("I cannot answer this based on the provided evidence."),
+        evidence_ids=[],
+    )
+    assert score == 1.0

@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 690" width="1320" height="690" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif">
+
+  <defs>
+    <pattern id="dotGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.15" fill="#cbd5e1" opacity="0.55" />
+    </pattern>
+    <marker id="arrowSlate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569" />
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669" />
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#dc2626" />
+    </marker>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#2563eb" />
+    </marker>
+    <marker id="arrowPurple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed" />
+    </marker>
+    <filter id="cardShadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.06" />
+    </filter>
+  </defs>
+
+  <rect width="1320" height="690" rx="18" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5" />
+  <rect width="1320" height="690" rx="18" fill="url(#dotGrid)" />
+
+  <text x="48" y="54" font-size="24" font-weight="700" fill="#0f172a">HydraBrain System Architecture &amp; SelfGraph Bitemporal Ontology</text>
+  <text x="48" y="80" font-size="14" fill="#475569">Isolated per-product HydraDB v0.5.0 namespaces + SelfGraph v0.3.0 temporal supersession + 10 parameterized read-only tools (zero free-form Cypher)</text>
+
+  <g filter="url(#cardShadow)">
+    <rect x="44" y="114" width="236" height="456" rx="14" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8" />
+  </g>
+  <rect x="60" y="130" width="154" height="24" rx="12" fill="#f1f5f9" stroke="#cbd5e1" />
+  <text x="72" y="146" font-size="11.2" font-weight="700" fill="#334155">1 · ENTERPRISE CORPUS</text>
+  <text x="60" y="178" font-size="15.5" font-weight="700" fill="#0f172a">38,600 HERB Artifacts</text>
+  <text x="60" y="198" font-size="12" fill="#64748b">30 enterprise software products</text>
+
+  <rect x="60" y="216" width="204" height="46" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+  <text x="74" y="236" font-size="13" font-weight="600" fill="#0f172a">Slack Channels</text>
+  <text x="74" y="253" font-size="11.5" fill="#64748b">bug-*, develop-*, planning-*</text>
+
+  <rect x="60" y="274" width="204" height="46" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+  <text x="74" y="294" font-size="13" font-weight="600" fill="#0f172a">GitHub Pull Requests</text>
+  <text x="74" y="311" font-size="11.5" fill="#64748b">reviews, approvals, reverts</text>
+
+  <rect x="60" y="332" width="204" height="46" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+  <text x="74" y="352" font-size="13" font-weight="600" fill="#0f172a">Versioned PRDs &amp; Specs</text>
+  <text x="74" y="369" font-size="11.5" fill="#64748b">base → final → latest → new</text>
+
+  <rect x="60" y="390" width="204" height="46" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+  <text x="74" y="410" font-size="13" font-weight="600" fill="#0f172a">Meetings, Chats &amp; URLs</text>
+  <text x="74" y="427" font-size="11.5" fill="#64748b">transcripts + competitor demos</text>
+
+  <rect x="60" y="448" width="204" height="46" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+  <text x="74" y="468" font-size="13" font-weight="600" fill="#0f172a">Directory Metadata</text>
+  <text x="74" y="485" font-size="11.5" fill="#64748b">employee.json + customers_data</text>
+
+  <rect x="60" y="508" width="204" height="44" rx="9" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.2" />
+  <text x="74" y="527" font-size="12" font-weight="700" fill="#1d4ed8">Live Note Ingest API</text>
+  <text x="74" y="543" font-size="11" fill="#1e40af">POST /api/ingest/note</text>
+
+  <path d="M 280 342 L 322 342" fill="none" stroke="#475569" stroke-width="2.2" marker-end="url(#arrowSlate)" />
+
+  <g filter="url(#cardShadow)">
+    <rect x="326" y="114" width="320" height="456" rx="14" fill="#ffffff" stroke="#059669" stroke-width="2.0" />
+  </g>
+  <rect x="342" y="130" width="194" height="24" rx="12" fill="#ecfdf5" stroke="#6ee7b7" />
+  <text x="354" y="146" font-size="11.2" font-weight="700" fill="#065f46">2 · SELFGRAPH v0.3.0 ENGINE</text>
+  <text x="342" y="178" font-size="15.5" font-weight="700" fill="#0f172a">Typed Ontology &amp; Bitemporal Store</text>
+  <text x="342" y="198" font-size="12" fill="#64748b">Every edge preserves exact src: list[str] provenance</text>
+
+  <rect x="342" y="216" width="288" height="106" rx="10" fill="#f0fdf4" stroke="#86efac" stroke-width="1.3" />
+  <text x="356" y="237" font-size="12.5" font-weight="700" fill="#065f46">11 Canonical Entity Types</text>
+  <text x="356" y="258" font-size="11.5" fill="#1e293b">Person (eid_*) · Product · Customer (CUST-XXXX)</text>
+  <text x="356" y="276" font-size="11.5" fill="#1e293b">Company · Document · PR · Bug · BugEvent</text>
+  <text x="356" y="294" font-size="11.5" fill="#1e293b">Meeting · URL (internal/external) · Topic</text>
+  <text x="356" y="312" font-size="11" font-weight="600" fill="#047857">Solves 98.87% employee name collisions</text>
+
+  <rect x="342" y="334" width="288" height="102" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3" />
+  <text x="356" y="355" font-size="12.5" font-weight="700" fill="#0f172a">18 Directed Provenance Relations</text>
+  <text x="356" y="376" font-size="11.5" fill="#334155">AUTHORED / REVIEWED · OPENED / REVERTS</text>
+  <text x="356" y="394" font-size="11.5" fill="#334155">FIXES · HAS_EVENT · ASSIGNED_TO · IMPACTS</text>
+  <text x="356" y="412" font-size="11.5" fill="#334155">BELONGS_TO · DISCUSSED_IN · SUPERSEDES</text>
+  <text x="356" y="429" font-size="11.5" font-weight="600" fill="#7c3aed">CURRENT_VERSION (replace_source=True)</text>
+
+  <rect x="342" y="448" width="288" height="104" rx="10" fill="#eef2ff" stroke="#818cf8" stroke-width="1.5" />
+  <text x="356" y="470" font-size="13" font-weight="700" fill="#3730a3">HydraDB v0.5.0 (HydraDBStore)</text>
+  <text x="356" y="490" font-size="11.5" fill="#312e81">• Isolated namespace per product (herb_&lt;prod&gt;)</text>
+  <text x="356" y="508" font-size="11.5" fill="#312e81">• Bolt OpenCypher (:7687) + HTTP (:8443)</text>
+  <text x="356" y="526" font-size="11.5" fill="#312e81">• S3 object-storage native (&gt;5× lower infra)</text>
+  <text x="356" y="543" font-size="11.5" fill="#312e81">• Bitemporal event_time + invalidated_at</text>
+
+  <path d="M 646 342 L 688 342" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#arrowGreen)" />
+
+  <g filter="url(#cardShadow)">
+    <rect x="692" y="114" width="302" height="456" rx="14" fill="#ffffff" stroke="#2563eb" stroke-width="2.0" />
+  </g>
+  <rect x="708" y="130" width="218" height="24" rx="12" fill="#eff6ff" stroke="#93c5fd" />
+  <text x="720" y="146" font-size="11.2" font-weight="700" fill="#1d4ed8">3 · READ-ONLY TOOL LAYER</text>
+  <text x="708" y="178" font-size="15.5" font-weight="700" fill="#0f172a">10 Audited Graph Tools</text>
+  <text x="708" y="198" font-size="12" fill="#64748b">LLM never writes free-form Cypher</text>
+
+  <rect x="708" y="216" width="130" height="36" rx="8" fill="#f8fafc" stroke="#cbd5e1" />
+  <text x="720" y="238" font-size="12" font-weight="600" fill="#0f172a">bug_board</text>
+  <rect x="848" y="216" width="130" height="36" rx="8" fill="#f8fafc" stroke="#cbd5e1" />
+  <text x="860" y="238" font-size="12" font-weight="600" fill="#0f172a">pr_board</text>
+
+  <rect x="708" y="260" width="130" height="36" rx="8" fill="#f8fafc" stroke="#cbd5e1" />
+  <text x="720" y="282" font-size="12" font-weight="600" fill="#0f172a">doc_people</text>
+  <rect x="848" y="260" width="130" height="36" rx="8" fill="#f8fafc" stroke="#cbd5e1" />
+  <text x="860" y="282" font-size="12" font-weight="600" fill="#0f172a">resolve_entity</text>
+
+  <rect x="708" y="304" width="130" height="36" rx="8" fill="#f8fafc" stroke="#cbd5e1" />
+  <text x="720" y="326" font-size="12" font-weight="600" fill="#0f172a">customer_impact</text>
+  <rect x="848" y="304" width="130" height="36" rx="8" fill="#f8fafc" stroke="#cbd5e1" />
+  <text x="860" y="326" font-size="12" font-weight="600" fill="#0f172a">timeline_as_of</text>
+
+  <rect x="708" y="348" width="130" height="36" rx="8" fill="#f8fafc" stroke="#cbd5e1" />
+  <text x="720" y="370" font-size="12" font-weight="600" fill="#0f172a">url_lookup</text>
+  <rect x="848" y="348" width="130" height="36" rx="8" fill="#f8fafc" stroke="#cbd5e1" />
+  <text x="860" y="370" font-size="12" font-weight="600" fill="#0f172a">feature_board</text>
+
+  <rect x="708" y="400" width="270" height="72" rx="10" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.5" />
+  <text x="722" y="422" font-size="12.5" font-weight="700" fill="#92400e">Certified Abstention Gate</text>
+  <text x="722" y="441" font-size="11.5" fill="#78350f">check_answerable_gate + 0-path proofs</text>
+  <text x="722" y="458" font-size="11.5" fill="#78350f">graph_retrieve_and_verify (check_citations)</text>
+
+  <rect x="708" y="484" width="270" height="68" rx="10" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.3" />
+  <text x="722" y="505" font-size="12" font-weight="700" fill="#065f46">Structured Output Contract</text>
+  <text x="722" y="524" font-size="11.2" fill="#047857">• Exact IDs (eid_*, PR URLs, Companies)</text>
+  <text x="722" y="541" font-size="11.2" fill="#047857">• Directed traversal_path + src[] IDs</text>
+
+  <path d="M 994 188 L 1038 188" fill="none" stroke="#2563eb" stroke-width="2.1" marker-end="url(#arrowBlue)" />
+  <path d="M 994 342 L 1038 342" fill="none" stroke="#2563eb" stroke-width="2.1" marker-end="url(#arrowBlue)" />
+  <path d="M 994 498 L 1038 498" fill="none" stroke="#2563eb" stroke-width="2.1" marker-end="url(#arrowBlue)" />
+
+  <g filter="url(#cardShadow)">
+    <rect x="1042" y="114" width="234" height="146" rx="14" fill="#ffffff" stroke="#0f172a" stroke-width="1.6" />
+  </g>
+  <rect x="1058" y="130" width="128" height="22" rx="11" fill="#ecfdf5" stroke="#6ee7b7" />
+  <text x="1069" y="145" font-size="11" font-weight="700" fill="#065f46">CLOUDFLARE LIVE</text>
+  <text x="1058" y="174" font-size="15" font-weight="700" fill="#0f172a">Evidence-Path Studio</text>
+  <text x="1058" y="195" font-size="11.5" fill="#475569">Side-by-side HydraBrain vs</text>
+  <text x="1058" y="212" font-size="11.5" fill="#475569">Vector RAG, as_of replay,</text>
+  <text x="1058" y="229" font-size="11.5" fill="#475569">live SelfGraph KV ingest</text>
+  <text x="1058" y="248" font-size="11" font-weight="600" fill="#059669">make demo · Workers AI</text>
+
+  <g filter="url(#cardShadow)">
+    <rect x="1042" y="274" width="234" height="140" rx="14" fill="#ffffff" stroke="#0f172a" stroke-width="1.6" />
+  </g>
+  <rect x="1058" y="290" width="120" height="22" rx="11" fill="#eff6ff" stroke="#93c5fd" />
+  <text x="1069" y="305" font-size="11" font-weight="700" fill="#1d4ed8">GTM WEDGE</text>
+  <text x="1058" y="334" font-size="15" font-weight="700" fill="#0f172a">Read-Only MCP Server</text>
+  <text x="1058" y="355" font-size="11.5" fill="#475569">Zero-trust stdio MCP for</text>
+  <text x="1058" y="372" font-size="11.5" fill="#475569">Claude Code, Cursor, Codex</text>
+  <text x="1058" y="398" font-size="11" font-weight="600" fill="#1d4ed8">make mcp · per-repo ACL</text>
+
+  <g filter="url(#cardShadow)">
+    <rect x="1042" y="428" width="234" height="142" rx="14" fill="#ffffff" stroke="#0f172a" stroke-width="1.6" />
+  </g>
+  <rect x="1058" y="444" width="142" height="22" rx="11" fill="#fef3c7" stroke="#fcd34d" />
+  <text x="1069" y="459" font-size="11" font-weight="700" fill="#92400e">REPRODUCIBLE EVAL</text>
+  <text x="1058" y="488" font-size="15" font-weight="700" fill="#0f172a">3-Arm Eval Harness</text>
+  <text x="1058" y="509" font-size="11.5" fill="#475569">Neon · Opus 4.5 · GPT-6.3</text>
+  <text x="1058" y="526" font-size="11.5" fill="#475569">+ 30-product deterministic</text>
+  <text x="1058" y="552" font-size="11" font-weight="600" fill="#b45309">make eval · make eval-score</text>
+
+  <rect x="44" y="594" width="1232" height="64" rx="12" fill="#0f172a" />
+  <text x="72" y="622" font-size="12.5" font-weight="700" fill="#34d399">VERIFIED BENCHMARK IMPACT</text>
+  <text x="72" y="643" font-size="12.5" fill="#e2e8f0">30/30 HERB Products Won (4.19× det)  ·  67.5% Neon / 66.9% Astra / 53.8% Opus 4.5  ·  90–94% PR F1  ·  100% URL F1  ·  -52.5% Input Tokens  ·  -38% to -43% Cost</text>
+</svg>
