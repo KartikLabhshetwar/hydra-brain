@@ -11,22 +11,18 @@ from __future__ import annotations
 
 import asyncio
 import json
-import sys
-from pathlib import Path
 
 import httpx
 import numpy as np
 import pytest
 
-sys.path.insert(0, "/tmp")
+from hydrabrain.baseline import rag as br
+from hydrabrain.config import DATA_DIR
 
-import baseline_rag as br
-
-DATA_DIR = Path("/tmp/herb_baseline_data")
-ACTION_GENIE_PATH = DATA_DIR / "ActionGenie.json"
-ANOMALY_FORCE_PATH = DATA_DIR / "AnomalyForce.json"
-EMPLOYEE_PATH = DATA_DIR / "employee.json"
-CUSTOMERS_PATH = DATA_DIR / "customers_data.json"
+ACTION_GENIE_PATH = DATA_DIR / "products" / "ActionGenie.json"
+ANOMALY_FORCE_PATH = DATA_DIR / "products" / "AnomalyForce.json"
+EMPLOYEE_PATH = DATA_DIR / "metadata" / "employee.json"
+CUSTOMERS_PATH = DATA_DIR / "metadata" / "customers_data.json"
 
 
 @pytest.fixture(scope="module")

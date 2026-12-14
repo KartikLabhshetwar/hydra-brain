@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import json
+
 from mcp.server.mcpserver import MCPServer
+
 from hydrabrain.tools.graph_tools import HydraBrainTools
 
 mcp = MCPServer("hydrabrain")
@@ -31,10 +33,28 @@ async def bug_board(product: str, reopened_only: bool = False, dismissed_only: b
 
 
 @mcp.tool()
-async def pr_board(product: str, reverted_only: bool = False, topic_query: str | None = None) -> str:
-    """Query pull requests, distinguishing original reverted PRs from revert PRs via REVERTS edges."""
+async def pr_board(
+    product: str,
+    reverted_only: bool = False,
+    topic_query: str | None = None,
+    approved: bool | None = None,
+    needs_merge: bool = False,
+    needs_close: bool = False,
+    revert_reason: str | None = None,
+) -> str:
+    """Query pull requests by topic, approval, merge/close state, and revert reason via HydraDB."""
     async with HydraBrainTools(product) as tools:
-        return json.dumps(await tools.pr_board(reverted_only=reverted_only, topic_query=topic_query), indent=2)
+        return json.dumps(
+            await tools.pr_board(
+                reverted_only=reverted_only,
+                topic_query=topic_query,
+                approved=approved,
+                needs_merge=needs_merge,
+                needs_close=needs_close,
+                revert_reason=revert_reason,
+            ),
+            indent=2,
+        )
 
 
 @mcp.tool()
