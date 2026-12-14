@@ -1,7 +1,7 @@
 """Live end-to-end validation suite for SelfGraph 0.3.0 + HydraDB 0.5.0 on Salesforce/HERB (ActionGenie).
 
 Run against a live HydraDB 0.5.0 Docker container:
-    pytest -v -s /tmp/test_selfgraph_hydradb.py
+    pytest -v -s tests/test_selfgraph_hydradb.py
 """
 
 from __future__ import annotations
@@ -40,7 +40,7 @@ from selfgraph.runtime import checked_cypher
 
 HYDRADB_URI = os.environ.get("SELFGRAPH_URI", "bolt://127.0.0.1:7687")
 DEFAULT_TOKEN_PATHS = [
-    Path.home() / ".capy/work/hydrabrain_val/.hydradb/auth-token",
+    Path(__file__).resolve().parents[1] / ".hydradb" / "auth-token",
     Path(".hydradb/auth-token"),
 ]
 
@@ -62,7 +62,7 @@ HYDRADB_TOKEN = _load_auth_token()
 HERB_DIR = Path(
     os.environ.get(
         "HERB_DATA_DIR",
-        str(Path.home() / ".capy/work/hydrabrain_val/herb_data"),
+        str(Path(__file__).resolve().parents[1] / "data" / "herb"),
     )
 )
 HERB_URLS = {

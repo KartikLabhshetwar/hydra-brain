@@ -253,6 +253,13 @@ async def benchmark() -> dict[str, Any]:
     return STORE.benchmark
 
 
+@app.get("/api/benchmark/multi-model")
+async def benchmark_multi_model() -> dict[str, Any]:
+    if not STORE.multi_model_benchmark:
+        raise HTTPException(status_code=404, detail="Multi-model benchmark not bundled")
+    return STORE.multi_model_benchmark
+
+
 @app.get("/api/timeline")
 async def timeline(
     request: Request,
