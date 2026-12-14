@@ -1927,9 +1927,11 @@
         const ranked = hb.ranked_pr_authors || [];
         const topPrs = ranked.length ? ranked[0].distinct_prs : 0;
         const comps = hb.impacted_companies || [];
+        const bugs = hb.bugs || [];
+        const bugWord = bugs.length > 0 && bugs.every(b => b.reopened) ? 'reopened bug' : 'matching bug';
         const lead = topAuthors.length
-          ? plural(topAuthors.length, 'engineer') + (topAuthors.length > 1 ? ' tie' : ' leads') + ' for the most fix PRs across ' + plural(bugCount, 'reopened bug') + '.'
-          : plural(bugCount, 'matching bug') + ' found.';
+          ? plural(topAuthors.length, 'engineer') + (topAuthors.length > 1 ? ' tie' : ' leads') + ' for the most fix PRs across ' + plural(bugCount, bugWord) + '.'
+          : plural(bugCount, bugWord) + ' found.';
         content.innerHTML =
           '<p class="answer-lead">' + escapeHtml(lead) + '</p>' +
           chipGroup('Top fix authors' + (topPrs ? ' (' + plural(topPrs, 'PR') + ' each)' : ''), topAuthors.map(e => chip(e, 'green'))) +
@@ -2034,9 +2036,12 @@
 
       const answer = String(vr.answer || '');
       const colon = answer.indexOf(': ');
-      const lead = colon > 0 && colon < 90 ? answer.slice(0, colon) : answer;
+      const split = colon > 0 && colon < 90;
+      const lead = split ? answer.slice(0, colon) : answer;
+      const detail = split ? answer.slice(colon + 2) : '';
       document.getElementById('vrAnswerText').innerHTML =
-        '<p class="answer-lead" style="color:#fee2e2;">' + escapeHtml(lead || 'No answer returned') + '</p>';
+        '<p class="answer-lead" style="color:#fee2e2;">' + escapeHtml(lead || 'No answer returned') + '</p>' +
+        (detail ? '<p class="answer-detail">' + escapeHtml(detail) + '</p>' : '');
 
       const fList = document.getElementById('vrFailureList');
       fList.innerHTML = (vr.failure_modes || []).map(f => '<li>' + escapeHtml(f) + '</li>').join('');
