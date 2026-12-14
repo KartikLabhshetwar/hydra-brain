@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HydraBrain Studio — Verifiable Company Brain</title>
+  <meta name="description" content="Compare HydraBrain (HydraDB + SelfGraph) against Vector RAG on Salesforce/HERB with verified traversal paths, bitemporal as_of replay, and live SelfGraph ingest." />
+  <meta name="theme-color" content="#0a0b0e" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23161921'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='monospace' font-size='13' font-weight='700' fill='%23f3f5f8'%3EHB%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -17,13 +20,16 @@
       --border-strong: rgba(255, 255, 255, 0.15);
       --text: #f3f5f8;
       --text-2: #a1a8b6;
-      --text-3: #6c7382;
+      --text-3: #828a9a;
       --accent: #3b82f6;
       --accent-soft: #60a5fa;
       --green: #10b981;
       --amber: #f59e0b;
       --red: #ef4444;
       --violet: #a78bfa;
+      --slate: #8b95a7;
+      --z-header: 20;
+      --z-modal: 50;
       --sans: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -46,7 +52,7 @@
     /* Header */
     header {
       border-bottom: 1px solid var(--border);
-      padding: 16px 40px;
+      padding: 16px max(40px, env(safe-area-inset-right)) 16px max(40px, env(safe-area-inset-left));
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -54,7 +60,7 @@
       background: rgba(10, 11, 14, 0.88);
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: var(--z-header);
       backdrop-filter: blur(14px);
     }
 
@@ -84,7 +90,6 @@
       font-size: 16px;
       font-weight: 600;
       margin: 0;
-      letter-spacing: -0.02em;
       color: var(--text);
     }
 
@@ -163,10 +168,22 @@
       transform: scale(0.97);
     }
 
-    button:focus-visible {
+    button:focus-visible,
+    summary:focus-visible,
+    a:focus-visible,
+    .table-scroll:focus-visible,
+    .graph-box:focus-visible {
       outline: 2px solid var(--accent-soft);
       outline-offset: 2px;
     }
+
+    h1, h2, h3 { text-wrap: balance; }
+
+    code {
+      font-family: var(--mono);
+      font-size: 0.9em;
+    }
+    p, .arm-subtitle, .tt-hint, .chunk-snippet, .diag-list, .mm-note { text-wrap: pretty; }
 
     button.primary {
       background: var(--text);
@@ -267,6 +284,7 @@
       margin: 0 auto;
       padding: 28px 40px 72px;
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: 24px;
     }
 
@@ -282,7 +300,12 @@
     .tabs {
       display: flex;
       gap: 4px;
+      min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
     }
+
+    .tabs::-webkit-scrollbar { display: none; }
 
     .tab {
       background: transparent;
@@ -294,6 +317,11 @@
       margin-bottom: -1px;
       font-size: 13.5px;
       font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .tab:focus-visible {
+      outline-offset: -2px;
     }
 
     .tab:hover {
@@ -315,6 +343,7 @@
 
     .view {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: 24px;
     }
 
@@ -353,7 +382,6 @@
       font-size: 16px;
       font-weight: 600;
       margin: 0;
-      letter-spacing: -0.02em;
       color: var(--text);
     }
 
@@ -485,7 +513,7 @@
       header { padding: 14px 20px; flex-wrap: wrap; }
       main { padding: 20px 20px 56px; }
       .grid-2, .grid-4 { grid-template-columns: 1fr; }
-      .controls { flex-wrap: wrap; }
+      .controls { flex-wrap: wrap; flex: 1 1 100%; min-width: 0; }
     }
 
     /* Metric Tiles */
@@ -672,14 +700,57 @@
 
     .graph-box {
       width: 100%;
-      height: 306px;
       background: #080a0e;
       border: 1px solid var(--border);
       border-radius: 11px;
-      overflow: hidden;
+      overflow-x: auto;
       position: relative;
-      padding: 8px;
+      padding: 12px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
     }
+
+    .graph-box svg {
+      display: block;
+      width: 100%;
+      min-width: 600px;
+      height: auto;
+    }
+
+    .graph-edge {
+      cursor: pointer;
+      outline: none;
+    }
+
+    .graph-edge:hover,
+    .graph-edge:focus-visible {
+      stroke-width: 3;
+      stroke-opacity: 1;
+    }
+
+    .graph-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 16px;
+      margin-top: 10px;
+      font-size: 11.5px;
+      color: var(--text-3);
+    }
+
+    .graph-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .graph-legend i {
+      display: inline-block;
+      width: 16px;
+      height: 0;
+      border-top: 2px solid currentColor;
+    }
+
+    .graph-legend i.dashed { border-top-style: dashed; }
 
     .edge-inspector {
       margin-top: 8px;
@@ -690,9 +761,8 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 9px 13px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      overflow-wrap: anywhere;
+      line-height: 1.55;
     }
 
     .provenance-block {
@@ -797,7 +867,124 @@
       color: var(--text-3);
       font-weight: 600;
       font-size: 12px;
+      white-space: nowrap;
     }
+
+    .table-scroll {
+      overflow-x: auto;
+      border-radius: 10px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+    }
+
+    .table-scroll > table { min-width: 720px; }
+
+    tr.row-hb td {
+      background: rgba(16, 185, 129, 0.055);
+    }
+
+    tr.row-hb td:first-child {
+      box-shadow: inset 2px 0 0 var(--green);
+    }
+
+    .arm-name {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .arm-slug {
+      display: block;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-3);
+      margin-top: 2px;
+    }
+
+    .num-strong {
+      color: #34d399;
+      font-weight: 600;
+    }
+
+    .num-sub {
+      display: block;
+      font-size: 11px;
+      color: var(--text-3);
+      margin-top: 2px;
+    }
+
+    .empty-row td {
+      color: var(--text-3);
+      text-align: center;
+      padding: 28px 16px;
+    }
+
+    /* 3-model comparison */
+    .mm-highlights {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .duo {
+      display: grid;
+      gap: 5px;
+      min-width: 160px;
+    }
+
+    .duo .bar-wrap { margin-top: 0; height: 6px; }
+
+    .mm-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 18px;
+      margin-top: 16px;
+      font-size: 12px;
+      color: var(--text-3);
+    }
+
+    .swatch {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      margin-right: 6px;
+      vertical-align: -1px;
+    }
+
+    .swatch.green { background: var(--green); }
+    .swatch.slate { background: var(--slate); }
+
+    .mm-note {
+      margin: 14px 0 0;
+      font-size: 12px;
+      color: var(--text-3);
+      line-height: 1.6;
+      max-width: 120ch;
+    }
+
+    .cat-row { margin-bottom: 18px; }
+    .cat-row:last-child { margin-bottom: 0; }
+
+    .cat-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .cat-vals {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cat-bars { display: grid; gap: 5px; }
 
     td.num, th.num {
       text-align: right;
@@ -807,7 +994,7 @@
 
     .bar-wrap {
       height: 8px;
-      background: var(--surface-inset);
+      background: rgba(255, 255, 255, 0.05);
       border-radius: 99px;
       overflow: hidden;
       margin-top: 6px;
@@ -816,31 +1003,37 @@
     .bar-fill { height: 100%; border-radius: 99px; background: var(--accent); }
     .bar-fill.green { background: var(--green); }
     .bar-fill.amber { background: var(--amber); }
+    .bar-fill.slate { background: var(--slate); }
 
     /* Modal — Emil Kowalski entrance discipline: never scale(0), smooth ease-out under 250ms */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(6, 7, 10, 0.78);
-      backdrop-filter: blur(8px);
-      z-index: 50;
+      background: rgba(6, 7, 10, 0.86);
+      z-index: var(--z-modal);
       display: grid;
       place-items: center;
       padding: 32px;
       opacity: 0;
+      visibility: hidden;
       pointer-events: none;
-      transition: opacity 180ms var(--ease-out);
+      transition: opacity 180ms var(--ease-out), visibility 0s linear 180ms;
     }
 
     .modal-backdrop.open {
       opacity: 1;
+      visibility: visible;
       pointer-events: auto;
+      transition: opacity 180ms var(--ease-out), visibility 0s linear 0s;
     }
+
+    body.modal-open { overflow: hidden; }
 
     .modal-panel {
       width: 100%;
       max-width: 780px;
       max-height: 92vh;
+      max-height: 92dvh;
       overflow-y: auto;
       scrollbar-width: thin;
       scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
@@ -874,7 +1067,6 @@
       margin: 0 0 4px;
       font-size: 17px;
       font-weight: 600;
-      letter-spacing: -0.02em;
     }
 
     .form-grid {
@@ -932,17 +1124,60 @@
 
     .hidden { display: none !important; }
 
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 1140px) {
+      .mm-highlights { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 720px) {
+      header {
+        padding: 12px 16px;
+        gap: 14px;
+        position: static;
+      }
+      .controls { width: 100%; gap: 10px 12px; }
+      .ctrl-group { flex: 1 1 auto; }
+      .ctrl-group select, .ctrl-group input { flex: 1; min-width: 0; }
+      .divider-v { display: none; }
+      main { padding: 16px 16px 48px; gap: 18px; }
+      .view { gap: 18px; }
+      .nav-row { flex-wrap: nowrap; }
+      .nav-meta { display: none; }
+      .card { padding: 18px 16px; border-radius: 12px; }
+      .query-bar { flex-direction: column; }
+      .query-bar .primary { width: 100%; }
+      .timetravel-bar { padding: 12px; }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 .kpi:first-child { grid-column: 1 / -1; }
+      .mm-highlights { grid-template-columns: 1fr; }
+      .version-row { flex-wrap: wrap; }
+      .modal-backdrop { padding: 12px; align-items: end; }
+      .modal-panel { padding: 20px 18px; border-radius: 14px; }
+      .form-grid { grid-template-columns: 1fr; }
+      th, td { padding: 11px 12px; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         transition-duration: 0.01ms !important;
       }
+      button:active { transform: none; }
+      .modal-panel { transform: none !important; }
     }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
-      <div class="logo">HB</div>
+      <div class="logo" aria-hidden="true">HB</div>
       <div>
         <h1 class="brand-title">HydraBrain Studio</h1>
         <span class="brand-sub">Verifiable company memory on HydraDB and SelfGraph</span>
@@ -951,7 +1186,7 @@
 
     <div class="controls">
       <div class="ctrl-group">
-        <span class="ctrl-label">Product</span>
+        <label class="ctrl-label" for="productSelect">Product</label>
         <select id="productSelect">
           <option value="ActionGenie">ActionGenie</option>
           <option value="ContextForce">ContextForce</option>
@@ -962,58 +1197,59 @@
         </select>
       </div>
       <div class="ctrl-group">
-        <span class="ctrl-label">As of</span>
+        <label class="ctrl-label" for="asOfInput">As of</label>
         <input id="asOfInput" type="date" title="Bitemporal as_of date filter" onchange="onAsOfChanged()" />
         <button class="ghost" onclick="setTimeTravel('')" title="Reset to latest state">Latest</button>
       </div>
-      <span class="divider-v"></span>
-      <button class="ingest-cta" onclick="openIngestModal()">+ Live SelfGraph Ingest</button>
-      <span id="healthBadge" class="badge ok"><span class="live-dot"></span>HydraDB Live</span>
+      <span class="divider-v" aria-hidden="true"></span>
+      <button class="ingest-cta" id="ingestOpenBtn" onclick="openIngestModal()" aria-haspopup="dialog" aria-controls="ingestModal">+ Live SelfGraph Ingest</button>
+      <span id="healthBadge" class="badge ok" role="status"><span class="live-dot" aria-hidden="true"></span>HydraDB Live</span>
     </div>
   </header>
 
   <main>
     <div class="nav-row">
-      <div class="tabs">
-        <button class="tab active" onclick="switchTab('explorer', this)">Live Evidence Explorer</button>
-        <button class="tab" onclick="switchTab('benchmark', this)">Benchmark Results</button>
-        <button class="tab" onclick="switchTab('timeline', this)">Bitemporal Supersession</button>
+      <div class="tabs" role="tablist" aria-label="Studio views">
+        <button class="tab active" id="tabbtn-explorer" role="tab" aria-selected="true" aria-controls="tab-explorer" onclick="switchTab('explorer', this)">Live Evidence Explorer</button>
+        <button class="tab" id="tabbtn-benchmark" role="tab" aria-selected="false" aria-controls="tab-benchmark" tabindex="-1" onclick="switchTab('benchmark', this)">Benchmark Results</button>
+        <button class="tab" id="tabbtn-timeline" role="tab" aria-selected="false" aria-controls="tab-timeline" tabindex="-1" onclick="switchTab('timeline', this)">Bitemporal Supersession</button>
       </div>
-      <div class="nav-meta">
+      <div class="nav-meta" aria-live="polite">
         <span id="stripAsOf" class="badge info hidden"></span>
         <span id="stripTokenDelta" class="badge ok">Context comparison ready</span>
       </div>
     </div>
 
-    <section id="tab-explorer" class="view">
+    <section id="tab-explorer" class="view" role="tabpanel" aria-labelledby="tabbtn-explorer">
       <div class="card">
         <div class="query-bar">
-          <input id="queryInput" value="Find the employee IDs of engineers who authored maximum number of PRs in ContextForce for bug fixes that are now reopened by customers." />
+          <label class="visually-hidden" for="queryInput">Question</label>
+          <input id="queryInput" onkeydown="if (event.key === 'Enter') runQuery()" value="Find the employee IDs of engineers who authored maximum number of PRs in ContextForce for bug fixes that are now reopened by customers." />
           <button class="primary" id="runBtn" onclick="runQuery()">Compare arms</button>
         </div>
 
-        <div class="presets" id="presetBar">
-          <button class="preset" data-preset="reopened" onclick="applyPreset('reopened')">Multi-hop reopened bugs</button>
-          <button class="preset" data-preset="disambig" onclick="applyPreset('disambig')">Duplicate-name disambiguation</button>
-          <button class="preset" data-preset="bitemporal" onclick="applyPreset('bitemporal')">Bitemporal as_of replay</button>
-          <button class="preset" data-preset="unanswerable" onclick="applyPreset('unanswerable')">Unanswerable abstention</button>
-          <button class="preset" data-preset="doc_people" onclick="applyPreset('doc_people')">Four-source document reviewers</button>
+        <div class="presets" id="presetBar" role="group" aria-label="Example questions">
+          <button class="preset" data-preset="reopened" aria-pressed="false" onclick="applyPreset('reopened')">Multi-hop reopened bugs</button>
+          <button class="preset" data-preset="disambig" aria-pressed="false" onclick="applyPreset('disambig')">Duplicate-name disambiguation</button>
+          <button class="preset" data-preset="bitemporal" aria-pressed="false" onclick="applyPreset('bitemporal')">Bitemporal as_of replay</button>
+          <button class="preset" data-preset="unanswerable" aria-pressed="false" onclick="applyPreset('unanswerable')">Unanswerable abstention</button>
+          <button class="preset" data-preset="doc_people" aria-pressed="false" onclick="applyPreset('doc_people')">Four-source document reviewers</button>
         </div>
 
         <div class="timetravel-bar">
-          <div class="tt-chips">
-            <span class="tt-label">Time-travel as_of</span>
-            <button class="tt-chip" data-asof="" onclick="setTimeTravel('')">Latest</button>
-            <button class="tt-chip" data-asof="2026-06-29" onclick="setTimeTravel('2026-06-29', 'prd')">2026-06-29 (PRD v1)</button>
-            <button class="tt-chip" data-asof="2026-07-05" onclick="setTimeTravel('2026-07-05', 'prd')">2026-07-05 (PRD v2)</button>
-            <button class="tt-chip" data-asof="2026-07-08" onclick="setTimeTravel('2026-07-08', 'prd')">2026-07-08 (PRD v3)</button>
-            <button class="tt-chip" data-asof="2026-07-16" onclick="setTimeTravel('2026-07-16', 'spec')">2026-07-16 (Spec v2)</button>
+          <div class="tt-chips" role="group" aria-labelledby="ttLabel">
+            <span class="tt-label" id="ttLabel">Time-travel as_of</span>
+            <button class="tt-chip" aria-pressed="false" data-asof="" onclick="setTimeTravel('')">Latest</button>
+            <button class="tt-chip" aria-pressed="false" data-asof="2026-06-29" onclick="setTimeTravel('2026-06-29', 'prd')">2026-06-29 (PRD v1)</button>
+            <button class="tt-chip" aria-pressed="false" data-asof="2026-07-05" onclick="setTimeTravel('2026-07-05', 'prd')">2026-07-05 (PRD v2)</button>
+            <button class="tt-chip" aria-pressed="false" data-asof="2026-07-08" onclick="setTimeTravel('2026-07-08', 'prd')">2026-07-08 (PRD v3)</button>
+            <button class="tt-chip" aria-pressed="false" data-asof="2026-07-16" onclick="setTimeTravel('2026-07-16', 'spec')">2026-07-16 (Spec v2)</button>
           </div>
           <span class="tt-hint">Select a timestamp to replay superseded document versions</span>
         </div>
       </div>
 
-      <div class="grid-2">
+      <div class="grid-2" id="resultsGrid" aria-live="polite">
         <!-- LEFT COLUMN: HYDRABRAIN -->
         <div class="card arm-hb" id="hbCard">
           <div class="arm-header">
@@ -1053,13 +1289,19 @@
           <div class="graph-block">
             <div class="section-head">
               <span class="section-label">Evidence traversal graph</span>
-              <span class="section-count">Hover any edge for source IDs</span>
+              <span class="section-count">Hover or focus an edge for source IDs</span>
             </div>
             <div class="graph-box" id="graphBox">
-              <svg id="graphSvg" width="100%" height="100%" viewBox="0 0 700 288"></svg>
+              <svg id="graphSvg" viewBox="0 0 700 288" role="group" aria-label="Evidence traversal graph"></svg>
             </div>
-            <div id="edgeInspector" class="edge-inspector">
-              Hover an edge in the graph to inspect its source provenance record IDs.
+            <div class="graph-legend" aria-hidden="true">
+              <span style="color:#60a5fa;"><i></i><b style="font-weight:500;color:var(--text-3);">Traversal edge</b></span>
+              <span style="color:#10b981;"><i></i><b style="font-weight:500;color:var(--text-3);">Active version</b></span>
+              <span style="color:#ef4444;"><i class="dashed"></i><b style="font-weight:500;color:var(--text-3);">Retired or future</b></span>
+              <span style="color:#a78bfa;"><i></i><b style="font-weight:500;color:var(--text-3);">Supersedes</b></span>
+            </div>
+            <div id="edgeInspector" class="edge-inspector" aria-live="polite">
+              Hover or tab to an edge in the graph to inspect its source provenance record IDs.
             </div>
           </div>
 
@@ -1126,38 +1368,85 @@
       </div>
     </section>
 
-    <section id="tab-benchmark" class="view hidden">
-      <div class="grid-4" id="benchKpis"></div>
+    <section id="tab-benchmark" class="view hidden" role="tabpanel" aria-labelledby="tabbtn-benchmark">
+      <div class="card" id="multiModelCard">
+        <div class="arm-header">
+          <div>
+            <h2 class="arm-title">3-model same-LLM held-out comparison</h2>
+            <div class="arm-subtitle" id="mmSubtitle">240 unseen held_out questions across 24 frozen products. Every arm runs on the same model, temperature, and prompt budget.</div>
+          </div>
+          <span id="mmSource" class="badge">Static snapshot</span>
+        </div>
+        <div class="mm-highlights" id="mmHighlights"></div>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="3-model comparison table">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Model</th>
+                <th scope="col">Overall accuracy</th>
+                <th scope="col" class="num">HydraBrain</th>
+                <th scope="col" class="num">Vector RAG</th>
+                <th scope="col" class="num">Hybrid RAG</th>
+                <th scope="col" class="num">Answerable F1</th>
+                <th scope="col" class="num">Abstention</th>
+                <th scope="col" class="num">Cost / Q</th>
+              </tr>
+            </thead>
+            <tbody id="mmBody"></tbody>
+          </table>
+        </div>
+        <div class="mm-legend" aria-hidden="true">
+          <span><span class="swatch green"></span>HydraBrain</span>
+          <span><span class="swatch slate"></span>Vector RAG</span>
+        </div>
+        <p class="mm-note" id="mmNote"></p>
+      </div>
+
       <div class="card">
         <div class="arm-header">
           <div>
-            <h2 class="arm-title">Head-to-head benchmark results</h2>
-            <div class="arm-subtitle">Reproducible evaluation across Dense Vector RAG, Hybrid RAG, and HydraBrain</div>
+            <h2 class="arm-title">Full 30-product deterministic <code>make eval</code></h2>
+            <div class="arm-subtitle" id="benchSubtitle">Reproducible evaluation across Dense Vector RAG, Hybrid RAG, and HydraBrain</div>
           </div>
-          <span id="benchMeta" class="badge">outputs/eval_results.json</span>
+          <span id="benchMeta" class="badge">Loading…</span>
         </div>
-        <table>
-          <thead>
-            <tr>
-              <th>Arm</th>
-              <th class="num">Overall %</th>
-              <th class="num">Answerable %</th>
-              <th class="num">Abstention %</th>
-              <th class="num">Median input tokens</th>
-              <th class="num">Mean cost / Q</th>
-              <th class="num">p50 latency</th>
-            </tr>
-          </thead>
-          <tbody id="benchBody"></tbody>
-        </table>
+        <div class="grid-4" id="benchKpis" style="margin-bottom:22px;"></div>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Deterministic benchmark table">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Arm</th>
+                <th scope="col" class="num">Overall</th>
+                <th scope="col" class="num">Answerable</th>
+                <th scope="col" class="num">Abstention</th>
+                <th scope="col" class="num">Median input tokens</th>
+                <th scope="col" class="num">Mean cost / Q</th>
+                <th scope="col" class="num">p50 latency</th>
+              </tr>
+            </thead>
+            <tbody id="benchBody">
+              <tr class="empty-row"><td colspan="7">Loading benchmark results…</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
+
       <div class="card">
-        <h2 class="arm-title" style="margin-bottom:18px;">Accuracy by question category</h2>
+        <div class="arm-header" style="margin-bottom:18px;">
+          <div>
+            <h2 class="arm-title">Accuracy by question category</h2>
+            <div class="arm-subtitle" id="categorySubtitle">Deterministic held_out split</div>
+          </div>
+          <div class="mm-legend" style="margin-top:0;" aria-hidden="true">
+            <span><span class="swatch green"></span>HydraBrain</span>
+            <span><span class="swatch slate"></span>Vector RAG</span>
+          </div>
+        </div>
         <div id="categoryBars"></div>
       </div>
     </section>
 
-    <section id="tab-timeline" class="view hidden">
+    <section id="tab-timeline" class="view hidden" role="tabpanel" aria-labelledby="tabbtn-timeline">
       <div class="card">
         <div class="arm-header">
           <div>
@@ -1166,37 +1455,41 @@
           </div>
           <button class="ghost" onclick="loadTimeline()">Refresh from HydraDB</button>
         </div>
-        <table>
-          <thead>
-            <tr>
-              <th>Relation</th>
-              <th>Source / Product</th>
-              <th>Document version</th>
-              <th>Event time</th>
-              <th>Status</th>
-              <th>Provenance</th>
-            </tr>
-          </thead>
-          <tbody id="timelineBody"></tbody>
-        </table>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Supersession chain table">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Relation</th>
+                <th scope="col">Source / Product</th>
+                <th scope="col">Document version</th>
+                <th scope="col">Event time</th>
+                <th scope="col">Status</th>
+                <th scope="col">Provenance</th>
+              </tr>
+            </thead>
+            <tbody id="timelineBody">
+              <tr class="empty-row"><td colspan="6">Loading supersession chains…</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
   </main>
 
   <!-- LIVE SELFGRAPH INGEST MODAL -->
-  <div id="ingestModal" class="modal-backdrop" onclick="if (event.target === this) closeIngestModal()">
-    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="ingestModalTitle">
+  <div id="ingestModal" class="modal-backdrop" inert onclick="if (event.target === this) closeIngestModal()">
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="ingestModalTitle" aria-describedby="ingestModalDesc">
       <div class="modal-head">
         <div>
           <h2 id="ingestModalTitle">Live SelfGraph Ingest</h2>
-          <div style="font-size:13px; color:var(--text-3);">
+          <div id="ingestModalDesc" style="font-size:13px; color:var(--text-3); text-wrap:pretty;">
             Paste a Slack message, PR update, incident note, or spec revision. SelfGraph turns raw text into typed HydraDB nodes and edges live.
           </div>
         </div>
-        <button class="ghost" onclick="closeIngestModal()">Close</button>
+        <button class="ghost" onclick="closeIngestModal()" aria-label="Close ingest dialog">Close</button>
       </div>
 
-      <div class="presets" style="margin-top:0; margin-bottom:18px;">
+      <div class="presets" style="margin-top:0; margin-bottom:18px;" role="group" aria-label="Sample artifacts">
         <button class="preset" onclick="fillIngestSample('doc_supersede')">PRD v4 supersession</button>
         <button class="preset" onclick="fillIngestSample('incident')">P0 reopened incident</button>
         <button class="preset" onclick="fillIngestSample('pr_update')">PR fix and review note</button>
@@ -1236,7 +1529,7 @@
 
       <div class="field">
         <label for="ingestText">Raw enterprise text</label>
-        <textarea id="ingestText" rows="5" maxlength="8000" placeholder="Paste raw Slack message, PR note, or spec revision..."></textarea>
+        <textarea id="ingestText" rows="5" aria-describedby="ingestResultSummary" maxlength="8000" placeholder="Paste raw Slack message, PR note, or spec revision..."></textarea>
       </div>
 
       <label class="checkbox-row">
@@ -1244,12 +1537,12 @@
         <span>Enable <code>replace_source=True</code> to retire superseded edges from the same source ID for bitemporal replay</span>
       </label>
 
-      <div style="display:flex; justify-content:flex-end; gap:10px;">
+      <div style="display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap;">
         <button class="ghost" onclick="closeIngestModal()">Cancel</button>
         <button class="primary" id="ingestSubmitBtn" onclick="submitLiveIngest()">Ingest into HydraDB</button>
       </div>
 
-      <div id="ingestResultBox" class="ingest-result hidden">
+      <div id="ingestResultBox" class="ingest-result hidden" role="status" aria-live="polite">
         <div class="section-head">
           <span class="section-label" id="ingestResultTitle" style="color:#34d399;">Ingested into HydraDB</span>
           <span class="section-count" id="ingestResultMeta"></span>
@@ -1321,6 +1614,49 @@
     };
 
     let lastIngestResponse = null;
+    let ingestReturnFocus = null;
+
+    const STATIC_MULTI_MODEL = {
+      n_questions: 240,
+      n_products: 24,
+      seed: 42,
+      scorer_version: 'v2_uniform_plain_language_abstention',
+      models: {
+        'google/gemini-4-neon': {
+          display_name: 'Gemini 4 Neon',
+          provider: 'Google',
+          summary: {
+            vector_rag: { overall_score: 47.01, answerable_score: 20.65, unanswerable_abstention: 98.77, false_abstention_rate: 53.46, median_input_tokens: 1991, mean_cost_usd: 0.003666 },
+            hybrid_rag: { overall_score: 49.91, answerable_score: 24.4, unanswerable_abstention: 100.0, false_abstention_rate: 52.2, median_input_tokens: 2405, mean_cost_usd: 0.003929 },
+            hydrabrain: { overall_score: 67.47, answerable_score: 53.41, unanswerable_abstention: 95.06, false_abstention_rate: 28.93, median_input_tokens: 945, mean_cost_usd: 0.002289 }
+          }
+        },
+        'anthropic/claude-opus-4-5': {
+          display_name: 'Claude Opus 4.5',
+          provider: 'Anthropic',
+          summary: {
+            vector_rag: { overall_score: 23.33, answerable_score: 12.58, unanswerable_abstention: 44.44, false_abstention_rate: 41.51, median_input_tokens: 1991, mean_cost_usd: 0.012563 },
+            hybrid_rag: { overall_score: 22.18, answerable_score: 14.61, unanswerable_abstention: 37.04, false_abstention_rate: 38.99, median_input_tokens: 2405, mean_cost_usd: 0.012965 },
+            hydrabrain: { overall_score: 53.82, answerable_score: 34.69, unanswerable_abstention: 91.36, false_abstention_rate: 43.4, median_input_tokens: 945, mean_cost_usd: 0.007795 }
+          }
+        },
+        'openai/gpt-6.3-astra': {
+          display_name: 'OpenAI GPT-6.3 Astra',
+          provider: 'OpenAI',
+          summary: {
+            vector_rag: { overall_score: 45.57, answerable_score: 18.47, unanswerable_abstention: 98.77, false_abstention_rate: 56.6, median_input_tokens: 1991, mean_cost_usd: 0.005869 },
+            hybrid_rag: { overall_score: 48.51, answerable_score: 22.28, unanswerable_abstention: 100.0, false_abstention_rate: 53.46, median_input_tokens: 2405, mean_cost_usd: 0.006332 },
+            hydrabrain: { overall_score: 66.89, answerable_score: 52.54, unanswerable_abstention: 95.06, false_abstention_rate: 32.7, median_input_tokens: 945, mean_cost_usd: 0.003593 }
+          }
+        }
+      }
+    };
+
+    const ARM_LABELS = {
+      vector_rag: 'Vector RAG',
+      hybrid_rag: 'Hybrid RAG',
+      hydrabrain: 'HydraBrain'
+    };
 
     function escapeHtml(str) {
       return String(str ?? '')
@@ -1328,6 +1664,27 @@
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+    }
+
+    function formatLatency(ms) {
+      if (ms === null || ms === undefined || ms === '' || Number.isNaN(Number(ms))) return '--';
+      const n = Number(ms);
+      if (n === 0) return '<1 ms (edge)';
+      if (n < 1) return '<1 ms';
+      if (n < 10) return n.toFixed(1) + ' ms';
+      return Math.round(n).toLocaleString() + ' ms';
+    }
+
+    function pct(v, digits = 2) {
+      return (Number(v) || 0).toFixed(digits) + '%';
+    }
+
+    function usd(v, digits = 6) {
+      return '$' + (Number(v) || 0).toFixed(digits);
+    }
+
+    function ratio(a, b) {
+      return b > 0 ? a / b : 0;
     }
 
     function shortGraphLabel(label) {
@@ -1343,16 +1700,43 @@
 
     function switchTab(name, btn) {
       document.querySelectorAll('.view').forEach(el => el.classList.add('hidden'));
-      document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab').forEach(el => {
+        el.classList.remove('active');
+        el.setAttribute('aria-selected', 'false');
+        el.tabIndex = -1;
+      });
       document.getElementById('tab-' + name).classList.remove('hidden');
       btn.classList.add('active');
+      btn.setAttribute('aria-selected', 'true');
+      btn.tabIndex = 0;
       if (name === 'benchmark') loadBenchmark();
       if (name === 'timeline') loadTimeline();
     }
 
+    document.querySelector('.tabs').addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const tabs = [...document.querySelectorAll('.tab')];
+      const idx = tabs.indexOf(document.activeElement);
+      if (idx < 0) return;
+      const next = tabs[(idx + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+      next.focus();
+      next.click();
+      e.preventDefault();
+    });
+
     function syncTimeTravelChips(asOfVal) {
       document.querySelectorAll('.tt-chip').forEach(el => {
-        el.classList.toggle('active-tt', (el.dataset.asof || '') === (asOfVal || ''));
+        const on = (el.dataset.asof || '') === (asOfVal || '');
+        el.classList.toggle('active-tt', on);
+        el.setAttribute('aria-pressed', String(on));
+      });
+    }
+
+    function setActivePreset(key) {
+      document.querySelectorAll('.preset[data-preset]').forEach(el => {
+        const on = el.dataset.preset === key;
+        el.classList.toggle('active-preset', on);
+        el.setAttribute('aria-pressed', String(on));
       });
     }
 
@@ -1375,9 +1759,7 @@
           document.getElementById('queryInput').value =
             'What is the current version of the Product Requirements Document for ActionGenie as of ' + asOfVal + '?';
         }
-        document.querySelectorAll('.preset').forEach(el => {
-          el.classList.toggle('active-preset', el.dataset.preset === 'bitemporal');
-        });
+        setActivePreset('bitemporal');
       } else {
         const qEl = document.getElementById('queryInput');
         qEl.value = qEl.value.replace(/\s+as\s+of\s+20\d{2}-\d{2}-\d{2}/gi, '').replace(/\s+\?$/, '?').trim();
@@ -1392,9 +1774,7 @@
       document.getElementById('asOfInput').value = p.as_of;
       document.getElementById('queryInput').value = p.question;
       syncTimeTravelChips(p.as_of);
-      document.querySelectorAll('.preset').forEach(el => {
-        el.classList.toggle('active-preset', el.dataset.preset === key);
-      });
+      setActivePreset(key);
       runQuery();
     }
 
@@ -1404,15 +1784,46 @@
       if (!document.getElementById('ingestText').value.trim()) {
         fillIngestSample('doc_supersede');
       }
-      document.getElementById('ingestModal').classList.add('open');
+      const modal = document.getElementById('ingestModal');
+      ingestReturnFocus = document.activeElement;
+      modal.inert = false;
+      modal.classList.add('open');
+      document.body.classList.add('modal-open');
+      document.getElementById('ingestText').focus({ preventScroll: true });
     }
 
     function closeIngestModal() {
-      document.getElementById('ingestModal').classList.remove('open');
+      const modal = document.getElementById('ingestModal');
+      if (!modal.classList.contains('open')) return;
+      modal.classList.remove('open');
+      modal.inert = true;
+      document.body.classList.remove('modal-open');
+      if (ingestReturnFocus && typeof ingestReturnFocus.focus === 'function') {
+        ingestReturnFocus.focus({ preventScroll: true });
+      }
+      ingestReturnFocus = null;
     }
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeIngestModal();
+      const modal = document.getElementById('ingestModal');
+      if (!modal.classList.contains('open')) return;
+      if (e.key === 'Escape') {
+        closeIngestModal();
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      const focusable = [...modal.querySelectorAll('button, input, select, textarea, [tabindex]:not([tabindex="-1"])')]
+        .filter(el => !el.disabled && el.offsetParent !== null);
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        last.focus();
+        e.preventDefault();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        first.focus();
+        e.preventDefault();
+      }
     });
 
     function fillIngestSample(kind) {
@@ -1487,7 +1898,7 @@
         const box = document.getElementById('ingestResultBox');
         box.classList.remove('hidden', 'error');
         const title = document.getElementById('ingestResultTitle');
-        title.textContent = 'Ingested into ' + data.namespace + ' (' + data.latency_ms + ' ms)';
+        title.textContent = 'Ingested into ' + data.namespace + ' · ' + formatLatency(data.latency_ms);
         title.style.color = '#34d399';
         document.getElementById('ingestResultMeta').textContent =
           data.entity_count + ' nodes, ' + data.relation_count + ' edges, ' + data.retired_count + ' retired';
@@ -1520,15 +1931,30 @@
       runQuery();
     }
 
+    function splitGraphLabel(label) {
+      const text = String(label || '');
+      const paren = text.match(/^(.*?)\s*\(([^()]+)\)$/);
+      if (paren && paren[1]) return [paren[1], paren[2]];
+      const colon = text.indexOf(': ');
+      if (colon > 0 && colon < 18) return [text.slice(0, colon), text.slice(colon + 2)];
+      return [text, ''];
+    }
+
+    function clip(text, max) {
+      return text.length > max ? text.slice(0, max - 1) + '…' : text;
+    }
+
     function renderGraph(edges) {
       const svg = document.getElementById('graphSvg');
       svg.innerHTML = '';
       const ns = 'http://www.w3.org/2000/svg';
+      const W = 700;
       if (!edges || edges.length === 0) {
+        svg.setAttribute('viewBox', '0 0 ' + W + ' 288');
         svg.innerHTML =
           '<rect x="112" y="96" width="476" height="96" rx="12" fill="rgba(245,158,11,0.08)" stroke="rgba(245,158,11,0.55)" stroke-dasharray="5 4" />' +
-          '<text x="350" y="136" text-anchor="middle" fill="#fbbf24" font-size="13.5" font-weight="600" font-family="JetBrains Mono, monospace">CERTIFIED ABSTENTION</text>' +
-          '<text x="350" y="162" text-anchor="middle" fill="#a1a8b6" font-size="12" font-family="Instrument Sans, sans-serif">0 qualifying traversal paths in HydraDB — refused to fabricate entities</text>';
+          '<text x="350" y="136" text-anchor="middle" fill="#fbbf24" font-size="14" font-weight="600" font-family="JetBrains Mono, monospace">CERTIFIED ABSTENTION</text>' +
+          '<text x="350" y="162" text-anchor="middle" fill="#a1a8b6" font-size="12.5" font-family="Instrument Sans, sans-serif">0 qualifying traversal paths in HydraDB — refused to fabricate entities</text>';
         return;
       }
 
@@ -1587,16 +2013,22 @@
       nodes.forEach(n => layers[n.layer].push(n));
       const usedLayers = layers.filter(col => col.length > 0);
       const colCount = usedLayers.length;
-      const boxW = colCount === 3 ? 176 : 214;
-      const xs = colCount === 3 ? [104, 350, 596] : (colCount === 2 ? [142, 466] : [350]);
+      const boxW = colCount === 3 ? 184 : 224;
+      const boxH = 40;
+      const rowGap = 18;
+      const padY = 28;
+      const xs = colCount === 3 ? [104, 350, 596] : (colCount === 2 ? [150, 474] : [350]);
+      const maxRows = Math.max(...usedLayers.map(col => col.length));
+      const H = Math.max(288, padY * 2 + maxRows * boxH + (maxRows - 1) * rowGap);
+      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
 
       usedLayers.forEach((col, ci) => {
         const x = xs[ci];
-        const padY = 34;
-        const usableH = 288 - padY * 2;
+        const colH = col.length * boxH + (col.length - 1) * rowGap;
+        const top = (H - colH) / 2 + boxH / 2;
         col.forEach((n, i) => {
           n.x = x;
-          n.y = col.length === 1 ? 144 : (padY + i * (usableH / (col.length - 1)));
+          n.y = top + i * (boxH + rowGap);
           n.colIdx = ci;
         });
       });
@@ -1615,9 +2047,9 @@
         let lx, ly;
         if (Math.abs(a.x - b.x) < 10) {
           const rx = a.x + boxW / 2;
-          const arcX = Math.min(682, rx + 58);
+          const arcX = Math.min(W - 14, rx + 58);
           path.setAttribute('d', 'M ' + rx + ' ' + a.y + ' C ' + arcX + ' ' + a.y + ', ' + arcX + ' ' + b.y + ', ' + (rx + 4) + ' ' + b.y);
-          lx = arcX - 2;
+          lx = Math.min(W - 40, arcX - 2);
           ly = (a.y + b.y) / 2;
         } else {
           const x1 = a.x + boxW / 2;
@@ -1629,17 +2061,20 @@
           lx = cx;
           ly = (y1 + y2) / 2;
         }
+        const describe = a.rawLabel + ' --[' + e.type + ']--> ' + b.rawLabel + ' | src: ' + JSON.stringify(e.src || []);
+        path.setAttribute('class', 'graph-edge');
         path.setAttribute('fill', 'none');
         path.setAttribute('stroke', stroke);
-        path.setAttribute('stroke-opacity', isRetired ? '0.62' : '0.8');
-        path.setAttribute('stroke-width', '1.65');
-        if (isRetired) path.setAttribute('stroke-dasharray', '4 3');
+        path.setAttribute('stroke-opacity', isRetired ? '0.7' : '0.85');
+        path.setAttribute('stroke-width', '1.8');
+        if (isRetired) path.setAttribute('stroke-dasharray', '5 4');
         path.setAttribute('marker-end', marker);
-        path.style.cursor = 'pointer';
-        path.addEventListener('mouseenter', () => {
-          document.getElementById('edgeInspector').textContent =
-            a.rawLabel + ' --[' + e.type + ']--> ' + b.rawLabel + ' | src: ' + JSON.stringify(e.src || []);
-        });
+        path.setAttribute('tabindex', '0');
+        path.setAttribute('role', 'img');
+        path.setAttribute('aria-label', describe);
+        const show = () => { document.getElementById('edgeInspector').textContent = describe; };
+        path.addEventListener('mouseenter', show);
+        path.addEventListener('focus', show);
         svg.appendChild(path);
 
         const shortType = e.type
@@ -1648,61 +2083,81 @@
         edgeLabels.push({
           x: lx,
           y: ly,
-          text: shortType.length > 15 ? shortType.slice(0, 14) + '…' : shortType,
+          text: clip(shortType, 16),
           color: isSupersedes ? '#c4b5fd' : (isRetired ? '#fca5a5' : (isActive ? '#6ee7b7' : '#cbd5e1'))
         });
       });
 
       edgeLabels.forEach(lb => {
-        const w = Math.max(46, lb.text.length * 5.7 + 12);
+        const w = Math.max(50, lb.text.length * 6.1 + 14);
         const bg = document.createElementNS(ns, 'rect');
         bg.setAttribute('x', lb.x - w / 2);
-        bg.setAttribute('y', lb.y - 7.5);
+        bg.setAttribute('y', lb.y - 8.5);
         bg.setAttribute('width', w);
-        bg.setAttribute('height', 15);
+        bg.setAttribute('height', 17);
         bg.setAttribute('rx', 4);
         bg.setAttribute('fill', '#080a0e');
         bg.setAttribute('fill-opacity', '0.94');
+        bg.setAttribute('pointer-events', 'none');
         svg.appendChild(bg);
 
         const txt = document.createElementNS(ns, 'text');
         txt.setAttribute('x', lb.x);
-        txt.setAttribute('y', lb.y + 3);
+        txt.setAttribute('y', lb.y + 3.4);
         txt.setAttribute('text-anchor', 'middle');
         txt.setAttribute('fill', lb.color);
-        txt.setAttribute('font-size', '8.4');
+        txt.setAttribute('font-size', '9.5');
         txt.setAttribute('font-family', 'JetBrains Mono, monospace');
+        txt.setAttribute('pointer-events', 'none');
         txt.textContent = lb.text;
         svg.appendChild(txt);
       });
 
       const fillColors = ['#131b2b', '#171729', '#0e201a'];
       const strokeColors = ['rgba(96,165,250,0.65)', 'rgba(167,139,250,0.65)', 'rgba(16,185,129,0.65)'];
-      const maxChars = colCount === 3 ? 22 : 28;
+      const maxMain = colCount === 3 ? 24 : 30;
+      const maxSub = colCount === 3 ? 26 : 32;
 
       usedLayers.forEach((col, ci) => {
         col.forEach(n => {
+          const [main, sub] = splitGraphLabel(n.label);
           const g = document.createElementNS(ns, 'g');
+          const title = document.createElementNS(ns, 'title');
+          title.textContent = n.rawLabel;
+          g.appendChild(title);
           const rect = document.createElementNS(ns, 'rect');
           rect.setAttribute('x', n.x - boxW / 2);
-          rect.setAttribute('y', n.y - 14);
+          rect.setAttribute('y', n.y - boxH / 2);
           rect.setAttribute('width', boxW);
-          rect.setAttribute('height', 28);
-          rect.setAttribute('rx', 7);
+          rect.setAttribute('height', boxH);
+          rect.setAttribute('rx', 8);
           rect.setAttribute('fill', fillColors[ci] || '#131b2b');
           rect.setAttribute('stroke', strokeColors[ci] || 'rgba(96,165,250,0.65)');
-          rect.setAttribute('stroke-width', '1.15');
-
-          const txt = document.createElementNS(ns, 'text');
-          txt.setAttribute('x', n.x);
-          txt.setAttribute('y', n.y + 3.5);
-          txt.setAttribute('text-anchor', 'middle');
-          txt.setAttribute('fill', '#f3f5f8');
-          txt.setAttribute('font-size', '9.8');
-          txt.setAttribute('font-family', 'JetBrains Mono, monospace');
-          txt.textContent = n.label.length > maxChars ? n.label.slice(0, maxChars - 1) + '…' : n.label;
+          rect.setAttribute('stroke-width', '1.2');
           g.appendChild(rect);
-          g.appendChild(txt);
+
+          const t1 = document.createElementNS(ns, 'text');
+          t1.setAttribute('x', n.x);
+          t1.setAttribute('y', sub ? n.y - 2 : n.y + 4);
+          t1.setAttribute('text-anchor', 'middle');
+          t1.setAttribute('fill', '#f3f5f8');
+          t1.setAttribute('font-size', '11.5');
+          t1.setAttribute('font-weight', '600');
+          t1.setAttribute('font-family', 'Instrument Sans, sans-serif');
+          t1.textContent = clip(main, maxMain);
+          g.appendChild(t1);
+
+          if (sub) {
+            const t2 = document.createElementNS(ns, 'text');
+            t2.setAttribute('x', n.x);
+            t2.setAttribute('y', n.y + 12);
+            t2.setAttribute('text-anchor', 'middle');
+            t2.setAttribute('fill', '#a1a8b6');
+            t2.setAttribute('font-size', '9.5');
+            t2.setAttribute('font-family', 'JetBrains Mono, monospace');
+            t2.textContent = clip(sub, maxSub);
+            g.appendChild(t2);
+          }
           svg.appendChild(g);
         });
       });
@@ -1796,7 +2251,7 @@
       document.getElementById('vrModel').textContent = shortModel;
       document.getElementById('vrTokens').textContent = (vr.input_tokens ?? 0).toLocaleString() + ' tok';
       document.getElementById('vrTopK').textContent = 'Top-' + (vr.top_k || 10) + ' flat chunks';
-      document.getElementById('vrLat').textContent = (vr.latency_ms ?? '--') + ' ms';
+      document.getElementById('vrLat').textContent = formatLatency(vr.latency_ms);
       document.getElementById('vrAbstainSub').textContent = vr.abstained ? 'Abstained' : 'Abstention gate: none';
       document.getElementById('vrFailBadge').textContent = hbAbstained ? 'No abstention gate' : (vr.observed_gap ? 'Observed retrieval gap' : 'Unstructured top-k');
       document.getElementById('vrAnswerText').textContent = vr.answer || '';
@@ -1826,10 +2281,21 @@
       }).join('');
     }
 
+    function showQueryError(message) {
+      const box = document.getElementById('hbAnswerBox');
+      box.classList.remove('abstain-banner');
+      document.getElementById('hbMetaTag').textContent = 'Request failed';
+      document.getElementById('hbAnswerContent').innerHTML =
+        '<div style="color:#fca5a5; font-weight:600; margin-bottom:4px;">Could not reach the Studio API</div>' +
+        '<div style="color:var(--text-2);">' + escapeHtml(message) + ' Check the server and press Compare arms to retry.</div>';
+    }
+
     async function runQuery(forceLatest = false) {
       const btn = document.getElementById('runBtn');
+      const grid = document.getElementById('resultsGrid');
       btn.disabled = true;
-      btn.textContent = 'Comparing...';
+      btn.textContent = 'Comparing…';
+      grid.setAttribute('aria-busy', 'true');
       try {
         const product = document.getElementById('productSelect').value;
         const question = document.getElementById('queryInput').value;
@@ -1839,6 +2305,7 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ product, question, as_of, use_latest: Boolean(forceLatest) })
         });
+        if (!res.ok) throw new Error('HTTP ' + res.status + ' from /api/query.');
         const data = await res.json();
         const hb = data.hydrabrain || {};
         const vr = data.vector_rag || {};
@@ -1867,7 +2334,7 @@
         document.getElementById('hbTool').textContent = hb.tool || 'graph_query';
         document.getElementById('hbTokens').textContent = (hb.input_tokens ?? 0).toLocaleString() + ' tok';
         document.getElementById('hbTokenSub').textContent = savings > 0 ? ('−' + savings + '% vs Vector RAG') : 'Verified graph slice';
-        document.getElementById('hbLat').textContent = (hb.latency_ms ?? '--') + ' ms';
+        document.getElementById('hbLat').textContent = formatLatency(hb.latency_ms);
         document.getElementById('hbGate').textContent = 'Gate: ' + (gate.verdict || '--');
 
         renderHydraBrainAnswer(hb);
@@ -1882,53 +2349,199 @@
 
         document.getElementById('hbOutput').textContent = JSON.stringify(hb, null, 2);
         renderVectorRag(vr, isAbstained);
+      } catch (err) {
+        showQueryError(err && err.message ? err.message : String(err));
       } finally {
         btn.disabled = false;
         btn.textContent = 'Compare arms';
+        grid.removeAttribute('aria-busy');
       }
     }
 
+    function normalizeMultiModel(mm) {
+      if (!mm || typeof mm !== 'object') return null;
+      const models = mm.models || mm;
+      const entries = Array.isArray(models)
+        ? models.map(m => [m && (m.model || m.id || m.display_name), m])
+        : Object.entries(models);
+      const rows = entries.map(([id, m]) => {
+        if (!m || typeof m !== 'object') return null;
+        const s = m.summary || m.arms || m;
+        if (!s.hydrabrain || !s.vector_rag) return null;
+        return {
+          id: String(id || ''),
+          name: m.display_name || String(id || 'Model'),
+          provider: m.provider || '',
+          hb: s.hydrabrain,
+          vr: s.vector_rag,
+          hy: s.hybrid_rag || {}
+        };
+      }).filter(Boolean);
+      if (rows.length === 0) return null;
+      rows.sort((a, b) => (b.hb.overall_score || 0) - (a.hb.overall_score || 0));
+      return {
+        rows,
+        n_questions: mm.n_questions || STATIC_MULTI_MODEL.n_questions,
+        n_products: mm.n_products || STATIC_MULTI_MODEL.n_products,
+        seed: mm.seed ?? STATIC_MULTI_MODEL.seed,
+        scorer_version: mm.scorer_version || STATIC_MULTI_MODEL.scorer_version
+      };
+    }
+
+    function rangeText(values, fmt) {
+      const lo = Math.min(...values), hi = Math.max(...values);
+      return fmt(lo) === fmt(hi) ? fmt(lo) : fmt(lo) + ' to ' + fmt(hi);
+    }
+
+    function renderMultiModel(mmRaw, isLive) {
+      const mm = normalizeMultiModel(mmRaw) || normalizeMultiModel(STATIC_MULTI_MODEL);
+      const live = Boolean(isLive && normalizeMultiModel(mmRaw));
+      const src = document.getElementById('mmSource');
+      src.textContent = live ? 'Live · /api/benchmark' : 'Static · docs/multi_model_benchmark.json';
+      src.className = 'badge ' + (live ? 'ok' : '');
+      src.title = live ? 'Read from the multi_model field of /api/benchmark' : 'Bundled fallback matching docs/multi_model_benchmark.json';
+      document.getElementById('mmSubtitle').textContent =
+        mm.n_questions + ' unseen held_out questions across ' + mm.n_products + ' frozen products (seed ' + mm.seed +
+        '). Every arm runs on the same model, temperature, and prompt budget.';
+
+      const rows = mm.rows;
+      const deltas = rows.map(r => (r.hb.overall_score || 0) - (r.vr.overall_score || 0));
+      const ansLifts = rows.map(r => ratio(r.hb.answerable_score || 0, r.vr.answerable_score || 0));
+      const costCuts = rows.map(r => ratio((r.vr.mean_cost_usd || 0) - (r.hb.mean_cost_usd || 0), r.vr.mean_cost_usd || 0) * 100);
+      const tokHb = rows[0].hb.median_input_tokens || 0;
+      const tokVr = rows[0].vr.median_input_tokens || 0;
+      const wins = rows.filter(r => (r.hb.overall_score || 0) > (r.vr.overall_score || 0)).length;
+
+      document.getElementById('mmHighlights').innerHTML = [
+        { l: 'Overall accuracy lift', v: rangeText(deltas, d => '+' + d.toFixed(1)) + ' pts', s: 'HydraBrain wins on ' + wins + ' / ' + rows.length + ' models' },
+        { l: 'Answerable F1 lift', v: rangeText(ansLifts, x => x.toFixed(2) + '×'), s: 'vs Vector RAG on the same LLM' },
+        { l: 'Cost per question', v: rangeText(costCuts, x => (x >= 0 ? '−' : '+') + Math.abs(x).toFixed(1) + '%'), s: 'vs Vector RAG on the same LLM' },
+        { l: 'Median input tokens', v: tokHb.toLocaleString() + ' vs ' + tokVr.toLocaleString(), s: '−' + (ratio(tokVr - tokHb, tokVr) * 100).toFixed(1) + '% context per question' }
+      ].map(k => '<div class="kpi"><div class="label">' + k.l + '</div><div class="val">' + k.v + '</div><div class="sub">' + k.s + '</div></div>').join('');
+
+      document.getElementById('mmBody').innerHTML = rows.map(r => {
+        const hbO = r.hb.overall_score || 0, vrO = r.vr.overall_score || 0;
+        const lift = ratio(r.hb.answerable_score || 0, r.vr.answerable_score || 0);
+        const cost = ratio((r.hb.mean_cost_usd || 0) - (r.vr.mean_cost_usd || 0), r.vr.mean_cost_usd || 0) * 100;
+        return '<tr>' +
+          '<td><span class="arm-name">' + escapeHtml(r.name) + '</span><span class="arm-slug">' + escapeHtml(r.provider ? r.provider + ' · ' + r.id : r.id) + '</span></td>' +
+          '<td><div class="duo" role="img" aria-label="' + escapeHtml('HydraBrain ' + pct(hbO) + ' versus Vector RAG ' + pct(vrO)) + '">' +
+            '<div class="bar-wrap"><div class="bar-fill green" style="width:' + Math.min(100, hbO) + '%"></div></div>' +
+            '<div class="bar-wrap"><div class="bar-fill slate" style="width:' + Math.min(100, vrO) + '%"></div></div>' +
+          '</div></td>' +
+          '<td class="num"><span class="num-strong">' + pct(hbO) + '</span><span class="num-sub">+' + (hbO - vrO).toFixed(2) + ' pts</span></td>' +
+          '<td class="num">' + pct(vrO) + '</td>' +
+          '<td class="num">' + pct(r.hy.overall_score) + '</td>' +
+          '<td class="num">' + pct(r.hb.answerable_score) + '<span class="num-sub">' + lift.toFixed(2) + '× vs ' + pct(r.vr.answerable_score) + '</span></td>' +
+          '<td class="num">' + pct(r.hb.unanswerable_abstention) + '<span class="num-sub">Vec ' + pct(r.vr.unanswerable_abstention) + '</span></td>' +
+          '<td class="num">' + usd(r.hb.mean_cost_usd) + '<span class="num-sub">' + (cost <= 0 ? '−' : '+') + Math.abs(cost).toFixed(1) + '% vs ' + usd(r.vr.mean_cost_usd) + '</span></td>' +
+        '</tr>';
+      }).join('');
+
+      document.getElementById('mmNote').textContent =
+        'Scorer ' + mm.scorer_version + '. Each model ran in three isolated workers (one per arm) with no shared context. ' +
+        'Answerable F1 scores the ' + (mm.n_questions === 240 ? '159 answerable' : 'answerable') + ' questions; abstention scores refusals on unanswerable questions.';
+    }
+
+    function productWins(data) {
+      const all30 = data.all_30_summary || {};
+      if (all30.product_wins_vs_vector) {
+        return { main: String(all30.product_wins_vs_vector).replace(/\s*\(.*\)$/, ''), sub: all30.product_wins_vs_hybrid ? String(all30.product_wins_vs_hybrid).replace(/\s*\(.*\)$/, '') + ' vs Hybrid RAG' : 'vs Vector RAG' };
+      }
+      const pp = data.per_product;
+      if (pp && typeof pp === 'object') {
+        const list = Object.values(pp);
+        const wv = list.filter(p => (p.hydrabrain || 0) > (p.vector_rag || 0)).length;
+        const wh = list.filter(p => (p.hydrabrain || 0) > (p.hybrid_rag || 0)).length;
+        return { main: wv + ' / ' + list.length, sub: wh + ' / ' + list.length + ' vs Hybrid RAG' };
+      }
+      return null;
+    }
+
+    let benchmarkLoaded = false;
+
     async function loadBenchmark() {
-      const res = await fetch('/api/benchmark');
-      if (!res.ok) return;
-      const data = await res.json();
-      document.getElementById('benchMeta').textContent = data.split + ' (' + data.mode + ')';
+      if (!benchmarkLoaded) renderMultiModel(null, false);
+      let data;
+      try {
+        const res = await fetch('/api/benchmark');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        data = await res.json();
+      } catch (err) {
+        document.getElementById('benchMeta').textContent = 'Unavailable';
+        document.getElementById('benchBody').innerHTML =
+          '<tr class="empty-row"><td colspan="7">Deterministic results are unavailable (' + escapeHtml(err.message || String(err)) + '). Run <code>make eval</code> and reload.</td></tr>';
+        return;
+      }
+      benchmarkLoaded = true;
+      renderMultiModel(data.multi_model, true);
+
+      document.getElementById('benchMeta').textContent = data.split || 'held_out';
+      document.getElementById('benchSubtitle').textContent = data.mode
+        ? 'Mode: ' + data.mode
+        : 'Reproducible evaluation across Dense Vector RAG, Hybrid RAG, and HydraBrain';
       const s = data.summary || {};
       const hb = s.hydrabrain || {}, vr = s.vector_rag || {}, hy = s.hybrid_rag || {};
-      const delta = ((hb.overall_score || 0) - (vr.overall_score || 0)).toFixed(1);
+      const delta = (hb.overall_score || 0) - (vr.overall_score || 0);
+      const mult = ratio(hb.overall_score || 0, vr.overall_score || 0);
+      const tokCut = ratio((vr.median_input_tokens || 0) - (hb.median_input_tokens || 0), vr.median_input_tokens || 0) * 100;
+      const wins = productWins(data);
       document.getElementById('benchKpis').innerHTML = [
-        { l: 'HydraBrain overall', v: (hb.overall_score ?? 0).toFixed(1) + '%', s: '+' + delta + ' pts vs Vector RAG' },
-        { l: 'Vector RAG baseline', v: (vr.overall_score ?? 0).toFixed(1) + '%', s: 'Hybrid RAG: ' + (hy.overall_score ?? 0).toFixed(1) + '%' },
-        { l: 'Unanswerable abstention', v: (hb.unanswerable_abstention ?? 0).toFixed(1) + '%', s: 'Vector RAG: ' + (vr.unanswerable_abstention ?? 0).toFixed(1) + '%' },
-        { l: 'Median input tokens', v: hb.median_input_tokens ?? 0, s: 'Cost/Q: $' + (hb.mean_cost_usd ?? 0).toFixed(5) },
+        { l: 'HydraBrain overall', v: pct(hb.overall_score), s: '+' + delta.toFixed(2) + ' pts · ' + mult.toFixed(2) + '× Vector RAG' },
+        { l: 'Vector RAG baseline', v: pct(vr.overall_score), s: 'Hybrid RAG ' + pct(hy.overall_score) },
+        wins
+          ? { l: 'Products won vs Vector RAG', v: wins.main, s: wins.sub }
+          : { l: 'Unanswerable abstention', v: pct(hb.unanswerable_abstention), s: 'Vector RAG ' + pct(vr.unanswerable_abstention) },
+        { l: 'Median input tokens', v: (hb.median_input_tokens ?? 0).toLocaleString(), s: '−' + tokCut.toFixed(1) + '% vs ' + (vr.median_input_tokens ?? 0).toLocaleString() + ' · ' + usd(hb.mean_cost_usd) + ' / Q' },
       ].map(k => '<div class="kpi"><div class="label">' + k.l + '</div><div class="val">' + k.v + '</div><div class="sub">' + k.s + '</div></div>').join('');
 
       document.getElementById('benchBody').innerHTML = ['vector_rag', 'hybrid_rag', 'hydrabrain'].map(arm => {
         const r = s[arm] || {};
-        return '<tr><td><strong>' + arm + '</strong></td>' +
-          '<td class="num">' + (r.overall_score ?? 0).toFixed(1) + '%</td>' +
-          '<td class="num">' + (r.answerable_score ?? 0).toFixed(1) + '%</td>' +
-          '<td class="num">' + (r.unanswerable_abstention ?? 0).toFixed(1) + '%</td>' +
-          '<td class="num">' + (r.median_input_tokens ?? 0) + '</td>' +
-          '<td class="num">$' + (r.mean_cost_usd ?? 0).toFixed(5) + '</td>' +
-          '<td class="num">' + (r.p50_latency_ms ?? 0).toFixed(1) + ' ms</td></tr>';
+        const isHb = arm === 'hydrabrain';
+        return '<tr' + (isHb ? ' class="row-hb"' : '') + '>' +
+          '<td><span class="arm-name">' + ARM_LABELS[arm] + '</span><span class="arm-slug">' + arm + '</span></td>' +
+          '<td class="num">' + (isHb ? '<span class="num-strong">' + pct(r.overall_score) + '</span>' : pct(r.overall_score)) + '</td>' +
+          '<td class="num">' + pct(r.answerable_score) + '</td>' +
+          '<td class="num">' + pct(r.unanswerable_abstention) + '</td>' +
+          '<td class="num">' + (r.median_input_tokens ?? 0).toLocaleString() + '</td>' +
+          '<td class="num">' + usd(r.mean_cost_usd) + '</td>' +
+          '<td class="num">' + formatLatency(r.p50_latency_ms) + '</td></tr>';
       }).join('');
 
-      const cats = Object.keys(hb.by_type || {});
+      const detail = hb.by_type_detail || {};
+      const catLift = c => ((hb.by_type || {})[c] || 0) - ((vr.by_type || {})[c] || 0);
+      const cats = Object.keys(hb.by_type || {}).sort((a, b) => catLift(b) - catLift(a));
+      document.getElementById('categorySubtitle').textContent = 'HydraBrain vs Vector RAG on ' + (data.split || 'the evaluated split') + ', sorted by lift';
       document.getElementById('categoryBars').innerHTML = cats.map(c => {
         const hv = (hb.by_type || {})[c] || 0;
         const vv = (vr.by_type || {})[c] || 0;
-        return '<div style="margin-bottom:16px;"><div style="display:flex;justify-content:space-between;font-size:13px;"><span><strong>' + c + '</strong></span><span style="font-family:var(--mono); color:var(--text-2);">HydraBrain ' + hv.toFixed(1) + '% vs Vector RAG ' + vv.toFixed(1) + '%</span></div>' +
+        const n = detail[c] && detail[c].n ? ' <span style="color:var(--text-3); font-weight:400; font-family:var(--mono); font-size:11.5px;">n=' + detail[c].n.toLocaleString() + '</span>' : '';
+        return '<div class="cat-row"><div class="cat-head"><span><strong>' + escapeHtml(c) + '</strong>' + n + '</span>' +
+          '<span class="cat-vals"><span style="color:#34d399;">' + pct(hv) + '</span> vs ' + pct(vv) + '</span></div>' +
+          '<div class="cat-bars" role="img" aria-label="' + escapeHtml(c + ': HydraBrain ' + pct(hv) + ', Vector RAG ' + pct(vv)) + '">' +
           '<div class="bar-wrap"><div class="bar-fill green" style="width:' + Math.min(100, hv) + '%"></div></div>' +
-          '<div class="bar-wrap"><div class="bar-fill amber" style="width:' + Math.min(100, vv) + '%"></div></div></div>';
+          '<div class="bar-wrap"><div class="bar-fill slate" style="width:' + Math.min(100, vv) + '%"></div></div></div></div>';
       }).join('');
     }
 
     async function loadTimeline() {
       const product = document.getElementById('productSelect').value;
-      const res = await fetch('/api/timeline?product=' + encodeURIComponent(product));
-      const data = await res.json();
-      document.getElementById('timelineBody').innerHTML = (data.version_edges || []).map(v =>
+      const body = document.getElementById('timelineBody');
+      let data;
+      try {
+        const res = await fetch('/api/timeline?product=' + encodeURIComponent(product));
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        data = await res.json();
+      } catch (err) {
+        body.innerHTML = '<tr class="empty-row"><td colspan="6">Could not load supersession chains (' + escapeHtml(err.message || String(err)) + '). Press Refresh from HydraDB to retry.</td></tr>';
+        return;
+      }
+      const edges = data.version_edges || [];
+      if (edges.length === 0) {
+        body.innerHTML = '<tr class="empty-row"><td colspan="6">No versioned documents for ' + escapeHtml(product) + ' yet. Ingest a document version with replace_source to start a chain.</td></tr>';
+        return;
+      }
+      body.innerHTML = edges.map(v =>
         '<tr><td><span class="pill">' + escapeHtml(v.relation_type) + '</span></td>' +
         '<td>' + escapeHtml(v.from) + '</td><td>' + escapeHtml(v.to) + '</td>' +
         '<td style="font-family:var(--mono);font-size:12px;">' + escapeHtml(v.event_time || '--') + '</td>' +
@@ -1941,10 +2554,10 @@
       const badge = document.getElementById('healthBadge');
       if (h.mode === 'cloudflare_python_worker_hydradb_snapshot') {
         const snapCount = (h.snapshot_products || []).length || 6;
-        badge.innerHTML = '<span class="live-dot"></span>HydraDB Snapshot + KV (' + snapCount + ' dev)';
+        badge.innerHTML = '<span class="live-dot" aria-hidden="true"></span>HydraDB Snapshot + KV (' + snapCount + ' dev)';
         badge.title = h.source_engine || 'Synced HydraDB v0.5.0 + SelfGraph v0.3.0 ontology snapshot on Cloudflare Python Workers';
       } else {
-        badge.innerHTML = '<span class="live-dot"></span>HydraDB Live (' + h.products + ' products)';
+        badge.innerHTML = '<span class="live-dot" aria-hidden="true"></span>HydraDB Live (' + h.products + ' products)';
       }
     }).catch(() => {});
 

@@ -10,3 +10,32 @@ html > body[data-scroll-locked] {
   margin-right: 0px !important;
   --removed-body-scroll-bar-size: 0px !important;
 }
+
+.prose :where(h1, h2, h3, h4) {
+  text-wrap: balance;
+}
+
+.prose :where(p, li, blockquote) {
+  text-wrap: pretty;
+}
+
+.prose table {
+  font-variant-numeric: tabular-nums;
+}
+
+.prose :where(th) {
+  vertical-align: bottom;
+}
+
+.prose :where(td) {
+  vertical-align: top;
+}
+
+
+.prose :where(td) code {
+  white-space: nowrap;
+}
+
+.prose :where(pre) {
+  max-width: 100%;
+}
