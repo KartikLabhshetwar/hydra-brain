@@ -3,6 +3,7 @@ import { createGetUrl } from 'fumadocs-core/source';
 export const appName = 'HydraBrain';
 export const docsRoute = '/docs';
 export const docsImageRoute = '/og/docs';
+export const studioUrl = 'https://hydrabrain-studio.kartik-labhshetwar.workers.dev';
 
 export const gitConfig = {
   user: 'KartikLabhshetwar',

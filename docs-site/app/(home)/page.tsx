@@ -1,6 +1,7 @@
 import Link from 'next/link';
+import { studioUrl } from '@/lib/shared';
 
-const STUDIO_URL = 'https://hydrabrain-studio.kartik-labhshetwar.workers.dev';
+const STUDIO_URL = studioUrl;
 
 const stats = [
   { label: 'Answerable F1 lift', value: '2.59×–2.84×', note: 'vs Vector RAG on all 3 LLMs' },

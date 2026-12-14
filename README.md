@@ -1,10 +1,10 @@
 # HydraBrain
 
+> **[Live Studio Dashboard](https://hydrabrain-studio.kartik-labhshetwar.workers.dev)** &nbsp;·&nbsp; **[Documentation](https://hydrabrain-docs.kartik-labhshetwar.workers.dev/docs)** &nbsp;·&nbsp; **[3-Model Benchmarks](https://hydrabrain-docs.kartik-labhshetwar.workers.dev/docs/benchmarks)**
+
 A verifiable, bitemporal company brain built on [HydraDB](https://github.com/hydra-db/hydradb) and [SelfGraph](https://github.com/hydra-db/selfgraph), benchmarked against fair Vector RAG and Hybrid RAG baselines on [Salesforce/HERB](https://huggingface.co/datasets/Salesforce/HERB).
 
 Every answer comes back with its evidence path, the exact source record IDs behind each edge, and the date range it was true. When no path exists, HydraBrain says so instead of guessing.
-
-**Live:** [Evidence-Path Studio](https://hydrabrain-studio.kartik-labhshetwar.workers.dev) &nbsp;|&nbsp; [Docs and benchmarks](https://hydrabrain-docs.kartik-labhshetwar.workers.dev)
 
 <br />
 
