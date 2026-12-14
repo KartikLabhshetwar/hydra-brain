@@ -1938,7 +1938,14 @@
     }
 
     fetch('/api/health').then(r => r.json()).then(h => {
-      document.getElementById('healthBadge').innerHTML = '<span class="live-dot"></span>HydraDB Live (' + h.products + ' products)';
+      const badge = document.getElementById('healthBadge');
+      if (h.mode === 'cloudflare_python_worker_hydradb_snapshot') {
+        const snapCount = (h.snapshot_products || []).length || 6;
+        badge.innerHTML = '<span class="live-dot"></span>HydraDB Snapshot + KV (' + snapCount + ' dev)';
+        badge.title = h.source_engine || 'Synced HydraDB v0.5.0 + SelfGraph v0.3.0 ontology snapshot on Cloudflare Python Workers';
+      } else {
+        badge.innerHTML = '<span class="live-dot"></span>HydraDB Live (' + h.products + ' products)';
+      }
     }).catch(() => {});
 
     const urlPreset = new URLSearchParams(window.location.search).get('preset');

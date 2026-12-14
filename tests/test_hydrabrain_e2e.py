@@ -424,3 +424,11 @@ def test_studio_api_round2_ingest_regressions(monkeypatch: pytest.MonkeyPatch) -
     assert r_e2.json()["deduplicated"] is True
     assert r_e2.json()["event_time"] == r_e1.json()["event_time"]
     assert r_e2.json()["notice"] is not None
+
+
+def test_fastapi_benchmark_summary_fallback() -> None:
+    client = TestClient(app)
+    r = client.get("/api/benchmark")
+    assert r.status_code == 200
+    data = r.json()
+    assert data["summary"]["hydrabrain"]["overall_score"] > data["summary"]["vector_rag"]["overall_score"]

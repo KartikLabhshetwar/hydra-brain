@@ -1,0 +1,15 @@
+[project]
+name = "hydrabrain-studio"
+version = "0.1.0"
+description = "HydraBrain Evidence-Path Studio FastAPI backend on Cloudflare Python Workers"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi<0.142",
+    "numpy",
+]
+
+[dependency-groups]
+dev = [
+    "workers-py",
+    "workers-runtime-sdk",
+]

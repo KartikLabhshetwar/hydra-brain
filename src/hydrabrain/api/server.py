@@ -1147,12 +1147,15 @@ async def products() -> dict[str, Any]:
 @app.get("/api/benchmark")
 async def benchmark() -> dict[str, Any]:
     path = OUTPUTS_DIR / "eval_results.json"
-    if not path.exists():
-        raise HTTPException(
-            status_code=404,
-            detail="Run make eval first to generate outputs/eval_results.json",
-        )
-    return json.loads(path.read_text())
+    if path.exists():
+        return json.loads(path.read_text())
+    fallback = ROOT_DIR / "docs" / "benchmark_summary.json"
+    if fallback.exists():
+        return json.loads(fallback.read_text())
+    raise HTTPException(
+        status_code=404,
+        detail="Run make eval first to generate outputs/eval_results.json",
+    )
 
 
 @app.get("/api/timeline")
