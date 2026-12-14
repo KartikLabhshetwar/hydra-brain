@@ -49,8 +49,8 @@ make up                          # Start local HydraDB 0.5.0 node (Bolt 127.0.0.
 make data                        # Download Salesforce/HERB (30 products + 3 metadata files)
 make ingest SPLIT=all            # Ingest into HydraDB via SelfGraph (1 namespace per product)
 make eval SPLIT=held_out LIMIT=0 # Rerun full 1,197-question held-out benchmark
-make eval-export SPLIT=held_out PER_PRODUCT=10 SEED=42 # Export leak-free 3-arm prompts
-make eval-score OUT_DIR=outputs/batch_eval PREDS_DIR=outputs/batch_eval LLM_MODEL=google/gemini-4-neon
+make eval-score OUT_DIR=docs/eval_traces/held_out_240 PREDS_DIR=docs/eval_traces/held_out_240/eval-neon LLM_MODEL=google/gemini-4-neon OUT_JSON=outputs/neon_v2.json OUT_MD=outputs/neon_v2.md # Reproduce Neon v2 (also eval-gpt63-astra, eval-opus45)
+make eval-export SPLIT=held_out PER_PRODUCT=10 SEED=42 # Export fresh leak-free 3-arm prompts
 make demo                        # Launch Evidence-Path Studio UI (http://127.0.0.1:8000)
 make mcp                         # Run read-only HydraBrain MCP server
 ```

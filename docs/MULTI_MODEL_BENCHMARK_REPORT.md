@@ -106,9 +106,9 @@ A common counter-argument to graph-backed memory is: *"Just tell a stronger fron
 | **Claude Opus 4.5** (n=240) | `vector_rag` | 1,991 | 2,208.6 | 60.8 | $0.012563 | $3.0151 | — | — | 23.6 / 36.9 *(ret)* |
 | | `hybrid_rag` | 2,405 | 2,392.4 | 40.1 | $0.012965 | $3.1115 | +3.2% | — | 48.0 / 80.2 *(ret)* |
 | | **`hydrabrain`** | **945** | **1,263.3** | **59.2** | **$0.007795** | **$1.8708** | **-38.0%** | **-39.9%** | 1,182.4 / 1,775.1 *(ret)* |
-| **Deterministic Held-Out** (n=1,197) | `vector_rag` | 1,835 | 2,006.2 | 116.5 | $0.000370 | $0.4430 | — | — | 22.2 / 34.1 |
-| | `hybrid_rag` | 2,203 | 2,158.5 | 113.1 | $0.000392 | $0.4694 | +5.9% | — | 48.0 / 78.5 |
-| | **`hydrabrain`** | **597** | **1,228.7** | **50.3** | **$0.000219** | **$0.2623** | **-40.8%** | **-44.1%** | 1,061.3 / 1,637.6 |
+| **Deterministic Held-Out** (n=1,197) | `vector_rag` | 1,835 | 2,006.2 | 115.2 | $0.000370 | $0.4429 | — | — | 22.2 / 34.1 |
+| | `hybrid_rag` | 2,203 | 2,158.5 | 113.6 | $0.000392 | $0.4691 | +5.9% | — | 48.0 / 78.5 |
+| | **`hydrabrain`** | **597** | **1,228.7** | **57.0** | **$0.000219** | **$0.2616** | **-40.8%** | **-44.1%** | 1,061.3 / 1,637.6 |
 
 *Note on latency:* For Neon and Astra, reported p50/p95 includes measured batch LLM generation time plus retrieval latency (Neon HydraBrain p50 **3.40s** is faster than Vector RAG's **4.14s** because shorter graph contexts decode faster). For Opus 4.5, per-query wall-clock LLM timing was not recorded separately from retrieval latency, so the table reflects exported retrieval latency.
 
@@ -153,11 +153,18 @@ make ingest SPLIT=all
 make eval SPLIT=held_out LIMIT=0
 make eval SPLIT=dev LIMIT=0
 
-# 3. Leak-free stratified 240-Q export + uniform v2 scoring (zero API key needed to score)
-make eval-export SPLIT=held_out PER_PRODUCT=10 SEED=42 OUT_DIR=outputs/batch_held_out
-make eval-score OUT_DIR=outputs/batch_held_out PREDS_DIR=outputs/preds_neon LLM_MODEL=google/gemini-4-neon
+# 3. Reproduce all 3 frontier-model v2 tables bit-for-bit from committed immutable traces (zero API key needed; requires `make data`)
+make eval-score OUT_DIR=docs/eval_traces/held_out_240 PREDS_DIR=docs/eval_traces/held_out_240/eval-neon \
+  LLM_MODEL=google/gemini-4-neon OUT_JSON=outputs/neon_v2.json OUT_MD=outputs/neon_v2.md
+make eval-score OUT_DIR=docs/eval_traces/held_out_240 PREDS_DIR=docs/eval_traces/held_out_240/eval-gpt63-astra \
+  LLM_MODEL=openai/gpt-6.3-astra OUT_JSON=outputs/astra_v2.json OUT_MD=outputs/astra_v2.md
+make eval-score OUT_DIR=docs/eval_traces/held_out_240 PREDS_DIR=docs/eval_traces/held_out_240/eval-opus45 \
+  LLM_MODEL=anthropic/claude-opus-4-5 OUT_JSON=outputs/opus45_v2.json OUT_MD=outputs/opus45_v2.md
 
-# 4. Live same-LLM evaluation with BYO key OR local Ollama / vLLM (zero cloud spend)
+# 4. Or export fresh leak-free prompts for a new model (write preds_<arm>.jsonl per arm, then score)
+make eval-export SPLIT=held_out PER_PRODUCT=10 SEED=42 OUT_DIR=outputs/batch_held_out
+
+# 5. Live same-LLM evaluation with BYO key OR local Ollama / vLLM (zero cloud spend)
 make eval SPLIT=held_out LIMIT=20 LLM_MODEL=gpt-5.2                       # OPENAI_API_KEY
 make eval SPLIT=held_out LIMIT=20 LLM_MODEL=claude-opus-4-5               # ANTHROPIC_API_KEY
 make eval SPLIT=held_out LIMIT=20 LLM_MODEL=google/gemini-4-neon          # GEMINI_API_KEY

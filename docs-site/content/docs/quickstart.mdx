@@ -55,9 +55,13 @@ make ingest SPLIT=all      # All 30 products (isolated herb_<product> namespace 
 make eval SPLIT=dev LIMIT=20
 make eval SPLIT=held_out LIMIT=0
 
-# Leak-free stratified 240-Q export + uniform v2 scoring
+# Reproduce all 3 frontier-model v2 tables bit-for-bit from committed traces (zero API key)
+make eval-score OUT_DIR=docs/eval_traces/held_out_240 PREDS_DIR=docs/eval_traces/held_out_240/eval-neon LLM_MODEL=google/gemini-4-neon OUT_JSON=outputs/neon_v2.json OUT_MD=outputs/neon_v2.md
+make eval-score OUT_DIR=docs/eval_traces/held_out_240 PREDS_DIR=docs/eval_traces/held_out_240/eval-gpt63-astra LLM_MODEL=openai/gpt-6.3-astra OUT_JSON=outputs/astra_v2.json OUT_MD=outputs/astra_v2.md
+make eval-score OUT_DIR=docs/eval_traces/held_out_240 PREDS_DIR=docs/eval_traces/held_out_240/eval-opus45 LLM_MODEL=anthropic/claude-opus-4-5 OUT_JSON=outputs/opus45_v2.json OUT_MD=outputs/opus45_v2.md
+
+# Or export fresh leak-free prompts for your own model
 make eval-export SPLIT=held_out PER_PRODUCT=10 SEED=42 OUT_DIR=outputs/batch_held_out
-make eval-score OUT_DIR=outputs/batch_held_out PREDS_DIR=outputs/preds LLM_MODEL=google/gemini-4-neon
 
 # Live BYO-key or local Ollama / vLLM evaluation
 make eval SPLIT=held_out LIMIT=20 LLM_MODEL=google/gemini-4-neon

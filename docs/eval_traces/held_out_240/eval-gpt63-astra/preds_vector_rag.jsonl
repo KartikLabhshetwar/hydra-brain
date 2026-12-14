@@ -1,0 +1,240 @@
+{"question_id": "AnomalyForce_ans_10", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 2160.0776513417563}
+{"question_id": "AnomalyForce_ans_16", "answer": "https://github.com/salesforce/AnomalyForce/pull/6 [github_com_salesforce_AnomalyForce_pull_6], https://github.com/salesforce/AnomalyForce/pull/18 [github_com_salesforce_AnomalyForce_pull_18], https://github.com/salesforce/AnomalyForce/pull/32 [github_com_salesforce_AnomalyForce_pull_32].", "output_tokens": 72, "llm_ms": 2160.0776513417563}
+{"question_id": "AnomalyForce_ans_22", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 2160.0776513417563}
+{"question_id": "AnomalyForce_ans_23", "answer": "NextGenTech [20261102-1-d5a93].", "output_tokens": 8, "llm_ms": 2160.0776513417563}
+{"question_id": "AnomalyForce_ans_26", "answer": "Julia Miller (eid_724e1180) appears to have handled the weak encryption issue [20261014-1-aa399] [20261114-1-5f6eb] [20261114-2-ebdbd].", "output_tokens": 34, "llm_ms": 2160.0776513417563}
+{"question_id": "AnomalyForce_ans_3", "answer": "Fiona Davis (eid_131494b8) suggested clarifying what continuous innovation means in practice by naming specific areas of innovation [20260506-1-e242d], such as AI model updates and integration capabilities [final_alyaix_product_vision_document].", "output_tokens": 61, "llm_ms": 2160.0776513417563}
+{"question_id": "AnomalyForce_ans_7", "answer": "PatternPulse offers limited alert customization, consumes more resources for large datasets, and occasionally produces false positives in anomaly detection [20260731-0-335c3].", "output_tokens": 44, "llm_ms": 2160.0776513417563}
+{"question_id": "AnomalyForce_unans_14", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 2160.0776513417563}
+{"question_id": "AnomalyForce_unans_17", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 2160.0776513417563}
+{"question_id": "AnomalyForce_unans_21", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 2160.0776513417563}
+{"question_id": "AutoTuneForce_ans_0", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 2160.0776513417563}
+{"question_id": "AutoTuneForce_ans_11", "answer": "The shared demos were https://sf-internal.slack.com/archives/AutoTuneForce/demo_1 [20260730-0-35734], https://sf-internal.slack.com/archives/AutoTuneForce/demo_2 [20260805-0-e3523], https://sf-internal.slack.com/archives/AutoTuneForce/demo_3 [20260906-0-73860], and https://sf-internal.slack.com/archives/AutoTuneForce/demo_4 [20260923-0-4f763]. The posts do not specify version numbers.", "output_tokens": 97, "llm_ms": 2160.0776513417563}
+{"question_id": "AutoTuneForce_ans_13", "answer": "The team implemented blockchain protections for data integrity and unauthorized access, with blockchain role-based access control assigned for implementation [product_dev_AutoTuneForce_3]. Authentication and authorization checks were added to every parameter adjustment endpoint [github_com_salesforce_AutoTuneForce_pull_51].", "output_tokens": 81, "llm_ms": 2160.0776513417563}
+{"question_id": "AutoTuneForce_ans_15", "answer": "Dashboard navigation enhancements (PR 14) were approved but unmerged when the team shifted focus away from them [20260908-0-8444d] [20260908-2-51322].", "output_tokens": 38, "llm_ms": 2160.0776513417563}
+{"question_id": "AutoTuneForce_ans_18", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 2160.0776513417563}
+{"question_id": "AutoTuneForce_ans_20", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1340.984895825386}
+{"question_id": "AutoTuneForce_ans_21", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1340.984895825386}
+{"question_id": "AutoTuneForce_ans_7", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1340.984895825386}
+{"question_id": "AutoTuneForce_unans_3", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1340.984895825386}
+{"question_id": "AutoTuneForce_unans_6", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1340.984895825386}
+{"question_id": "CoachForce_ans_0", "answer": "Author: Julia Smith (eid_890654c4) [latest_cofoaix_market_research_report]. Key reviewers are not identified.", "output_tokens": 27, "llm_ms": 1340.984895825386}
+{"question_id": "CoachForce_ans_10", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1340.984895825386}
+{"question_id": "CoachForce_ans_15", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1340.984895825386}
+{"question_id": "CoachForce_ans_20", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1340.984895825386}
+{"question_id": "CoachForce_ans_21", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1340.984895825386}
+{"question_id": "CoachForce_ans_3", "answer": "George Martinez (eid_d9f42fd7) authored the technical specifications [latest_cofoaix_technical_specifications_document]. The excerpts do not identify key reviewers.", "output_tokens": 41, "llm_ms": 1340.984895825386}
+{"question_id": "CoachForce_ans_9", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1340.984895825386}
+{"question_id": "CoachForce_unans_0", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1340.984895825386}
+{"question_id": "CoachForce_unans_2", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1340.984895825386}
+{"question_id": "CoachForce_unans_4", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1340.984895825386}
+{"question_id": "CollaborateForce_ans_10", "answer": "Specify performance benchmarks in Non-Functional Requirements, particularly response times for AI-generated insights, so QA has clear test targets [20260607-2-3c7db] [final_abaix_technical_specifications_document].", "output_tokens": 54, "llm_ms": 1340.984895825386}
+{"question_id": "CollaborateForce_ans_14", "answer": "Fiona Davis (eid_131494b8) on InsightCollab [20260622-9-0ec35] and Charlie Smith (eid_97d7392d) on DataSync Pro [20260801-0-3c496].", "output_tokens": 33, "llm_ms": 1583.6734453837078}
+{"question_id": "CollaborateForce_ans_16", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1583.6734453837078}
+{"question_id": "CollaborateForce_ans_17", "answer": "Approved and still open: https://github.com/salesforce/CollaborateForce/pull/28 [github_com_salesforce_CollaborateForce_pull_28] and https://github.com/salesforce/CollaborateForce/pull/35 [github_com_salesforce_CollaborateForce_pull_35]. No explicit instruction to close either is shown.", "output_tokens": 72, "llm_ms": 1583.6734453837078}
+{"question_id": "CollaborateForce_ans_27", "answer": "https://github.com/salesforce/CollaborateForce/pull/43 \u2014 approved API client libraries, still open and unmerged [github_com_salesforce_CollaborateForce_pull_43].", "output_tokens": 40, "llm_ms": 1583.6734453837078}
+{"question_id": "CollaborateForce_ans_29", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1583.6734453837078}
+{"question_id": "CollaborateForce_ans_4", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1583.6734453837078}
+{"question_id": "CollaborateForce_unans_12", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1583.6734453837078}
+{"question_id": "CollaborateForce_unans_14", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1583.6734453837078}
+{"question_id": "CollaborateForce_unans_2", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1583.6734453837078}
+{"question_id": "CollaborationForce_ans_0", "answer": "Author: eid_bd4d2940 [latest_cforceaix_market_research_report]. Reviewers who gave feedback: eid_539907c1, eid_abff6bea, eid_6d14c4ec. Other review participants: eid_fa16fefb, eid_d0b6cb92, eid_439a052b [CForceAIX_planning_1].", "output_tokens": 56, "llm_ms": 1583.6734453837078}
+{"question_id": "CollaborationForce_ans_1", "answer": "Author: eid_efc9418c [latest_cforceaix_product_vision_document]. Review participants: eid_fa16fefb, eid_d0b6cb92, eid_439a052b, eid_6d14c4ec, eid_6148bfae, eid_abff6bea [CForceAIX_planning_2].", "output_tokens": 48, "llm_ms": 1583.6734453837078}
+{"question_id": "CollaborationForce_ans_12", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1583.6734453837078}
+{"question_id": "CollaborationForce_ans_18", "answer": "NextGenTech [20270112-1-88b98].", "output_tokens": 8, "llm_ms": 1583.6734453837078}
+{"question_id": "CollaborationForce_ans_20", "answer": "CloudSync (missing parent messages) [20261129-5-0e9ff] and FusionTech (misaligned and overlapping thread text) [20261110-5-b0ae4].", "output_tokens": 32, "llm_ms": 1583.6734453837078}
+{"question_id": "CollaborationForce_ans_23", "answer": "David Jones (eid_7db4431d) [20261115-1-6f1a3] [20261126-0-82c26].", "output_tokens": 16, "llm_ms": 1583.6734453837078}
+{"question_id": "CollaborationForce_ans_8", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1491.1507368087769}
+{"question_id": "CollaborationForce_unans_4", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1491.1507368087769}
+{"question_id": "CollaborationForce_unans_5", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1491.1507368087769}
+{"question_id": "CollaborationForce_unans_9", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1491.1507368087769}
+{"question_id": "ConnectForce_ans_12", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1491.1507368087769}
+{"question_id": "ConnectForce_ans_13", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1491.1507368087769}
+{"question_id": "ConnectForce_ans_2", "answer": "Alice Johnson (eid_9da87309) authored the document [latest_ectaix_product_requirements_document]. No reviewer IDs are provided for it.", "output_tokens": 34, "llm_ms": 1491.1507368087769}
+{"question_id": "ConnectForce_ans_7", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1491.1507368087769}
+{"question_id": "ConnectForce_ans_9", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1491.1507368087769}
+{"question_id": "ConnectForce_unans_18", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1491.1507368087769}
+{"question_id": "ConnectForce_unans_2", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1491.1507368087769}
+{"question_id": "ConnectForce_unans_20", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1491.1507368087769}
+{"question_id": "ConnectForce_unans_34", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1491.1507368087769}
+{"question_id": "ConnectForce_unans_35", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1491.1507368087769}
+{"question_id": "ContentForce_ans_1", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1491.1507368087769}
+{"question_id": "ContentForce_ans_10", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1491.1507368087769}
+{"question_id": "ContentForce_ans_11", "answer": "ContentForce uses the Salesforce REST API and Microsoft Dynamics 365 Web API with webhooks for real-time synchronization and notifications [final_contentforce_system_design_document]. API versioning preserves backward compatibility [final_contentforce_technical_specifications_document]. Pagination and batch processing for high-volume Salesforce requests were assigned but not yet confirmed complete [product_dev_ContentForce_2].", "output_tokens": 108, "llm_ms": 1348.7647851308186}
+{"question_id": "ContentForce_ans_15", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1348.7647851308186}
+{"question_id": "ContentForce_ans_9", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1348.7647851308186}
+{"question_id": "ContentForce_unans_11", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1348.7647851308186}
+{"question_id": "ContentForce_unans_15", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1348.7647851308186}
+{"question_id": "ContentForce_unans_17", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1348.7647851308186}
+{"question_id": "ContentForce_unans_24", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1348.7647851308186}
+{"question_id": "ContentForce_unans_4", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1348.7647851308186}
+{"question_id": "EdgeForce_ans_1", "answer": "Bob Miller (eid_caa2e58d) and David Miller (eid_2d8eff4d) were the product managers participating in EdgeForce sprint reviews [product_dev_EdgeForce_6] [product_dev_EdgeForce_8].", "output_tokens": 44, "llm_ms": 1348.7647851308186}
+{"question_id": "EdgeForce_ans_11", "answer": "https://sf-internal.slack.com/archives/EdgeForce/demo_1 [20261003-0-ab051] and https://sf-internal.slack.com/archives/EdgeForce/demo_2 [20261113-0-d833e]. The posts do not specify version numbers.", "output_tokens": 49, "llm_ms": 1348.7647851308186}
+{"question_id": "EdgeForce_ans_15", "answer": "Enhanced device-layer protocol handling for broader device integration (PR 14) was flagged for possible reversion over security risks [20261117-0-09d09] [20261117-4-64699] [20261117-5-15fa0]. The evidence does not confirm a revert.", "output_tokens": 58, "llm_ms": 1348.7647851308186}
+{"question_id": "EdgeForce_ans_16", "answer": "Expanding device compatibility to new sensor types was deprioritized in favor of improving existing sensors [20261128-2-412df]. The team also considered reverting separate API error handling and logging if the new architecture covered them [20261204-4-14671].", "output_tokens": 65, "llm_ms": 1348.7647851308186}
+{"question_id": "EdgeForce_ans_24", "answer": "DataSolutions [20270106-3-e7691], TechCorp [20270312-3-45069] [20270205-1-6942f], and BlueWave [20270226-5-8c322].", "output_tokens": 28, "llm_ms": 1348.7647851308186}
+{"question_id": "EdgeForce_ans_26", "answer": "BlueWave [20270118-5-c8155] [20270118-1-3c041], FusionTech [20270106-5-de034], and TechCorp [20270324-5-3c1b5].", "output_tokens": 28, "llm_ms": 1348.7647851308186}
+{"question_id": "EdgeForce_ans_29", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1348.7647851308186}
+{"question_id": "EdgeForce_ans_3", "answer": "Julia Martinez (eid_91523bad) is identified as the EdgeForce engineering lead handling customer issues [20270312-1-94d29]. The release number is not given.", "output_tokens": 39, "llm_ms": 1800.6678328794592}
+{"question_id": "EdgeForce_unans_0", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1800.6678328794592}
+{"question_id": "EdgeForce_unans_3", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1800.6678328794592}
+{"question_id": "ExplainabilityForce_ans_1", "answer": "Author: George Williams (eid_5318af37) [latest_ainaix_product_vision_document]. Reviewer: Bob Davis (eid_e0273792) [ainAIX_planning_2].", "output_tokens": 34, "llm_ms": 1800.6678328794592}
+{"question_id": "ExplainabilityForce_ans_10", "answer": "https://github.com/salesforce/ainAIX/pull/18 [github_com_salesforce_ainAIX_pull_20] and https://github.com/salesforce/ainAIX/pull/28 [github_com_salesforce_ainAIX_pull_30].", "output_tokens": 43, "llm_ms": 1800.6678328794592}
+{"question_id": "ExplainabilityForce_ans_14", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1800.6678328794592}
+{"question_id": "ExplainabilityForce_ans_16", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1800.6678328794592}
+{"question_id": "ExplainabilityForce_ans_8", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1800.6678328794592}
+{"question_id": "ExplainabilityForce_unans_10", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1800.6678328794592}
+{"question_id": "ExplainabilityForce_unans_4", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1800.6678328794592}
+{"question_id": "ExplainabilityForce_unans_6", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1800.6678328794592}
+{"question_id": "ExplainabilityForce_unans_7", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1800.6678328794592}
+{"question_id": "ExplainabilityForce_unans_9", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1800.6678328794592}
+{"question_id": "FeedbackForce_ans_10", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1800.6678328794592}
+{"question_id": "FeedbackForce_ans_14", "answer": "BlueWave issues with no resolution shown: Feedback Data Schema Mismatch [20261029-5-23e4b], Feedback Loop Causes Model Overfitting [20261124-5-d1dd5], and Feedback Data Serialization Error [20270105-5-1871f].", "output_tokens": 52, "llm_ms": 1800.6678328794592}
+{"question_id": "FeedbackForce_ans_2", "answer": "Author: eid_e42b000f [latest_backaix_product_requirements_document]. Review participants: eid_b6a30126, eid_8c71a7a9, eid_35e32fec, eid_b67edbb4, eid_6f719d21, eid_c9c3d8d5, eid_1a7d9807, eid_a9002ae2, eid_0719bc3e, eid_7f22371d, eid_061285c7, eid_9c46088d, eid_2490c02c [backAIX_planning_3].", "output_tokens": 73, "llm_ms": 1800.6678328794592}
+{"question_id": "FeedbackForce_ans_4", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1800.6678328794592}
+{"question_id": "FeedbackForce_ans_7", "answer": "AES-256 encryption for stored data [20260703-0-9e6e2], encryption in transit [product_dev_FeedbackForce_3] [github_com_salesforce_FeedbackForce_pull_39], and quarterly privacy and compliance audits [final_backaix_technical_specifications_document].", "output_tokens": 62, "llm_ms": 1090.854361653328}
+{"question_id": "FeedbackForce_unans_18", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1090.854361653328}
+{"question_id": "FeedbackForce_unans_2", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1090.854361653328}
+{"question_id": "FeedbackForce_unans_24", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1090.854361653328}
+{"question_id": "FeedbackForce_unans_28", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1090.854361653328}
+{"question_id": "FeedbackForce_unans_6", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1090.854361653328}
+{"question_id": "FlowForce_ans_11", "answer": "https://sf-internal.slack.com/archives/ForceProX/demo_1 [20260421-0-de497].", "output_tokens": 19, "llm_ms": 1090.854361653328}
+{"question_id": "FlowForce_ans_12", "answer": "Bar charts, line graphs, and pie charts were added [github_com_salesforce_FForceAIX_pull_2]. A more intuitive, responsive interface was submitted [20260708-0-e9597]. Lazy loading and data chunking improved large-dataset rendering [github_com_salesforce_FlowForce_pull_46].", "output_tokens": 68, "llm_ms": 1090.854361653328}
+{"question_id": "FlowForce_ans_14", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1090.854361653328}
+{"question_id": "FlowForce_ans_21", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1090.854361653328}
+{"question_id": "FlowForce_ans_24", "answer": "InnovateAI [20261012-1-60031].", "output_tokens": 8, "llm_ms": 1090.854361653328}
+{"question_id": "FlowForce_ans_27", "answer": "https://github.com/salesforce/FlowForce/pull/43 [20261021-5-a4ffd] [20261028-0-f3163].", "output_tokens": 22, "llm_ms": 1090.854361653328}
+{"question_id": "FlowForce_ans_31", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1090.854361653328}
+{"question_id": "FlowForce_ans_9", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1090.854361653328}
+{"question_id": "FlowForce_unans_1", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1090.854361653328}
+{"question_id": "FlowForce_unans_7", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1090.854361653328}
+{"question_id": "ForecastForce_ans_0", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 999.8609879437615}
+{"question_id": "ForecastForce_ans_11", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 999.8609879437615}
+{"question_id": "ForecastForce_ans_13", "answer": "https://github.com/salesforce/castAIX/pull/1 [github_com_salesforce_castAIX_pull_1] and https://github.com/salesforce/castAIX/pull/5 [github_com_salesforce_castAIX_pull_5].", "output_tokens": 43, "llm_ms": 999.8609879437615}
+{"question_id": "ForecastForce_ans_15", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 999.8609879437615}
+{"question_id": "ForecastForce_ans_4", "answer": "Reported issues included a data normalization conflict causing inconsistent model performance for InnovateAI [20261020-3-7763d], a feature scaling anomaly causing incorrect trend predictions for BlueWave [20261020-1-ff13f], and incorrect forecasts from a preprocessing error [20260901-0-25380]. The release is not specified.", "output_tokens": 81, "llm_ms": 999.8609879437615}
+{"question_id": "ForecastForce_ans_7", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 999.8609879437615}
+{"question_id": "ForecastForce_ans_8", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 999.8609879437615}
+{"question_id": "ForecastForce_unans_15", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 999.8609879437615}
+{"question_id": "ForecastForce_unans_16", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 999.8609879437615}
+{"question_id": "ForecastForce_unans_3", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 999.8609879437615}
+{"question_id": "InsightForce_ans_0", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 999.8609879437615}
+{"question_id": "InsightForce_ans_1", "answer": "Author: eid_4988ee2a [latest_ghtaix_product_vision_document]. Reviewers: eid_1330d187, eid_ab6f41bc, eid_131494b8 [ghtAIX_planning_2].", "output_tokens": 34, "llm_ms": 999.8609879437615}
+{"question_id": "InsightForce_ans_15", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 999.8609879437615}
+{"question_id": "InsightForce_ans_2", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 999.8609879437615}
+{"question_id": "InsightForce_ans_7", "answer": "The team completed an initial security audit [product_dev_InsightForce_4], submitted AES-256 encryption for new data flows with secure key management [20260430-0-7a44c], and assigned integration of continuous security monitoring tools [product_dev_InsightForce_8].", "output_tokens": 66, "llm_ms": 999.8609879437615}
+{"question_id": "InsightForce_ans_9", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 999.8609879437615}
+{"question_id": "InsightForce_unans_11", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 999.8609879437615}
+{"question_id": "InsightForce_unans_12", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1680.6185245513916}
+{"question_id": "InsightForce_unans_7", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1680.6185245513916}
+{"question_id": "InsightForce_unans_8", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1680.6185245513916}
+{"question_id": "KnowledgeForce_ans_0", "answer": "Ian's suggestion, as relayed by George Davis, was to add market size figures or growth rates to the Market Overview to support its claims [20260523-2-98295].", "output_tokens": 39, "llm_ms": 1680.6185245513916}
+{"question_id": "KnowledgeForce_ans_11", "answer": "Alice Garcia (eid_374a009b) discussed KnowledgeNavigator [20261004-0-a38fa], Alice Davis (eid_435d10af) discussed InsightGuru [20260527-0-cd397], and Fiona Jones (eid_52681a26) compared IBM Watson and Microsoft Azure Cognitive Services [final_knowledgeforce_system_design_document].", "output_tokens": 70, "llm_ms": 1680.6185245513916}
+{"question_id": "KnowledgeForce_ans_13", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1680.6185245513916}
+{"question_id": "KnowledgeForce_ans_2", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1680.6185245513916}
+{"question_id": "KnowledgeForce_ans_20", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1680.6185245513916}
+{"question_id": "KnowledgeForce_ans_21", "answer": "TechCorp issues with no resolution shown: Anomalous Data Integration [20261106-1-dd8bb] and Inconsistent Data Mapping [20270104-1-30881].", "output_tokens": 34, "llm_ms": 1680.6185245513916}
+{"question_id": "KnowledgeForce_unans_1", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1680.6185245513916}
+{"question_id": "KnowledgeForce_unans_21", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1680.6185245513916}
+{"question_id": "KnowledgeForce_unans_23", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1680.6185245513916}
+{"question_id": "KnowledgeForce_unans_5", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1680.6185245513916}
+{"question_id": "PitchForce_ans_1", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1680.6185245513916}
+{"question_id": "PitchForce_ans_10", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1680.6185245513916}
+{"question_id": "PitchForce_ans_11", "answer": "Team members shared https://sf-internal.slack.com/archives/PitchForce/demo_2 [20260823-0-4a795] and https://sf-internal.slack.com/archives/PitchForce/demo_3 [20261015-0-a812b]. The posts do not specify the version.", "output_tokens": 54, "llm_ms": 1680.6185245513916}
+{"question_id": "PitchForce_ans_16", "answer": "https://github.com/salesforce/pAIX/pull/7 [github_com_salesforce_pAIX_pull_7].", "output_tokens": 20, "llm_ms": 1680.6185245513916}
+{"question_id": "PitchForce_ans_28", "answer": "ComputeWorks [20270131-1-3514e] and TechCorp [20261201-1-d1418].", "output_tokens": 16, "llm_ms": 1209.7460746765137}
+{"question_id": "PitchForce_ans_34", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1209.7460746765137}
+{"question_id": "PitchForce_ans_4", "answer": "Database replication lag led to stale or partial customer profiles [20270122-2-5a2c2], and ETL data corruption led to missing or incorrect customer attributes during pitch generation [20270214-1-9ef2b]. The version is unspecified.", "output_tokens": 58, "llm_ms": 1209.7460746765137}
+{"question_id": "PitchForce_ans_7", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1209.7460746765137}
+{"question_id": "PitchForce_unans_2", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1209.7460746765137}
+{"question_id": "PitchForce_unans_6", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1209.7460746765137}
+{"question_id": "ProposalForce_ans_12", "answer": "SalesPitch Genie provides drag-and-drop proposal creation, ready-made templates, performance analytics, a mobile app and real-time editing [20270414-0-e1d3c] [20270414-2-d8fb1]. QuoteMaster Pro offers AI customization with industry templates, CRM imports, live collaboration and automated follow-up tracking [20270121-0-484be]. PropelQuote combines dynamic quote pricing, instant payments via PayPal, Stripe or Square, custom branding and 24/7 live chat [20270416-0-1ef10] [20270416-4-900a4].", "output_tokens": 123, "llm_ms": 1209.7460746765137}
+{"question_id": "ProposalForce_ans_16", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1209.7460746765137}
+{"question_id": "ProposalForce_ans_22", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1209.7460746765137}
+{"question_id": "ProposalForce_ans_24", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1209.7460746765137}
+{"question_id": "ProposalForce_ans_5", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1209.7460746765137}
+{"question_id": "ProposalForce_ans_8", "answer": "Add the customer's perspective to User Stories: customers want proposals tailored to their needs and preferences so they feel valued and understood [20270103-3-03584] [final_osalaix_product_requirements_document].", "output_tokens": 53, "llm_ms": 1209.7460746765137}
+{"question_id": "ProposalForce_unans_1", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1209.7460746765137}
+{"question_id": "ProposalForce_unans_13", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1209.7460746765137}
+{"question_id": "ProposalForce_unans_15", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1209.7460746765137}
+{"question_id": "ProposalForce_unans_19", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 3535.639986395836}
+{"question_id": "SearchFlow_ans_0", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 3535.639986395836}
+{"question_id": "SearchFlow_ans_16", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 3535.639986395836}
+{"question_id": "SearchFlow_ans_17", "answer": "https://github.com/salesforce/SearchFlow/pull/11 is approved and open [github_com_salesforce_SearchFlow_pull_11]. No explicit closure request is shown.", "output_tokens": 38, "llm_ms": 3535.639986395836}
+{"question_id": "SearchFlow_ans_18", "answer": "https://github.com/salesforce/SearchFlow/pull/1 [github_com_salesforce_SearchFlow_pull_1] and https://github.com/salesforce/SearchFlow/pull/11 [github_com_salesforce_SearchFlow_pull_11].", "output_tokens": 46, "llm_ms": 3535.639986395836}
+{"question_id": "SearchFlow_ans_29", "answer": "Alice Johnson (eid_4812cbd8) resolved inaccurate results due to model drift [20260925-5-4a690] [20261014-0-3d382].", "output_tokens": 28, "llm_ms": 3535.639986395836}
+{"question_id": "SearchFlow_ans_30", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 3535.639986395836}
+{"question_id": "SearchFlow_ans_5", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 3535.639986395836}
+{"question_id": "SearchFlow_unans_1", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 3535.639986395836}
+{"question_id": "SearchFlow_unans_26", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 3535.639986395836}
+{"question_id": "SearchFlow_unans_8", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 3535.639986395836}
+{"question_id": "SearchForce_ans_11", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 3535.639986395836}
+{"question_id": "SearchForce_ans_12", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 3535.639986395836}
+{"question_id": "SearchForce_ans_18", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 3535.639986395836}
+{"question_id": "SearchForce_ans_21", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 3535.639986395836}
+{"question_id": "SearchForce_ans_24", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 3535.639986395836}
+{"question_id": "SearchForce_ans_4", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1868.3953881263733}
+{"question_id": "SearchForce_ans_7", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1868.3953881263733}
+{"question_id": "SearchForce_unans_6", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1868.3953881263733}
+{"question_id": "SearchForce_unans_8", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1868.3953881263733}
+{"question_id": "SearchForce_unans_9", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1868.3953881263733}
+{"question_id": "SecurityForce_ans_10", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1868.3953881263733}
+{"question_id": "SecurityForce_ans_16", "answer": "https://github.com/salesforce/SecurityForce/pull/3 (AES-256) [github_com_salesforce_SecurityForce_pull_3], https://github.com/salesforce/SecurityForce/pull/12 (MFA) [github_com_salesforce_SecurityForce_pull_12], and https://github.com/salesforce/SecurityForce/pull/18 (regular security assessments) [github_com_salesforce_SecurityForce_pull_18].", "output_tokens": 86, "llm_ms": 1868.3953881263733}
+{"question_id": "SecurityForce_ans_2", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1868.3953881263733}
+{"question_id": "SecurityForce_ans_20", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1868.3953881263733}
+{"question_id": "SecurityForce_ans_21", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1868.3953881263733}
+{"question_id": "SecurityForce_ans_24", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1868.3953881263733}
+{"question_id": "SecurityForce_ans_6", "answer": "API Shield Pro offers machine-learning threat prediction, a detailed security metrics dashboard, customizable security policies for different API environments, DevOps integration for continuous security, and regular threat intelligence updates [20260813-0-8b37d].", "output_tokens": 66, "llm_ms": 1868.3953881263733}
+{"question_id": "SecurityForce_unans_0", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1868.3953881263733}
+{"question_id": "SecurityForce_unans_10", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1868.3953881263733}
+{"question_id": "SecurityForce_unans_19", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1868.3953881263733}
+{"question_id": "SentimentForce_ans_11", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1868.3953881263733}
+{"question_id": "SentimentForce_ans_14", "answer": "https://github.com/salesforce/imentAIX/pull/6 \u2014 Enhance NLP Engine for Multilingual Contextual Analysis. Changes were requested and it closed unmerged [github_com_salesforce_imentAIX_pull_6].", "output_tokens": 48, "llm_ms": 1048.3804792165756}
+{"question_id": "SentimentForce_ans_2", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1048.3804792165756}
+{"question_id": "SentimentForce_ans_23", "answer": "Fiona Martinez (eid_fa6ec727) was asked about the unimplemented bar graph option [20260526-5-def5c].", "output_tokens": 25, "llm_ms": 1048.3804792165756}
+{"question_id": "SentimentForce_ans_5", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1048.3804792165756}
+{"question_id": "SentimentForce_ans_6", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1048.3804792165756}
+{"question_id": "SentimentForce_ans_7", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1048.3804792165756}
+{"question_id": "SentimentForce_unans_11", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1048.3804792165756}
+{"question_id": "SentimentForce_unans_12", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1048.3804792165756}
+{"question_id": "SentimentForce_unans_5", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1048.3804792165756}
+{"question_id": "SummarizeForce_ans_11", "answer": "George Jones (eid_ec3b5d65) described ThreadDigest's strengths, including email and Slack summaries, sentiment analysis, keyword highlighting, and mobile access [20270124-0-63d71]. No specific weaknesses were stated.", "output_tokens": 54, "llm_ms": 1048.3804792165756}
+{"question_id": "SummarizeForce_ans_13", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1048.3804792165756}
+{"question_id": "SummarizeForce_ans_17", "answer": "QA flagged two approved, unmerged PRs for possible closure after a direction change: https://github.com/salesforce/SummarizeForce/pull/7 [20261204-0-3607e] and https://github.com/salesforce/SummarizeForce/pull/15 [20270104-0-2ae69] [github_com_salesforce_SummarizeForce_pull_15]. A final closure decision is not shown.", "output_tokens": 80, "llm_ms": 1048.3804792165756}
+{"question_id": "SummarizeForce_ans_2", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1048.3804792165756}
+{"question_id": "SummarizeForce_ans_20", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1048.3804792165756}
+{"question_id": "SummarizeForce_ans_9", "answer": "ConvoClip offers AI summaries for Slack and Discord, voice-to-text summaries of voice channels, daily and weekly reports, and a user feedback loop for accuracy [20270110-0-66de3]. ThreadDigest summarizes Slack threads and email chains, analyzes sentiment for team morale, highlights keywords, and provides a mobile app [20270124-0-63d71].", "output_tokens": 84, "llm_ms": 1048.3804792165756}
+{"question_id": "SummarizeForce_unans_19", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1048.3804792165756}
+{"question_id": "SummarizeForce_unans_23", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1245.7056177986992}
+{"question_id": "SummarizeForce_unans_24", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1245.7056177986992}
+{"question_id": "SummarizeForce_unans_35", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1245.7056177986992}
+{"question_id": "SupportForce_ans_11", "answer": "George Brown (eid_71071933) was assigned the deadlock causing delays and possible data loss and identified its cause [20260906-3-bbcfb] [20260912-1-2afde]. The messages do not explicitly confirm resolution.", "output_tokens": 52, "llm_ms": 1245.7056177986992}
+{"question_id": "SupportForce_ans_12", "answer": "SmartData [20261027-1-67f11] and DataSolutions [20260906-1-f5665].", "output_tokens": 16, "llm_ms": 1245.7056177986992}
+{"question_id": "SupportForce_ans_16", "answer": "DataSolutions [20261027-3-56245] [20260922-1-36af5].", "output_tokens": 13, "llm_ms": 1245.7056177986992}
+{"question_id": "SupportForce_ans_19", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1245.7056177986992}
+{"question_id": "SupportForce_ans_21", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1245.7056177986992}
+{"question_id": "SupportForce_ans_4", "answer": "Hannah Miller (eid_f95e63d8) authored the System Design Document. The feedback is unattributed, so key reviewer IDs are not available [latest_ortaix_system_design_document] [product_dev_SupportForce_6].", "output_tokens": 50, "llm_ms": 1245.7056177986992}
+{"question_id": "SupportForce_ans_5", "answer": "SupportForce has CPU-utilization-based scaling policies [20260528-4-6895b] and performance and health metrics, alarms, and dashboards for tracking resource use. Simulating peak loads to test scaling was still pending [product_dev_SupportForce_10].", "output_tokens": 62, "llm_ms": 1245.7056177986992}
+{"question_id": "SupportForce_unans_0", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1245.7056177986992}
+{"question_id": "SupportForce_unans_2", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1245.7056177986992}
+{"question_id": "SupportForce_unans_5", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1245.7056177986992}
+{"question_id": "TrendForce_ans_1", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1245.7056177986992}
+{"question_id": "TrendForce_ans_10", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1245.7056177986992}
+{"question_id": "TrendForce_ans_11", "answer": "https://sf-internal.slack.com/archives/dProX/demo_2 [20260324-0-2b750].", "output_tokens": 18, "llm_ms": 1245.7056177986992}
+{"question_id": "TrendForce_ans_12", "answer": "The completed CRM integration was https://github.com/salesforce/dAIX/pull/3 [20260506-0-94989] [product_dev_TrendForce_4]. The ERP integration was submitted as https://github.com/salesforce/dAIX/pull/5 [20260515-0-1acad], but approval is not shown.", "output_tokens": 62, "llm_ms": 1245.7056177986992}
+{"question_id": "TrendForce_ans_21", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1245.7056177986992}
+{"question_id": "TrendForce_ans_22", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1071.4389165242512}
+{"question_id": "TrendForce_ans_23", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1071.4389165242512}
+{"question_id": "TrendForce_ans_4", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1071.4389165242512}
+{"question_id": "TrendForce_unans_2", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1071.4389165242512}
+{"question_id": "TrendForce_unans_4", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1071.4389165242512}
+{"question_id": "WorkFlowGenie_ans_0", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1071.4389165242512}
+{"question_id": "WorkFlowGenie_ans_1", "answer": "Author: Ian Davis (eid_71c0d545) [latest_flowaix_product_vision_document]. Key reviewer: David Garcia (eid_f4f58faa) [flowAIX_planning_2].", "output_tokens": 34, "llm_ms": 1071.4389165242512}
+{"question_id": "WorkFlowGenie_ans_11", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1071.4389165242512}
+{"question_id": "WorkFlowGenie_ans_15", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1071.4389165242512}
+{"question_id": "WorkFlowGenie_ans_9", "answer": "https://github.com/salesforce/flowAIX/pull/18 \u2014 feedback bot integration with Salesforce. QA noted it was approved and unmerged and asked the author to hold off on merging [20260508-0-4b3ce] [20260507-0-f9754] [20260507-6-9a981].", "output_tokens": 57, "llm_ms": 1071.4389165242512}
+{"question_id": "WorkFlowGenie_unans_12", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1071.4389165242512}
+{"question_id": "WorkFlowGenie_unans_15", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1071.4389165242512}
+{"question_id": "WorkFlowGenie_unans_18", "answer": "https://github.com/salesforce/flowAIX/pull/9 is the approved, open, unmerged Salesforce caching PR. The record does not confirm a decision to merge [github_com_salesforce_flowAIX_pull_9].", "output_tokens": 47, "llm_ms": 1071.4389165242512}
+{"question_id": "WorkFlowGenie_unans_5", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1071.4389165242512}
+{"question_id": "WorkFlowGenie_unans_9", "answer": "I cannot answer this based on the provided evidence.", "output_tokens": 13, "llm_ms": 1071.4389165242512}
