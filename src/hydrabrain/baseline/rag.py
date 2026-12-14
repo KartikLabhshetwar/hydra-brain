@@ -25,9 +25,10 @@ import re
 import time
 from abc import ABC, abstractmethod
 from collections import defaultdict
+from collections.abc import Sequence
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any, Iterable, Sequence
+from typing import Any, ClassVar
 
 import httpx
 import numpy as np
@@ -90,27 +91,48 @@ class ModelPricing:
 
 DEFAULT_MODEL_PRICING: dict[str, ModelPricing] = {
     # OpenAI
+    "gpt-6.3-astra": ModelPricing(2.50, 15.00),
+    "gpt-5.2": ModelPricing(1.75, 14.00),
+    "gpt-5": ModelPricing(1.25, 10.00),
+    "gpt-5-mini": ModelPricing(0.25, 2.00),
     "gpt-4o": ModelPricing(2.50, 10.00),
     "gpt-4o-mini": ModelPricing(0.15, 0.60),
     "gpt-4.1": ModelPricing(2.00, 8.00),
     "gpt-4.1-mini": ModelPricing(0.40, 1.60),
     "gpt-4.1-nano": ModelPricing(0.10, 0.40),
+    "o3": ModelPricing(2.00, 8.00),
     "o3-mini": ModelPricing(1.10, 4.40),
+    "o4-mini": ModelPricing(1.10, 4.40),
     # Google Gemini (OpenAI-compatible endpoint)
+    "gemini-4-neon": ModelPricing(1.25, 10.00),
     "gemini-2.5-flash": ModelPricing(0.30, 2.50),
     "gemini-2.5-pro": ModelPricing(1.25, 10.00),
     "gemini-2.0-flash": ModelPricing(0.10, 0.40),
     # Anthropic
-    "claude-3-5-sonnet-20241022": ModelPricing(3.00, 15.00),
-    "claude-3-7-sonnet-20250219": ModelPricing(3.00, 15.00),
+    "claude-opus-4-5": ModelPricing(5.00, 25.00),
+    "claude-opus-4-5-20251101": ModelPricing(5.00, 25.00),
+    "claude-opus-4.5": ModelPricing(5.00, 25.00),
+    "claude-opus-4-1": ModelPricing(15.00, 75.00),
+    "claude-opus-4": ModelPricing(15.00, 75.00),
+    "claude-sonnet-4-5": ModelPricing(3.00, 15.00),
     "claude-sonnet-4-20250514": ModelPricing(3.00, 15.00),
+    "claude-3-7-sonnet-20250219": ModelPricing(3.00, 15.00),
+    "claude-3-5-sonnet-20241022": ModelPricing(3.00, 15.00),
     "claude-3-5-haiku-20241022": ModelPricing(0.80, 4.00),
-    # OpenRouter common aliases
+    "claude-3-5-haiku-latest": ModelPricing(0.80, 4.00),
+    # OpenRouter / provider-prefixed aliases
+    "openai/gpt-6.3-astra": ModelPricing(2.50, 15.00),
+    "openai/gpt-5.2": ModelPricing(1.75, 14.00),
+    "openai/gpt-5": ModelPricing(1.25, 10.00),
     "openai/gpt-4o": ModelPricing(2.50, 10.00),
     "openai/gpt-4o-mini": ModelPricing(0.15, 0.60),
+    "google/gemini-4-neon": ModelPricing(1.25, 10.00),
+    "google/gemini-2.5-pro": ModelPricing(1.25, 10.00),
     "google/gemini-2.5-flash": ModelPricing(0.30, 2.50),
+    "anthropic/claude-opus-4-5": ModelPricing(5.00, 25.00),
+    "anthropic/claude-opus-4.5": ModelPricing(5.00, 25.00),
     "anthropic/claude-3.5-sonnet": ModelPricing(3.00, 15.00),
-    # Deterministic offline CI mock
+    # Local / Deterministic offline CI mock
     "mock-offline": ModelPricing(0.0, 0.0),
 }
 
@@ -197,6 +219,15 @@ class HERBQuestion:
 
 
 @dataclass(frozen=True)
+class ToolCall:
+    """Normalized function/tool call emitted by an LLM provider."""
+
+    id: str
+    name: str
+    arguments: dict[str, Any]
+
+
+@dataclass(frozen=True)
 class LLMResponse:
     """Normalized response from any LLM provider."""
 
@@ -208,6 +239,8 @@ class LLMResponse:
     total_tokens: int
     llm_ms: float
     raw_usage: dict[str, Any] = field(default_factory=dict)
+    tool_calls: tuple[ToolCall, ...] = ()
+    stop_reason: str = ""
 
 
 @dataclass
@@ -424,7 +457,6 @@ class HERBFlattener:
             return [body]
 
         overlap = min(self.overlap_tokens, max(0, max_body_tokens // 3))
-        step = max(1, max_body_tokens - overlap)
 
         chunks: list[str] = []
         start = 0
@@ -1252,30 +1284,41 @@ class HybridRRFRetriever(BaseRetriever):
 
 
 class AsyncLLMAdapter:
-    """Provider-agnostic async LLM client.
+    """Provider-agnostic async LLM client with native tool-calling support.
 
     Supported providers:
-    - 'openai':     OPENAI_API_KEY, OPENAI_BASE_URL (default https://api.openai.com/v1)
-    - 'gemini':     GEMINI_API_KEY or GOOGLE_API_KEY, OpenAI-compatible endpoint
-                    https://generativelanguage.googleapis.com/v1beta/openai
-    - 'anthropic':  ANTHROPIC_API_KEY, https://api.anthropic.com/v1/messages
-    - 'openrouter': OPENROUTER_API_KEY, https://openrouter.ai/api/v1
-    - 'mock':       Deterministic offline mock mode for CI (zero network calls)
+    - 'openai':        OPENAI_API_KEY, OPENAI_BASE_URL (default https://api.openai.com/v1)
+    - 'gemini':        GEMINI_API_KEY or GOOGLE_API_KEY, OpenAI-compatible endpoint
+                       https://generativelanguage.googleapis.com/v1beta/openai
+    - 'anthropic':     ANTHROPIC_API_KEY, https://api.anthropic.com/v1/messages
+    - 'openrouter':    OPENROUTER_API_KEY, https://openrouter.ai/api/v1
+    - 'openai_compat': Local/custom OpenAI-compatible endpoint via LLM_BASE_URL
+                       (e.g., Ollama http://127.0.0.1:11434/v1 or vLLM; API key optional)
+    - 'mock':          Deterministic offline mock mode for CI (zero network calls)
     """
 
-    DEFAULT_MODELS: dict[str, str] = {
+    PROVIDER_ALIASES: ClassVar[dict[str, str]] = {
+        "local": "openai_compat",
+        "ollama": "openai_compat",
+        "vllm": "openai_compat",
+        "google": "gemini",
+    }
+
+    DEFAULT_MODELS: ClassVar[dict[str, str]] = {
         "openai": "gpt-4o-mini",
         "gemini": "gemini-2.5-flash",
         "anthropic": "claude-3-5-sonnet-20241022",
         "openrouter": "openai/gpt-4o-mini",
+        "openai_compat": "llama3.1:8b",
         "mock": "mock-offline",
     }
 
-    DEFAULT_BASE_URLS: dict[str, str] = {
+    DEFAULT_BASE_URLS: ClassVar[dict[str, str]] = {
         "openai": "https://api.openai.com/v1",
         "gemini": "https://generativelanguage.googleapis.com/v1beta/openai",
         "anthropic": "https://api.anthropic.com/v1",
         "openrouter": "https://openrouter.ai/api/v1",
+        "openai_compat": "http://127.0.0.1:11434/v1",
         "mock": "",
     }
 
@@ -1288,17 +1331,25 @@ class AsyncLLMAdapter:
         base_url: str | None = None,
         timeout: float = 90.0,
         mock_response_fn: Any | None = None,
+        mock_tool_fn: Any | None = None,
         http_transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
-        self.provider = (
-            provider or os.environ.get("HERB_LLM_PROVIDER", "mock")
+        raw_provider = (
+            provider
+            or os.environ.get("LLM_PROVIDER")
+            or os.environ.get("HYDRABRAIN_LLM_PROVIDER")
+            or os.environ.get("HERB_LLM_PROVIDER")
+            or "mock"
         ).strip().lower()
+        self.provider = self.PROVIDER_ALIASES.get(raw_provider, raw_provider)
         if self.provider not in self.DEFAULT_MODELS:
             raise ValueError(
                 f"Unsupported provider '{self.provider}'. Expected one of {sorted(self.DEFAULT_MODELS)}"
             )
         self.model = (
             model
+            or os.environ.get("LLM_MODEL")
+            or os.environ.get("HYDRABRAIN_LLM_MODEL")
             or os.environ.get("HERB_LLM_MODEL")
             or self.DEFAULT_MODELS[self.provider]
         )
@@ -1308,6 +1359,7 @@ class AsyncLLMAdapter:
         ).rstrip("/")
         self.timeout = timeout
         self._mock_response_fn = mock_response_fn
+        self._mock_tool_fn = mock_tool_fn
         self._http_transport = http_transport
 
     def _resolve_api_key(self) -> str:
@@ -1321,11 +1373,21 @@ class AsyncLLMAdapter:
             return os.environ.get("ANTHROPIC_API_KEY", "")
         if self.provider == "openrouter":
             return os.environ.get("OPENROUTER_API_KEY", "")
+        if self.provider == "openai_compat":
+            return (
+                os.environ.get("LLM_API_KEY")
+                or os.environ.get("OPENAI_API_KEY")
+                or "local"
+            )
         return ""
 
     def _resolve_base_url(self) -> str:
         if self.provider == "openai":
-            return os.environ.get("OPENAI_BASE_URL", self.DEFAULT_BASE_URLS["openai"])
+            return (
+                os.environ.get("OPENAI_BASE_URL")
+                or os.environ.get("LLM_BASE_URL")
+                or self.DEFAULT_BASE_URLS["openai"]
+            )
         if self.provider == "gemini":
             return os.environ.get("GEMINI_BASE_URL", self.DEFAULT_BASE_URLS["gemini"])
         if self.provider == "anthropic":
@@ -1336,6 +1398,12 @@ class AsyncLLMAdapter:
             return os.environ.get(
                 "OPENROUTER_BASE_URL", self.DEFAULT_BASE_URLS["openrouter"]
             )
+        if self.provider == "openai_compat":
+            return (
+                os.environ.get("LLM_BASE_URL")
+                or os.environ.get("OPENAI_BASE_URL")
+                or self.DEFAULT_BASE_URLS["openai_compat"]
+            )
         return ""
 
     def _make_client(self) -> httpx.AsyncClient:
@@ -1345,6 +1413,12 @@ class AsyncLLMAdapter:
             )
         return httpx.AsyncClient(timeout=self.timeout)
 
+    def _uses_max_completion_tokens(self) -> bool:
+        if self.provider != "openai":
+            return False
+        m = self.model.lower().split("/", 1)[-1]
+        return m.startswith(("o1", "o3", "o4", "gpt-5", "gpt-6"))
+
     async def generate(
         self,
         system_prompt: str,
@@ -1353,22 +1427,86 @@ class AsyncLLMAdapter:
         temperature: float = 0.0,
         max_tokens: int = 1024,
     ) -> LLMResponse:
+        return await self.chat_with_tools(
+            messages=[{"role": "user", "content": user_prompt}],
+            tools=None,
+            system_prompt=system_prompt,
+            temperature=temperature,
+            max_tokens=max_tokens,
+        )
+
+    async def complete(
+        self,
+        system_prompt: str,
+        user_prompt: str,
+        *,
+        temperature: float = 0.0,
+        max_tokens: int = 1024,
+    ) -> LLMResponse:
+        """Backward-compatible alias for generate()."""
+        return await self.generate(
+            system_prompt,
+            user_prompt,
+            temperature=temperature,
+            max_tokens=max_tokens,
+        )
+
+    async def chat_with_tools(
+        self,
+        messages: list[dict[str, Any]],
+        tools: Sequence[dict[str, Any]] | None = None,
+        *,
+        system_prompt: str = "",
+        temperature: float = 0.0,
+        max_tokens: int = 1024,
+    ) -> LLMResponse:
         t0 = time.perf_counter()
         if self.provider == "mock":
-            if self._mock_response_fn is not None:
-                text = str(self._mock_response_fn(system_prompt, user_prompt))
-            else:
-                cited = re.findall(r"Artifact ID:\s*([^\]\|\n]+)", user_prompt)
-                unique_cited = list(dict.fromkeys(c.strip() for c in cited))[:5]
-                text = (
-                    "Offline deterministic mock answer based on retrieved artifacts: "
-                    + (", ".join(unique_cited) if unique_cited else "none")
-                )
-            p_tok = count_tokens(system_prompt, self.model) + count_tokens(
-                user_prompt, self.model
+            return self._generate_mock(
+                system_prompt=system_prompt,
+                messages=messages,
+                tools=tools,
+                t0=t0,
             )
-            c_tok = count_tokens(text, self.model)
-            llm_ms = (time.perf_counter() - t0) * 1000.0
+
+        if self.provider != "openai_compat" and not self.api_key:
+            raise RuntimeError(
+                f"Missing API key for provider '{self.provider}'. Set the corresponding env var or pass api_key."
+            )
+
+        if self.provider == "anthropic":
+            return await self._chat_anthropic(
+                system_prompt, messages, tools, temperature, max_tokens, t0
+            )
+        return await self._chat_openai_compat(
+            system_prompt, messages, tools, temperature, max_tokens, t0
+        )
+
+    def _generate_mock(
+        self,
+        *,
+        system_prompt: str,
+        messages: list[dict[str, Any]],
+        tools: Sequence[dict[str, Any]] | None,
+        t0: float,
+    ) -> LLMResponse:
+        prompt_blob = system_prompt + "\n" + json.dumps(messages, default=str)
+        if self._mock_tool_fn is not None:
+            res = self._mock_tool_fn(system_prompt, messages, tools)
+            if isinstance(res, LLMResponse):
+                return res
+            text = str(res.get("text", ""))
+            raw_calls = res.get("tool_calls", [])
+            parsed_calls = tuple(
+                ToolCall(
+                    id=str(tc.get("id", f"call_{i}")),
+                    name=str(tc["name"]),
+                    arguments=dict(tc.get("arguments") or {}),
+                )
+                for i, tc in enumerate(raw_calls)
+            )
+            p_tok = count_tokens(prompt_blob, self.model)
+            c_tok = count_tokens(text + json.dumps(raw_calls, default=str), self.model)
             return LLMResponse(
                 text=text,
                 model=self.model,
@@ -1376,50 +1514,135 @@ class AsyncLLMAdapter:
                 prompt_tokens=p_tok,
                 completion_tokens=c_tok,
                 total_tokens=p_tok + c_tok,
-                llm_ms=llm_ms,
+                llm_ms=(time.perf_counter() - t0) * 1000.0,
                 raw_usage={"mode": "mock"},
+                tool_calls=parsed_calls,
+                stop_reason="tool_calls" if parsed_calls else "stop",
             )
 
-        if not self.api_key:
-            raise RuntimeError(
-                f"Missing API key for provider '{self.provider}'. Set the corresponding env var or pass api_key."
+        last_user = ""
+        for m in reversed(messages):
+            if m.get("role") == "user" and isinstance(m.get("content"), str):
+                last_user = m["content"]
+                break
+        if self._mock_response_fn is not None:
+            text = str(self._mock_response_fn(system_prompt, last_user))
+        else:
+            cited = re.findall(r"Artifact ID:\s*([^\]\|\n]+)", last_user)
+            unique_cited = list(dict.fromkeys(c.strip() for c in cited))[:5]
+            text = (
+                "Offline deterministic mock answer based on retrieved artifacts: "
+                + (", ".join(unique_cited) if unique_cited else "none")
             )
-
-        if self.provider == "anthropic":
-            return await self._generate_anthropic(
-                system_prompt, user_prompt, temperature, max_tokens, t0
-            )
-        return await self._generate_openai_compat(
-            system_prompt, user_prompt, temperature, max_tokens, t0
+        p_tok = count_tokens(system_prompt, self.model) + count_tokens(
+            last_user, self.model
+        )
+        c_tok = count_tokens(text, self.model)
+        llm_ms = (time.perf_counter() - t0) * 1000.0
+        return LLMResponse(
+            text=text,
+            model=self.model,
+            provider="mock",
+            prompt_tokens=p_tok,
+            completion_tokens=c_tok,
+            total_tokens=p_tok + c_tok,
+            llm_ms=llm_ms,
+            raw_usage={"mode": "mock"},
+            stop_reason="stop",
         )
 
-    async def _generate_openai_compat(
+    @staticmethod
+    def _parse_tool_args(raw: Any) -> dict[str, Any]:
+        if isinstance(raw, dict):
+            return raw
+        if isinstance(raw, str) and raw.strip():
+            try:
+                parsed = json.loads(raw)
+                return parsed if isinstance(parsed, dict) else {}
+            except json.JSONDecodeError:
+                return {}
+        return {}
+
+    async def _chat_openai_compat(
         self,
         system_prompt: str,
-        user_prompt: str,
+        messages: list[dict[str, Any]],
+        tools: Sequence[dict[str, Any]] | None,
         temperature: float,
         max_tokens: int,
         t0: float,
     ) -> LLMResponse:
-        headers = {
-            "Authorization": f"Bearer {self.api_key}",
-            "Content-Type": "application/json",
-        }
+        headers = {"Content-Type": "application/json"}
+        if self.api_key:
+            headers["Authorization"] = f"Bearer {self.api_key}"
         if self.provider == "openrouter":
             headers["HTTP-Referer"] = os.environ.get(
                 "OPENROUTER_SITE_URL", "https://hydrabrain.local"
             )
             headers["X-Title"] = os.environ.get("OPENROUTER_APP_NAME", "HydraBrain")
 
-        payload = {
+        wire_messages: list[dict[str, Any]] = []
+        if system_prompt:
+            wire_messages.append({"role": "system", "content": system_prompt})
+        for msg in messages:
+            role = msg.get("role", "user")
+            if role == "assistant" and msg.get("tool_calls"):
+                wire_messages.append(
+                    {
+                        "role": "assistant",
+                        "content": msg.get("content") or None,
+                        "tool_calls": [
+                            {
+                                "id": tc["id"],
+                                "type": "function",
+                                "function": {
+                                    "name": tc["name"],
+                                    "arguments": json.dumps(tc.get("arguments") or {}),
+                                },
+                            }
+                            for tc in msg["tool_calls"]
+                        ],
+                    }
+                )
+            elif role == "tool":
+                wire_messages.append(
+                    {
+                        "role": "tool",
+                        "tool_call_id": msg["tool_call_id"],
+                        "content": str(msg.get("content", "")),
+                    }
+                )
+            else:
+                wire_messages.append(
+                    {"role": role, "content": str(msg.get("content", ""))}
+                )
+
+        payload: dict[str, Any] = {
             "model": self.model,
-            "temperature": temperature,
-            "max_tokens": max_tokens,
-            "messages": [
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_prompt},
-            ],
+            "messages": wire_messages,
         }
+        if self._uses_max_completion_tokens():
+            payload["max_completion_tokens"] = max_tokens
+        else:
+            payload["temperature"] = temperature
+            payload["max_tokens"] = max_tokens
+
+        if tools:
+            payload["tools"] = [
+                {
+                    "type": "function",
+                    "function": {
+                        "name": t["name"],
+                        "description": t.get("description", ""),
+                        "parameters": t.get(
+                            "parameters", {"type": "object", "properties": {}}
+                        ),
+                    },
+                }
+                for t in tools
+            ]
+            payload["tool_choice"] = "auto"
+
         async with self._make_client() as client:
             resp = await client.post(
                 f"{self.base_url}/chat/completions", headers=headers, json=payload
@@ -1428,13 +1651,29 @@ class AsyncLLMAdapter:
             data = resp.json()
 
         llm_ms = (time.perf_counter() - t0) * 1000.0
-        text = str(data["choices"][0]["message"]["content"] or "")
+        choice = data["choices"][0]
+        message = choice.get("message") or {}
+        text = str(message.get("content") or "")
+        parsed_calls: list[ToolCall] = []
+        for idx, tc in enumerate(message.get("tool_calls") or []):
+            fn = tc.get("function") or {}
+            if fn.get("name"):
+                parsed_calls.append(
+                    ToolCall(
+                        id=str(tc.get("id") or f"call_{idx}"),
+                        name=str(fn["name"]),
+                        arguments=self._parse_tool_args(fn.get("arguments")),
+                    )
+                )
+
         usage = data.get("usage") or {}
+        fallback_prompt = count_tokens(
+            system_prompt + "\n" + json.dumps(wire_messages, default=str), self.model
+        )
         p_tok = int(
             usage.get("prompt_tokens")
             if usage.get("prompt_tokens") is not None
-            else count_tokens(system_prompt, self.model)
-            + count_tokens(user_prompt, self.model)
+            else fallback_prompt
         )
         c_tok = int(
             usage.get("completion_tokens")
@@ -1455,12 +1694,15 @@ class AsyncLLMAdapter:
             total_tokens=t_tok,
             llm_ms=llm_ms,
             raw_usage=usage,
+            tool_calls=tuple(parsed_calls),
+            stop_reason=str(choice.get("finish_reason") or ""),
         )
 
-    async def _generate_anthropic(
+    async def _chat_anthropic(
         self,
         system_prompt: str,
-        user_prompt: str,
+        messages: list[dict[str, Any]],
+        tools: Sequence[dict[str, Any]] | None,
         temperature: float,
         max_tokens: int,
         t0: float,
@@ -1470,13 +1712,67 @@ class AsyncLLMAdapter:
             "anthropic-version": "2023-06-01",
             "Content-Type": "application/json",
         }
-        payload = {
+        wire_messages: list[dict[str, Any]] = []
+        pending_tool_results: list[dict[str, Any]] = []
+
+        def _flush_tool_results() -> None:
+            if pending_tool_results:
+                wire_messages.append(
+                    {"role": "user", "content": list(pending_tool_results)}
+                )
+                pending_tool_results.clear()
+
+        for msg in messages:
+            role = msg.get("role", "user")
+            if role == "tool":
+                pending_tool_results.append(
+                    {
+                        "type": "tool_result",
+                        "tool_use_id": msg["tool_call_id"],
+                        "content": str(msg.get("content", "")),
+                    }
+                )
+                continue
+            _flush_tool_results()
+            if role == "assistant" and msg.get("tool_calls"):
+                blocks: list[dict[str, Any]] = []
+                if msg.get("content"):
+                    blocks.append({"type": "text", "text": str(msg["content"])})
+                for tc in msg["tool_calls"]:
+                    blocks.append(
+                        {
+                            "type": "tool_use",
+                            "id": tc["id"],
+                            "name": tc["name"],
+                            "input": dict(tc.get("arguments") or {}),
+                        }
+                    )
+                wire_messages.append({"role": "assistant", "content": blocks})
+            else:
+                wire_messages.append(
+                    {"role": role, "content": str(msg.get("content", ""))}
+                )
+        _flush_tool_results()
+
+        payload: dict[str, Any] = {
             "model": self.model,
             "system": system_prompt,
             "temperature": temperature,
             "max_tokens": max_tokens,
-            "messages": [{"role": "user", "content": user_prompt}],
+            "messages": wire_messages,
         }
+        if tools:
+            payload["tools"] = [
+                {
+                    "name": t["name"],
+                    "description": t.get("description", ""),
+                    "input_schema": t.get(
+                        "parameters", {"type": "object", "properties": {}}
+                    ),
+                }
+                for t in tools
+            ]
+
         async with self._make_client() as client:
             resp = await client.post(
                 f"{self.base_url}/messages", headers=headers, json=payload
@@ -1487,14 +1783,27 @@ class AsyncLLMAdapter:
         llm_ms = (time.perf_counter() - t0) * 1000.0
         blocks = data.get("content", [])
         text = "".join(
-            b.get("text", "") for b in blocks if isinstance(b, dict) and b.get("type") == "text"
+            b.get("text", "")
+            for b in blocks
+            if isinstance(b, dict) and b.get("type") == "text"
+        )
+        parsed_calls = tuple(
+            ToolCall(
+                id=str(b.get("id") or f"toolu_{i}"),
+                name=str(b["name"]),
+                arguments=self._parse_tool_args(b.get("input")),
+            )
+            for i, b in enumerate(blocks)
+            if isinstance(b, dict) and b.get("type") == "tool_use" and b.get("name")
         )
         usage = data.get("usage") or {}
+        fallback_prompt = count_tokens(
+            system_prompt + "\n" + json.dumps(wire_messages, default=str), self.model
+        )
         p_tok = int(
             usage.get("input_tokens")
             if usage.get("input_tokens") is not None
-            else count_tokens(system_prompt, self.model)
-            + count_tokens(user_prompt, self.model)
+            else fallback_prompt
         )
         c_tok = int(
             usage.get("output_tokens")
@@ -1510,6 +1819,8 @@ class AsyncLLMAdapter:
             total_tokens=p_tok + c_tok,
             llm_ms=llm_ms,
             raw_usage=usage,
+            tool_calls=parsed_calls,
+            stop_reason=str(data.get("stop_reason") or ""),
         )
 
 
@@ -1742,7 +2053,7 @@ def evaluate_retrieval_recall(
 
 
 def run_herb_retrieval_benchmark(
-    data_dir: str | Path = "/tmp/herb_baseline_data",
+    data_dir: str | Path = "data/herb",
     products: Sequence[str] = ("ActionGenie", "AnomalyForce"),
     *,
     embedder: EmbeddingBackend | None = None,
@@ -1754,10 +2065,17 @@ def run_herb_retrieval_benchmark(
 ) -> dict[str, Any]:
     """Run full per-product AND combined retrieval recall benchmark for Arm A and Arm B."""
     data_path = Path(data_dir)
-    directory = HERBDirectory.from_files(
-        data_path / "employee.json",
-        data_path / "customers_data.json",
+    emp_path = (
+        data_path / "metadata" / "employee.json"
+        if (data_path / "metadata" / "employee.json").exists()
+        else data_path / "employee.json"
     )
+    cust_path = (
+        data_path / "metadata" / "customers_data.json"
+        if (data_path / "metadata" / "customers_data.json").exists()
+        else data_path / "customers_data.json"
+    )
+    directory = HERBDirectory.from_files(emp_path, cust_path)
     flattener = HERBFlattener(
         directory=directory,
         enrich_metadata=enrich_metadata,
@@ -1772,7 +2090,8 @@ def run_herb_retrieval_benchmark(
     all_questions: list[HERBQuestion] = []
 
     for prod in products:
-        prod_file = data_path / f"{prod}.json"
+        nested = data_path / "products" / f"{prod}.json"
+        prod_file = nested if nested.exists() else (data_path / f"{prod}.json")
         t_idx = time.perf_counter()
         chunks = flattener.flatten_product_file(prod_file)
         questions = load_herb_questions(prod_file)
