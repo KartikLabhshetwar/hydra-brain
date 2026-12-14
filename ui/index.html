@@ -3,97 +3,935 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HydraBrain — Verifiable Company Brain on HydraDB + SelfGraph</title>
+  <title>HydraBrain Studio — Verifiable Company Brain</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0b0e14;
-      --panel: #111622;
-      --panel-2: #171e2e;
-      --border: #232d42;
-      --text: #e6ecf5;
-      --muted: #8b9bb4;
-      --accent: #38bdf8;
-      --green: #22c55e;
+      --bg: #0a0b0e;
+      --surface: #111318;
+      --surface-2: #161921;
+      --surface-inset: #0d0f14;
+      --border: rgba(255, 255, 255, 0.085);
+      --border-strong: rgba(255, 255, 255, 0.15);
+      --text: #f3f5f8;
+      --text-2: #a1a8b6;
+      --text-3: #6c7382;
+      --accent: #3b82f6;
+      --accent-soft: #60a5fa;
+      --green: #10b981;
       --amber: #f59e0b;
       --red: #ef4444;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --violet: #a78bfa;
+      --sans: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
     }
+
     * { box-sizing: border-box; }
+
     body {
-      margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans);
-      line-height: 1.5; -webkit-font-smoothing: antialiased;
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
     }
+
+    /* Header */
     header {
-      border-bottom: 1px solid var(--border); padding: 14px 24px;
-      display: flex; align-items: center; justify-content: space-between; gap: 16px;
-      background: rgba(17,22,34,0.92); position: sticky; top: 0; z-index: 20; backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      background: rgba(10, 11, 14, 0.88);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(14px);
     }
-    .brand { display: flex; align-items: center; gap: 12px; }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
     .logo {
-      width: 32px; height: 32px; border-radius: 8px; background: #0f172a; border: 1px solid var(--accent);
-      display: grid; place-items: center; font-family: var(--mono); font-weight: 700; color: var(--accent);
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      font-family: var(--mono);
+      font-weight: 600;
+      font-size: 12.5px;
+      color: var(--text);
+      flex-shrink: 0;
     }
-    .brand h1 { font-size: 16px; margin: 0; letter-spacing: -0.02em; }
-    .brand span { font-size: 12px; color: var(--muted); display: block; }
-    .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    select, input, button {
-      font-family: inherit; font-size: 13px; border-radius: 7px; border: 1px solid var(--border);
-      background: var(--panel-2); color: var(--text); padding: 7px 11px;
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 0;
+      letter-spacing: -0.02em;
+      color: var(--text);
     }
-    button { cursor: pointer; font-weight: 600; transition: border-color 0.15s, background 0.15s; }
-    button.primary { background: var(--accent); color: #06121f; border-color: var(--accent); }
-    button.primary:hover { filter: brightness(1.08); }
-    button.ghost:hover { border-color: var(--accent); }
+
+    .brand-sub {
+      font-size: 12.5px;
+      color: var(--text-3);
+      display: block;
+      margin-top: 1px;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ctrl-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-3);
+      white-space: nowrap;
+    }
+
+    .divider-v {
+      width: 1px;
+      height: 20px;
+      background: var(--border);
+      margin: 0 4px;
+    }
+
+    /* Form Controls & Buttons */
+    select, input, textarea, button {
+      font-family: inherit;
+      font-size: 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 12px;
+    }
+
+    select, input, textarea {
+      transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+    }
+
+    select:focus, input:focus, textarea:focus {
+      outline: none;
+      border-color: rgba(96, 165, 250, 0.7);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16);
+    }
+
+    textarea {
+      width: 100%;
+      resize: vertical;
+      line-height: 1.55;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      padding: 12px 14px;
+      background: var(--surface-inset);
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 500;
+      transition: transform 140ms var(--ease-out), border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--accent-soft);
+      outline-offset: 2px;
+    }
+
+    button.primary {
+      background: var(--text);
+      color: #0a0b0e;
+      border-color: var(--text);
+      font-weight: 600;
+      padding: 11px 20px;
+      border-radius: 9px;
+    }
+
+    button.primary:hover {
+      background: #ffffff;
+    }
+
+    button.primary:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    button.ingest-cta {
+      background: rgba(59, 130, 246, 0.14);
+      color: #93c5fd;
+      border-color: rgba(59, 130, 246, 0.35);
+      padding: 8px 14px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    button.ingest-cta:hover {
+      background: rgba(59, 130, 246, 0.22);
+      border-color: rgba(96, 165, 250, 0.6);
+      color: #dbeafe;
+    }
+
+    button.ghost {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--text-2);
+    }
+
+    button.ghost:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    /* Status Badges */
     .badge {
-      font-family: var(--mono); font-size: 11px; padding: 3px 8px; border-radius: 999px;
-      border: 1px solid var(--border); background: var(--panel-2); color: var(--muted);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-2);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
-    .badge.ok { color: var(--green); border-color: rgba(34,197,94,0.4); background: rgba(34,197,94,0.1); }
-    .badge.warn { color: var(--amber); border-color: rgba(245,158,11,0.4); background: rgba(245,158,11,0.1); }
-    .badge.err { color: var(--red); border-color: rgba(239,68,68,0.4); background: rgba(239,68,68,0.1); }
-    main { max-width: 1340px; margin: 0 auto; padding: 20px 24px 56px; display: grid; gap: 18px; }
-    .tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
-    .tab { background: transparent; border: 1px solid transparent; color: var(--muted); padding: 6px 12px; }
-    .tab.active { background: var(--panel-2); border-color: var(--border); color: var(--text); }
+
+    .badge.ok {
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.32);
+      background: rgba(16, 185, 129, 0.1);
+    }
+
+    .badge.warn {
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.14);
+    }
+
+    .badge.err {
+      color: #f87171;
+      border-color: rgba(239, 68, 68, 0.38);
+      background: rgba(239, 68, 68, 0.11);
+    }
+
+    .badge.info {
+      color: #93c5fd;
+      border-color: rgba(59, 130, 246, 0.35);
+      background: rgba(59, 130, 246, 0.1);
+    }
+
+    .live-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    /* Layout Shell */
+    main {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 28px 40px 72px;
+      display: grid;
+      gap: 24px;
+    }
+
+    .nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+    }
+
+    .tab {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
+      color: var(--text-3);
+      padding: 12px 16px;
+      margin-bottom: -1px;
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+
+    .tab:hover {
+      color: var(--text-2);
+    }
+
+    .tab.active {
+      color: var(--text);
+      font-weight: 600;
+      border-bottom-color: var(--text);
+    }
+
+    .nav-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 8px;
+    }
+
+    .view {
+      display: grid;
+      gap: 24px;
+    }
+
+    /* Cards & Surfaces */
     .card {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px 28px;
+      min-width: 0;
     }
-    .card h2 { font-size: 14px; margin: 0 0 12px; color: var(--text); display: flex; align-items: center; justify-content: space-between; }
-    .query-bar { display: flex; gap: 10px; }
-    .query-bar input { flex: 1; padding: 10px 13px; font-size: 14px; }
-    .presets { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-    .preset { font-size: 12px; padding: 5px 10px; background: var(--panel-2); color: var(--muted); }
-    .preset:hover { color: var(--text); border-color: var(--accent); }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-    @media (max-width: 960px) { .grid-2, .grid-4 { grid-template-columns: 1fr; } }
-    .kpi { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
-    .kpi .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
-    .kpi .val { font-size: 24px; font-weight: 700; font-family: var(--mono); margin-top: 4px; }
-    .kpi .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .pills { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+
+    .card.arm-hb {
+      border-top: 2px solid rgba(16, 185, 129, 0.72);
+    }
+
+    .card.arm-hb.abstention {
+      border-color: rgba(245, 158, 11, 0.36);
+      border-top: 2px solid var(--amber);
+    }
+
+    .card.arm-vr {
+      border-top: 2px solid rgba(239, 68, 68, 0.68);
+    }
+
+    .arm-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .arm-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 0;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .arm-subtitle {
+      font-size: 12.5px;
+      color: var(--text-3);
+      margin-top: 2px;
+    }
+
+    /* Query Workbench */
+    .query-bar {
+      display: flex;
+      gap: 12px;
+    }
+
+    .query-bar input {
+      flex: 1;
+      padding: 12px 16px;
+      font-size: 14px;
+      border-radius: 9px;
+      background: var(--surface-inset);
+      border-color: var(--border-strong);
+    }
+
+    .presets {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    .preset {
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 7px 13px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      color: var(--text-2);
+      border: 1px solid var(--border);
+    }
+
+    .preset:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .preset.active-preset {
+      color: var(--text);
+      border-color: rgba(96, 165, 250, 0.55);
+      background: rgba(59, 130, 246, 0.14);
+    }
+
+    .timetravel-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+      padding: 13px 16px;
+      border-radius: 10px;
+      background: var(--surface-inset);
+      border: 1px solid var(--border);
+    }
+
+    .tt-chips {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tt-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-2);
+      margin-right: 4px;
+    }
+
+    .tt-chip {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text-2);
+      border: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tt-chip:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .tt-chip.active-tt {
+      color: #93c5fd;
+      border-color: rgba(96, 165, 250, 0.6);
+      background: rgba(59, 130, 246, 0.15);
+    }
+
+    .tt-hint {
+      font-size: 12px;
+      color: var(--text-3);
+    }
+
+    /* Comparison Grid */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+      gap: 26px;
+      align-items: start;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 1140px) {
+      header { padding: 14px 20px; flex-wrap: wrap; }
+      main { padding: 20px 20px 56px; }
+      .grid-2, .grid-4 { grid-template-columns: 1fr; }
+      .controls { flex-wrap: wrap; }
+    }
+
+    /* Metric Tiles */
+    .kpi {
+      background: var(--surface-inset);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 15px;
+    }
+
+    .kpi .label {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-3);
+    }
+
+    .kpi .val {
+      font-size: 17px;
+      font-weight: 600;
+      font-family: var(--mono);
+      margin-top: 4px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi .sub {
+      font-size: 11.5px;
+      color: var(--text-3);
+      margin-top: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Answer & Diagnostic Panels */
+    .answer-box {
+      background: var(--surface-inset);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 18px 20px;
+      margin-top: 18px;
+      font-size: 13.5px;
+    }
+
+    .answer-box.abstain-banner {
+      background: rgba(245, 158, 11, 0.08);
+      border-color: rgba(245, 158, 11, 0.42);
+    }
+
+    .answer-box.vr-warn {
+      background: rgba(239, 68, 68, 0.065);
+      border-color: rgba(239, 68, 68, 0.3);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-2);
+    }
+
+    .section-count {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--text-3);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pills {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
     .pill {
-      font-family: var(--mono); font-size: 11px; padding: 3px 7px; border-radius: 5px;
-      background: #0d1320; border: 1px solid var(--border); color: var(--accent);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-2);
     }
+
+    .pill.green {
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.32);
+      background: rgba(16, 185, 129, 0.09);
+    }
+
+    .pill.red {
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.38);
+      background: rgba(239, 68, 68, 0.1);
+    }
+
+    .pill.amber {
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.38);
+      background: rgba(245, 158, 11, 0.1);
+    }
+
+    .pill.violet {
+      color: #c4b5fd;
+      border-color: rgba(167, 139, 250, 0.35);
+      background: rgba(167, 139, 250, 0.1);
+    }
+
+    .pill.blue {
+      color: #93c5fd;
+      border-color: rgba(59, 130, 246, 0.35);
+      background: rgba(59, 130, 246, 0.1);
+    }
+
+    .diag-list {
+      margin: 10px 0 0;
+      padding-left: 18px;
+      font-size: 13px;
+      color: #fecaca;
+      line-height: 1.6;
+    }
+
+    .diag-list li {
+      margin-bottom: 5px;
+    }
+
+    .identity-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-top: 8px;
+      font-size: 13px;
+    }
+
+    .version-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-top: 8px;
+      font-size: 12px;
+      font-family: var(--mono);
+    }
+
+    .version-name {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text);
+    }
+
+    .version-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Evidence Graph */
+    .graph-block {
+      margin-top: 20px;
+    }
+
     .graph-box {
-      width: 100%; height: 340px; background: #080b10; border: 1px solid var(--border);
-      border-radius: 8px; overflow: hidden; position: relative;
+      width: 100%;
+      height: 306px;
+      background: #080a0e;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      overflow: hidden;
+      position: relative;
+      padding: 8px;
     }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
-    th { color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
-    td.num, th.num { text-align: right; font-family: var(--mono); }
-    .bar-wrap { height: 8px; background: #0d1320; border-radius: 99px; overflow: hidden; margin-top: 4px; }
+
+    .edge-inspector {
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: var(--text-3);
+      font-family: var(--mono);
+      background: var(--surface-inset);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .provenance-block {
+      margin-top: 20px;
+    }
+
+    /* Retrieved Chunks */
+    .chunks-block {
+      margin-top: 20px;
+    }
+
+    .chunks-list {
+      display: grid;
+      gap: 12px;
+      max-height: 470px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .chunk-card {
+      background: var(--surface-inset);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 16px;
+    }
+
+    .chunk-card.flagged {
+      border-color: rgba(239, 68, 68, 0.42);
+      background: rgba(239, 68, 68, 0.055);
+    }
+
+    .chunk-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      margin-bottom: 7px;
+      color: var(--text-2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chunk-snippet {
+      font-size: 12.5px;
+      color: #a9b2c2;
+      line-height: 1.55;
+      word-break: break-word;
+    }
+
+    details.raw-json {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    details.raw-json summary {
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-3);
+      user-select: none;
+      padding: 2px 0;
+    }
+
+    details.raw-json summary:hover {
+      color: var(--text-2);
+    }
+
+    pre {
+      margin: 10px 0 0;
+      background: var(--surface-inset);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 14px 16px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      overflow: auto;
+      max-height: 240px;
+      color: var(--text-2);
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    th, td {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    tbody tr:hover {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    th {
+      color: var(--text-3);
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    td.num, th.num {
+      text-align: right;
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bar-wrap {
+      height: 8px;
+      background: var(--surface-inset);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
     .bar-fill { height: 100%; border-radius: 99px; background: var(--accent); }
     .bar-fill.green { background: var(--green); }
     .bar-fill.amber { background: var(--amber); }
-    pre {
-      margin: 0; background: #080b10; border: 1px solid var(--border); border-radius: 8px;
-      padding: 12px; font-family: var(--mono); font-size: 12px; overflow: auto; max-height: 240px; color: #c7d4e8;
+
+    /* Modal — Emil Kowalski entrance discipline: never scale(0), smooth ease-out under 250ms */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 7, 10, 0.78);
+      backdrop-filter: blur(8px);
+      z-index: 50;
+      display: grid;
+      place-items: center;
+      padding: 32px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms var(--ease-out);
     }
-    .hidden { display: none; }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 780px;
+      max-height: 92vh;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 28px 32px;
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.65);
+      transform: scale(0.96);
+      opacity: 0;
+      transform-origin: center;
+      transition: transform 200ms var(--ease-out), opacity 180ms var(--ease-out);
+    }
+
+    .modal-backdrop.open .modal-panel {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .modal-head h2 {
+      margin: 0 0 4px;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-2);
+      margin-bottom: 6px;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      padding: 10px 12px;
+      background: var(--surface-inset);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-2);
+      margin: 16px 0 20px;
+      padding: 12px 15px;
+      border-radius: 9px;
+      background: var(--surface-inset);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .checkbox-row input {
+      width: auto;
+      accent-color: var(--accent);
+    }
+
+    .ingest-result {
+      margin-top: 20px;
+      padding: 18px 20px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .hidden { display: none !important; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -101,65 +939,183 @@
     <div class="brand">
       <div class="logo">HB</div>
       <div>
-        <h1>HydraBrain Studio</h1>
-        <span>HydraDB v0.5.0 + SelfGraph v0.3.0 · Salesforce/HERB Verifiable Company Brain</span>
+        <h1 class="brand-title">HydraBrain Studio</h1>
+        <span class="brand-sub">Verifiable company memory on HydraDB and SelfGraph</span>
       </div>
     </div>
+
     <div class="controls">
-      <select id="productSelect">
-        <option value="ActionGenie">ActionGenie (dev)</option>
-        <option value="ContextForce">ContextForce (dev)</option>
-        <option value="LeadForce">LeadForce (dev)</option>
-        <option value="MonitorForce">MonitorForce (dev)</option>
-        <option value="PersonalizeForce">PersonalizeForce (dev)</option>
-        <option value="VizForce">VizForce (dev)</option>
-      </select>
-      <input id="asOfInput" type="date" title="Bitemporal as_of date filter" />
-      <span id="healthBadge" class="badge ok">HydraDB Live</span>
+      <div class="ctrl-group">
+        <span class="ctrl-label">Product</span>
+        <select id="productSelect">
+          <option value="ActionGenie">ActionGenie</option>
+          <option value="ContextForce">ContextForce</option>
+          <option value="LeadForce">LeadForce</option>
+          <option value="MonitorForce">MonitorForce</option>
+          <option value="PersonalizeForce">PersonalizeForce</option>
+          <option value="VizForce">VizForce</option>
+        </select>
+      </div>
+      <div class="ctrl-group">
+        <span class="ctrl-label">As of</span>
+        <input id="asOfInput" type="date" title="Bitemporal as_of date filter" onchange="onAsOfChanged()" />
+        <button class="ghost" onclick="setTimeTravel('')" title="Reset to latest state">Latest</button>
+      </div>
+      <span class="divider-v"></span>
+      <button class="ingest-cta" onclick="openIngestModal()">+ Live SelfGraph Ingest</button>
+      <span id="healthBadge" class="badge ok"><span class="live-dot"></span>HydraDB Live</span>
     </div>
   </header>
 
   <main>
-    <div class="tabs">
-      <button class="tab active" onclick="switchTab('explorer', this)">Live Evidence Explorer</button>
-      <button class="tab" onclick="switchTab('benchmark', this)">make eval Benchmark</button>
-      <button class="tab" onclick="switchTab('timeline', this)">Bitemporal Supersession</button>
+    <div class="nav-row">
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab('explorer', this)">Live Evidence Explorer</button>
+        <button class="tab" onclick="switchTab('benchmark', this)">Benchmark Results</button>
+        <button class="tab" onclick="switchTab('timeline', this)">Bitemporal Supersession</button>
+      </div>
+      <div class="nav-meta">
+        <span id="stripAsOf" class="badge info hidden"></span>
+        <span id="stripTokenDelta" class="badge ok">Context comparison ready</span>
+      </div>
     </div>
 
     <section id="tab-explorer" class="view">
       <div class="card">
-        <h2>Ask the Company Brain <span class="badge">Parameterized Read-Only HydraDB Tools · Zero Free-Form Cypher</span></h2>
         <div class="query-bar">
-          <input id="queryInput" value="Find employee IDs of the authors and key reviewers of the Market Research Report for the ActionGenie product?" />
-          <button class="primary" onclick="runQuery()">Trace Evidence Path</button>
+          <input id="queryInput" value="Find the employee IDs of engineers who authored maximum number of PRs in ContextForce for bug fixes that are now reopened by customers." />
+          <button class="primary" id="runBtn" onclick="runQuery()">Compare arms</button>
         </div>
-        <div class="presets">
-          <button class="preset" onclick="setPreset('Find employee IDs of the authors and key reviewers of the Market Research Report for the ActionGenie product?')">4-Source Doc Authors & Reviewers</button>
-          <button class="preset" onclick="setPreset('Find the names of companies were affected by issues in the Database Management & Logging System of ActionGenie?')">Component -> Customer -> Company Join</button>
-          <button class="preset" onclick="setPreset('Find all PR links submitted by eid_8c5414f1 to resolve bugs reported by TechCorp in ActionGenie?')">Multi-Hop Person -> PR -> Bug -> Company</button>
-          <button class="preset" onclick="setPreset('Find names of companies that reported bugs that were later determined to not require any fixes in ActionGenie?')">Unanswerable Abstention Proof</button>
+
+        <div class="presets" id="presetBar">
+          <button class="preset" data-preset="reopened" onclick="applyPreset('reopened')">Multi-hop reopened bugs</button>
+          <button class="preset" data-preset="disambig" onclick="applyPreset('disambig')">Duplicate-name disambiguation</button>
+          <button class="preset" data-preset="bitemporal" onclick="applyPreset('bitemporal')">Bitemporal as_of replay</button>
+          <button class="preset" data-preset="unanswerable" onclick="applyPreset('unanswerable')">Unanswerable abstention</button>
+          <button class="preset" data-preset="doc_people" onclick="applyPreset('doc_people')">Four-source document reviewers</button>
+        </div>
+
+        <div class="timetravel-bar">
+          <div class="tt-chips">
+            <span class="tt-label">Time-travel as_of</span>
+            <button class="tt-chip" data-asof="" onclick="setTimeTravel('')">Latest</button>
+            <button class="tt-chip" data-asof="2026-06-29" onclick="setTimeTravel('2026-06-29', 'prd')">2026-06-29 (PRD v1)</button>
+            <button class="tt-chip" data-asof="2026-07-05" onclick="setTimeTravel('2026-07-05', 'prd')">2026-07-05 (PRD v2)</button>
+            <button class="tt-chip" data-asof="2026-07-08" onclick="setTimeTravel('2026-07-08', 'prd')">2026-07-08 (PRD v3)</button>
+            <button class="tt-chip" data-asof="2026-07-16" onclick="setTimeTravel('2026-07-16', 'spec')">2026-07-16 (Spec v2)</button>
+          </div>
+          <span class="tt-hint">Select a timestamp to replay superseded document versions</span>
         </div>
       </div>
 
-      <div class="grid-2" style="margin-top:16px;">
-        <div class="card">
-          <h2>HydraBrain (HydraDB + SelfGraph) <span id="hbVerdict" class="badge ok">VERIFIED</span></h2>
-          <div class="grid-4" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 12px;">
-            <div class="kpi"><div class="label">Tool Used</div><div class="val" id="hbTool" style="font-size:14px;">doc_people</div></div>
-            <div class="kpi"><div class="label">Latency</div><div class="val" id="hbLat" style="font-size:18px;">-- ms</div></div>
-            <div class="kpi"><div class="label">Answerability</div><div class="val" id="hbGate" style="font-size:14px;">--</div></div>
+      <div class="grid-2">
+        <!-- LEFT COLUMN: HYDRABRAIN -->
+        <div class="card arm-hb" id="hbCard">
+          <div class="arm-header">
+            <div>
+              <h2 class="arm-title">HydraBrain</h2>
+              <div class="arm-subtitle">HydraDB + SelfGraph read-only ontology tools</div>
+            </div>
+            <span id="hbVerdict" class="badge ok">VERIFIED PATH</span>
           </div>
-          <pre id="hbOutput">Click "Trace Evidence Path" to query live HydraDB + SelfGraph...</pre>
-          <div class="pills" id="hbEvidence"></div>
+
+          <div class="grid-3">
+            <div class="kpi">
+              <div class="label">Graph tool</div>
+              <div class="val" id="hbTool" style="font-size:14px;">--</div>
+              <div class="sub">Parameterized query</div>
+            </div>
+            <div class="kpi">
+              <div class="label">Context size</div>
+              <div class="val" id="hbTokens">-- tok</div>
+              <div class="sub" id="hbTokenSub">Verified graph slice</div>
+            </div>
+            <div class="kpi">
+              <div class="label">Latency</div>
+              <div class="val" id="hbLat">-- ms</div>
+              <div class="sub" id="hbGate">Gate: --</div>
+            </div>
+          </div>
+
+          <div class="answer-box" id="hbAnswerBox">
+            <div class="section-head">
+              <span class="section-label">Verified answer</span>
+              <span class="section-count" id="hbMetaTag"></span>
+            </div>
+            <div id="hbAnswerContent">Run a query to inspect verified HydraDB paths.</div>
+          </div>
+
+          <div class="graph-block">
+            <div class="section-head">
+              <span class="section-label">Evidence traversal graph</span>
+              <span class="section-count">Hover any edge for source IDs</span>
+            </div>
+            <div class="graph-box" id="graphBox">
+              <svg id="graphSvg" width="100%" height="100%" viewBox="0 0 700 288"></svg>
+            </div>
+            <div id="edgeInspector" class="edge-inspector">
+              Hover an edge in the graph to inspect its source provenance record IDs.
+            </div>
+          </div>
+
+          <div class="provenance-block">
+            <div class="section-head">
+              <span class="section-label">Source record IDs (src)</span>
+              <span class="section-count" id="hbEvidenceCount">0 records</span>
+            </div>
+            <div class="pills" id="hbEvidence"></div>
+          </div>
+
+          <details class="raw-json">
+            <summary>Inspect raw HydraDB tool payload</summary>
+            <pre id="hbOutput"></pre>
+          </details>
         </div>
 
-        <div class="card">
-          <h2>Interactive Evidence Traversal Graph <span class="badge">Every Edge Carries Source Record IDs</span></h2>
-          <div class="graph-box" id="graphBox">
-            <svg id="graphSvg" width="100%" height="100%" viewBox="0 0 640 340"></svg>
+        <!-- RIGHT COLUMN: VECTOR RAG BASELINE -->
+        <div class="card arm-vr" id="vrCard">
+          <div class="arm-header">
+            <div>
+              <h2 class="arm-title">Vector RAG baseline</h2>
+              <div class="arm-subtitle">Dense cosine top-k over the exact same HERB corpus</div>
+            </div>
+            <span id="vrVerdict" class="badge err">FLAT TOP-K</span>
           </div>
-          <div id="edgeInspector" style="margin-top:10px; font-size:12px; color:var(--muted); font-family:var(--mono);">
-            Hover any node or edge to inspect source provenance IDs.
+
+          <div class="grid-3">
+            <div class="kpi">
+              <div class="label">Embedder</div>
+              <div class="val" id="vrModel" style="font-size:13px;">bge-small-en-v1.5</div>
+              <div class="sub">No ontology or joins</div>
+            </div>
+            <div class="kpi">
+              <div class="label">Context size</div>
+              <div class="val" id="vrTokens">-- tok</div>
+              <div class="sub" id="vrTopK">Top-10 flat chunks</div>
+            </div>
+            <div class="kpi">
+              <div class="label">Latency</div>
+              <div class="val" id="vrLat">-- ms</div>
+              <div class="sub" id="vrAbstainSub">Abstention gate: none</div>
+            </div>
+          </div>
+
+          <div class="answer-box vr-warn" id="vrDiagnostics">
+            <div class="section-head">
+              <span class="section-label" style="color:#fca5a5;">Observed Vector RAG failure</span>
+              <span id="vrFailBadge" class="badge err">Unverified</span>
+            </div>
+            <div id="vrAnswerText" style="font-weight:600; color:#fee2e2; line-height:1.5; overflow-wrap:anywhere;"></div>
+            <ul class="diag-list" id="vrFailureList"></ul>
+            <div class="pills" id="vrCandidatePills"></div>
+          </div>
+
+          <div class="chunks-block">
+            <div class="section-head">
+              <span class="section-label">Top retrieved flat chunks</span>
+              <span class="section-count" id="vrChunkSummary">0 chunks</span>
+            </div>
+            <div class="chunks-list" id="vrChunks"></div>
           </div>
         </div>
       </div>
@@ -167,8 +1123,14 @@
 
     <section id="tab-benchmark" class="view hidden">
       <div class="grid-4" id="benchKpis"></div>
-      <div class="card" style="margin-top:16px;">
-        <h2>make eval Head-to-Head Results <span id="benchMeta" class="badge">outputs/eval_results.json</span></h2>
+      <div class="card">
+        <div class="arm-header">
+          <div>
+            <h2 class="arm-title">Head-to-head benchmark results</h2>
+            <div class="arm-subtitle">Reproducible evaluation across Dense Vector RAG, Hybrid RAG, and HydraBrain</div>
+          </div>
+          <span id="benchMeta" class="badge">outputs/eval_results.json</span>
+        </div>
         <table>
           <thead>
             <tr>
@@ -176,32 +1138,36 @@
               <th class="num">Overall %</th>
               <th class="num">Answerable %</th>
               <th class="num">Abstention %</th>
-              <th class="num">Med Input Tokens</th>
-              <th class="num">Mean Cost / Q</th>
-              <th class="num">p50 Latency</th>
+              <th class="num">Median input tokens</th>
+              <th class="num">Mean cost / Q</th>
+              <th class="num">p50 latency</th>
             </tr>
           </thead>
           <tbody id="benchBody"></tbody>
         </table>
       </div>
-      <div class="card" style="margin-top:16px;">
-        <h2>Per-Category Breakdown (HydraBrain vs Hybrid RAG vs Vector RAG)</h2>
+      <div class="card">
+        <h2 class="arm-title" style="margin-bottom:18px;">Accuracy by question category</h2>
         <div id="categoryBars"></div>
       </div>
     </section>
 
     <section id="tab-timeline" class="view hidden">
       <div class="card">
-        <h2>Bitemporal Document Supersession Chains (SelfGraph replace_source=True + as_of)
+        <div class="arm-header">
+          <div>
+            <h2 class="arm-title">Bitemporal document supersession chains</h2>
+            <div class="arm-subtitle">Tracked via SelfGraph replace_source=True and event_time in HydraDB</div>
+          </div>
           <button class="ghost" onclick="loadTimeline()">Refresh from HydraDB</button>
-        </h2>
+        </div>
         <table>
           <thead>
             <tr>
               <th>Relation</th>
               <th>Source / Product</th>
-              <th>Document Version</th>
-              <th>Event Time</th>
+              <th>Document version</th>
+              <th>Event time</th>
               <th>Status</th>
               <th>Provenance</th>
             </tr>
@@ -212,7 +1178,164 @@
     </section>
   </main>
 
+  <!-- LIVE SELFGRAPH INGEST MODAL -->
+  <div id="ingestModal" class="modal-backdrop" onclick="if (event.target === this) closeIngestModal()">
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="ingestModalTitle">
+      <div class="modal-head">
+        <div>
+          <h2 id="ingestModalTitle">Live SelfGraph Ingest</h2>
+          <div style="font-size:13px; color:var(--text-3);">
+            Paste a Slack message, PR update, incident note, or spec revision. SelfGraph turns raw text into typed HydraDB nodes and edges live.
+          </div>
+        </div>
+        <button class="ghost" onclick="closeIngestModal()">Close</button>
+      </div>
+
+      <div class="presets" style="margin-top:0; margin-bottom:18px;">
+        <button class="preset" onclick="fillIngestSample('doc_supersede')">PRD v4 supersession</button>
+        <button class="preset" onclick="fillIngestSample('incident')">P0 reopened incident</button>
+        <button class="preset" onclick="fillIngestSample('pr_update')">PR fix and review note</button>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="ingestProduct">Target product namespace</label>
+          <select id="ingestProduct">
+            <option value="ActionGenie">ActionGenie (herb_actiongenie)</option>
+            <option value="ContextForce">ContextForce (herb_contextforce)</option>
+            <option value="LeadForce">LeadForce (herb_leadforce)</option>
+            <option value="MonitorForce">MonitorForce (herb_monitorforce)</option>
+            <option value="PersonalizeForce">PersonalizeForce (herb_personalizeforce)</option>
+            <option value="VizForce">VizForce (herb_vizforce)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="ingestType">Artifact type</label>
+          <select id="ingestType">
+            <option value="slack">Slack message</option>
+            <option value="incident">Incident or bug note</option>
+            <option value="pr">PR update</option>
+            <option value="doc_version">Document version (bitemporal)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="ingestEventTime">Event timestamp</label>
+          <input id="ingestEventTime" type="date" value="2026-08-15" />
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom:14px;">
+        <label for="ingestSourceId">Source ID (optional — reuse with replace_source to supersede prior edges)</label>
+        <input id="ingestSourceId" placeholder="doc_series:leadforce:product-requirements-document" />
+      </div>
+
+      <div class="field">
+        <label for="ingestText">Raw enterprise text</label>
+        <textarea id="ingestText" rows="5" placeholder="Paste raw Slack message, PR note, or spec revision..."></textarea>
+      </div>
+
+      <label class="checkbox-row">
+        <input id="ingestReplaceSource" type="checkbox" />
+        <span>Enable <code>replace_source=True</code> to retire superseded edges from the same source ID for bitemporal replay</span>
+      </label>
+
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button class="ghost" onclick="closeIngestModal()">Cancel</button>
+        <button class="primary" id="ingestSubmitBtn" onclick="submitLiveIngest()">Ingest into HydraDB</button>
+      </div>
+
+      <div id="ingestResultBox" class="ingest-result hidden">
+        <div class="section-head">
+          <span class="section-label" id="ingestResultTitle" style="color:#34d399;">Ingested into HydraDB</span>
+          <span class="section-count" id="ingestResultMeta"></span>
+        </div>
+        <div id="ingestResultSummary" style="font-size:12.5px; color:var(--text-2); margin-bottom:4px;"></div>
+        <div class="pills" id="ingestEntityPills"></div>
+        <div class="pills" id="ingestRelPills"></div>
+        <div style="margin-top:14px; display:flex; justify-content:flex-end;">
+          <button class="primary" onclick="queryIngestedFact()">Trace in Evidence Explorer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
+    const PRESETS = {
+      reopened: {
+        product: 'ContextForce',
+        as_of: '',
+        question: 'Find the employee IDs of engineers who authored maximum number of PRs in ContextForce for bug fixes that are now reopened by customers.'
+      },
+      disambig: {
+        product: 'ActionGenie',
+        as_of: '',
+        question: 'Disambiguate all employees named Ian Miller in ActionGenie and show their roles and document provenance.'
+      },
+      bitemporal: {
+        product: 'ActionGenie',
+        as_of: '2026-07-05',
+        question: 'What is the current version of the Product Requirements Document for ActionGenie as of 2026-07-05?'
+      },
+      unanswerable: {
+        product: 'ActionGenie',
+        as_of: '',
+        question: 'Find names of companies that reported bugs that were later determined to not require any fixes in ActionGenie?'
+      },
+      doc_people: {
+        product: 'ActionGenie',
+        as_of: '',
+        question: 'Find employee IDs of the authors and key reviewers of the Market Research Report for the ActionGenie product?'
+      }
+    };
+
+    const INGEST_SAMPLES = {
+      doc_supersede: {
+        product: 'LeadForce',
+        source_type: 'doc_version',
+        event_time: '2026-08-15',
+        source_id: 'doc_series:leadforce:product-requirements-document',
+        replace_source: true,
+        text: "Product Requirements Document v4 update authored by eid_fd8cecea and reviewed by eid_bed67c52: supersedes prior PRD version with mandatory read-only MCP audit logging and per-namespace ACL isolation."
+      },
+      incident: {
+        product: 'LeadForce',
+        source_type: 'incident',
+        event_time: '2026-12-14',
+        source_id: '',
+        replace_source: false,
+        text: "P0 Escalation in #bug-live-demo: Customer CUST-0001 (TechCorp) reopened bug 'Webhook Retry Storm on Batch Export'. Fix PR#901 https://github.com/salesforce/LeadForce/pull/901 opened by eid_af89b40b and reviewed by eid_fd8cecea."
+      },
+      pr_update: {
+        product: 'LeadForce',
+        source_type: 'pr',
+        event_time: '2026-12-14',
+        source_id: '',
+        replace_source: false,
+        text: "PR#905 https://github.com/salesforce/LeadForce/pull/905 opened by eid_8c5414f1 and reviewed by eid_bed67c52: resolves 'OAuth Token Refresh Timeout' impacting BlueWave and DataSolutions."
+      }
+    };
+
+    let lastIngestResponse = null;
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function shortGraphLabel(label) {
+      return String(label || '')
+        .replace(/Product Requirements Document/gi, 'PRD')
+        .replace(/Technical Specifications Document/gi, 'Tech Spec')
+        .replace(/Market Research Report/gi, 'Market Research')
+        .replace(/System Design Document/gi, 'System Design')
+        .replace(/Product Vision Document/gi, 'Product Vision')
+        .replace(/\s*\([^)]*onforcex[^)]*\)/gi, '')
+        .trim();
+    }
+
     function switchTab(name, btn) {
       document.querySelectorAll('.view').forEach(el => el.classList.add('hidden'));
       document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
@@ -222,104 +1345,514 @@
       if (name === 'timeline') loadTimeline();
     }
 
-    function setPreset(q) {
-      document.getElementById('queryInput').value = q;
+    function syncTimeTravelChips(asOfVal) {
+      document.querySelectorAll('.tt-chip').forEach(el => {
+        el.classList.toggle('active-tt', (el.dataset.asof || '') === (asOfVal || ''));
+      });
+    }
+
+    function onAsOfChanged() {
+      const val = document.getElementById('asOfInput').value || '';
+      syncTimeTravelChips(val);
+      runQuery();
+    }
+
+    function setTimeTravel(asOfVal, docHint) {
+      document.getElementById('asOfInput').value = asOfVal;
+      syncTimeTravelChips(asOfVal);
+      if (asOfVal) {
+        if (docHint === 'spec') {
+          document.getElementById('productSelect').value = 'ActionGenie';
+          document.getElementById('queryInput').value =
+            'What is the current version of the Technical Specifications Document for ActionGenie as of ' + asOfVal + '?';
+        } else if (docHint === 'prd') {
+          document.getElementById('productSelect').value = 'ActionGenie';
+          document.getElementById('queryInput').value =
+            'What is the current version of the Product Requirements Document for ActionGenie as of ' + asOfVal + '?';
+        }
+        document.querySelectorAll('.preset').forEach(el => {
+          el.classList.toggle('active-preset', el.dataset.preset === 'bitemporal');
+        });
+      }
+      runQuery();
+    }
+
+    function applyPreset(key) {
+      const p = PRESETS[key];
+      if (!p) return;
+      document.getElementById('productSelect').value = p.product;
+      document.getElementById('asOfInput').value = p.as_of;
+      document.getElementById('queryInput').value = p.question;
+      syncTimeTravelChips(p.as_of);
+      document.querySelectorAll('.preset').forEach(el => {
+        el.classList.toggle('active-preset', el.dataset.preset === key);
+      });
+      runQuery();
+    }
+
+    function openIngestModal() {
+      document.getElementById('ingestProduct').value = document.getElementById('productSelect').value;
+      document.getElementById('ingestResultBox').classList.add('hidden');
+      if (!document.getElementById('ingestText').value.trim()) {
+        fillIngestSample('doc_supersede');
+      }
+      document.getElementById('ingestModal').classList.add('open');
+    }
+
+    function closeIngestModal() {
+      document.getElementById('ingestModal').classList.remove('open');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeIngestModal();
+    });
+
+    function fillIngestSample(kind) {
+      const s = INGEST_SAMPLES[kind];
+      if (!s) return;
+      document.getElementById('ingestProduct').value = s.product;
+      document.getElementById('ingestType').value = s.source_type;
+      document.getElementById('ingestEventTime').value = s.event_time;
+      document.getElementById('ingestSourceId').value = s.source_id;
+      document.getElementById('ingestReplaceSource').checked = s.replace_source;
+      document.getElementById('ingestText').value = s.text;
+    }
+
+    async function submitLiveIngest() {
+      const btn = document.getElementById('ingestSubmitBtn');
+      const text = document.getElementById('ingestText').value.trim();
+      if (text.length < 5) return;
+      btn.disabled = true;
+      btn.textContent = 'Ingesting...';
+      try {
+        const payload = {
+          product: document.getElementById('ingestProduct').value,
+          source_type: document.getElementById('ingestType').value,
+          event_time: document.getElementById('ingestEventTime').value || null,
+          source_id: document.getElementById('ingestSourceId').value.trim() || null,
+          replace_source: document.getElementById('ingestReplaceSource').checked,
+          text
+        };
+        const res = await fetch('/api/ingest/note', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        lastIngestResponse = data;
+
+        document.getElementById('ingestResultBox').classList.remove('hidden');
+        document.getElementById('ingestResultTitle').textContent =
+          'Ingested into ' + data.namespace + ' (' + data.latency_ms + ' ms)';
+        document.getElementById('ingestResultMeta').textContent =
+          data.entity_count + ' nodes, ' + data.relation_count + ' edges, ' + data.retired_count + ' retired';
+        document.getElementById('ingestResultSummary').textContent =
+          'Artifact ' + data.artifact_id + ' under source ' + data.source_id +
+          (data.retired_count > 0 ? ' — SelfGraph retired ' + data.retired_count + ' superseded edge(s).' : '.');
+
+        document.getElementById('ingestEntityPills').innerHTML = (data.entities_created || [])
+          .map(e => '<span class="pill green">' + escapeHtml(e.type) + ': ' + escapeHtml(shortGraphLabel(e.name)) + '</span>')
+          .join('');
+        document.getElementById('ingestRelPills').innerHTML = (data.relations_created || [])
+          .map(r => '<span class="pill violet">' + escapeHtml(r.type) + '</span>')
+          .join('');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Ingest into HydraDB';
+      }
+    }
+
+    function queryIngestedFact() {
+      if (!lastIngestResponse) return;
+      document.getElementById('productSelect').value = lastIngestResponse.product;
+      document.getElementById('asOfInput').value = lastIngestResponse.suggested_as_of || '';
+      syncTimeTravelChips(lastIngestResponse.suggested_as_of || '');
+      document.getElementById('queryInput').value = lastIngestResponse.suggested_query;
+      closeIngestModal();
       runQuery();
     }
 
     function renderGraph(edges) {
       const svg = document.getElementById('graphSvg');
       svg.innerHTML = '';
+      const ns = 'http://www.w3.org/2000/svg';
       if (!edges || edges.length === 0) {
-        svg.innerHTML = '<text x="320" y="170" text-anchor="middle" fill="#8b9bb4" font-size="13">0 qualifying edges — Certified Abstention (no hallucinated path)</text>';
+        svg.innerHTML =
+          '<rect x="112" y="96" width="476" height="96" rx="12" fill="rgba(245,158,11,0.08)" stroke="rgba(245,158,11,0.55)" stroke-dasharray="5 4" />' +
+          '<text x="350" y="136" text-anchor="middle" fill="#fbbf24" font-size="13.5" font-weight="600" font-family="JetBrains Mono, monospace">CERTIFIED ABSTENTION</text>' +
+          '<text x="350" y="162" text-anchor="middle" fill="#a1a8b6" font-size="12" font-family="Instrument Sans, sans-serif">0 qualifying traversal paths in HydraDB — refused to fabricate entities</text>';
         return;
       }
+
+      const defs = document.createElementNS(ns, 'defs');
+      [['arrow-blue', '#60a5fa'], ['arrow-green', '#34d399'], ['arrow-red', '#f87171'], ['arrow-violet', '#a78bfa']].forEach(([id, color]) => {
+        const m = document.createElementNS(ns, 'marker');
+        m.setAttribute('id', id);
+        m.setAttribute('viewBox', '0 0 10 10');
+        m.setAttribute('refX', '8'); m.setAttribute('refY', '5');
+        m.setAttribute('markerWidth', '6'); m.setAttribute('markerHeight', '6');
+        m.setAttribute('orient', 'auto-start-reverse');
+        const p = document.createElementNS(ns, 'path');
+        p.setAttribute('d', 'M 0 1 L 10 5 L 0 9 z');
+        p.setAttribute('fill', color);
+        m.appendChild(p);
+        defs.appendChild(m);
+      });
+      svg.appendChild(defs);
+
       const trimmed = edges.slice(0, 14);
       const nodes = new Map();
+      const inDeg = new Map();
+      const adj = new Map();
       trimmed.forEach(e => {
-        if (!nodes.has(e.from)) nodes.set(e.from, { id: e.from, label: e.from_label || e.from, col: 0 });
-        if (!nodes.has(e.to)) nodes.set(e.to, { id: e.to, label: e.to_label || e.to, col: 1 });
+        if (!nodes.has(e.from)) nodes.set(e.from, { id: e.from, label: shortGraphLabel(e.from_label || e.from), rawLabel: e.from_label || e.from, layer: 0 });
+        if (!nodes.has(e.to)) nodes.set(e.to, { id: e.to, label: shortGraphLabel(e.to_label || e.to), rawLabel: e.to_label || e.to, layer: 0 });
+        if (e.type !== 'SUPERSEDES') {
+          inDeg.set(e.to, (inDeg.get(e.to) || 0) + 1);
+          if (!inDeg.has(e.from)) inDeg.set(e.from, 0);
+          if (!adj.has(e.from)) adj.set(e.from, []);
+          adj.get(e.from).push(e.to);
+        }
       });
-      const left = [...nodes.values()].filter(n => n.col === 0);
-      const right = [...nodes.values()].filter(n => n.col === 1);
-      left.forEach((n, i) => { n.x = 135; n.y = 36 + i * (270 / Math.max(1, left.length - 1 || 1)); });
-      right.forEach((n, i) => { n.x = 505; n.y = 55 + i * (230 / Math.max(1, right.length - 1 || 1)); });
 
-      const ns = 'http://www.w3.org/2000/svg';
+      const queue = [...nodes.keys()].filter(id => (inDeg.get(id) || 0) === 0);
+      const visited = new Set(queue);
+      while (queue.length > 0) {
+        const u = queue.shift();
+        const uLayer = nodes.get(u).layer;
+        for (const v of (adj.get(u) || [])) {
+          const nextLayer = Math.min(2, uLayer + 1);
+          if (nextLayer > nodes.get(v).layer) nodes.get(v).layer = nextLayer;
+          if (!visited.has(v)) {
+            visited.add(v);
+            queue.push(v);
+          }
+        }
+      }
+      trimmed.forEach(e => {
+        if (e.type === 'SUPERSEDES') return;
+        const a = nodes.get(e.from), b = nodes.get(e.to);
+        if (b.layer <= a.layer) b.layer = Math.min(2, a.layer + 1);
+      });
+
+      const layers = [[], [], []];
+      nodes.forEach(n => layers[n.layer].push(n));
+      const usedLayers = layers.filter(col => col.length > 0);
+      const colCount = usedLayers.length;
+      const boxW = colCount === 3 ? 176 : 214;
+      const xs = colCount === 3 ? [104, 350, 596] : (colCount === 2 ? [142, 466] : [350]);
+
+      usedLayers.forEach((col, ci) => {
+        const x = xs[ci];
+        const padY = 34;
+        const usableH = 288 - padY * 2;
+        col.forEach((n, i) => {
+          n.x = x;
+          n.y = col.length === 1 ? 144 : (padY + i * (usableH / (col.length - 1)));
+          n.colIdx = ci;
+        });
+      });
+
+      const edgeLabels = [];
       trimmed.forEach(e => {
         const a = nodes.get(e.from), b = nodes.get(e.to);
-        const line = document.createElementNS(ns, 'line');
-        line.setAttribute('x1', a.x); line.setAttribute('y1', a.y);
-        line.setAttribute('x2', b.x); line.setAttribute('y2', b.y);
-        line.setAttribute('stroke', e.type === 'REVERTS' ? '#ef4444' : '#38bdf8');
-        line.setAttribute('stroke-opacity', '0.55');
-        line.setAttribute('stroke-width', '1.8');
-        line.addEventListener('mouseenter', () => {
+        if (!a || !b) return;
+        const isRetired = Boolean(e.is_retired) || e.type === 'REVERTS' || e.type.includes('RETIRED') || e.type.includes('FUTURE');
+        const isActive = e.type.includes('ACTIVE') || e.type === 'DISAMBIGUATED_TO';
+        const isSupersedes = e.type === 'SUPERSEDES';
+        const stroke = isSupersedes ? '#a78bfa' : (isRetired ? '#ef4444' : (isActive ? '#10b981' : '#60a5fa'));
+        const marker = isSupersedes ? 'url(#arrow-violet)' : (isRetired ? 'url(#arrow-red)' : (isActive ? 'url(#arrow-green)' : 'url(#arrow-blue)'));
+
+        const path = document.createElementNS(ns, 'path');
+        let lx, ly;
+        if (Math.abs(a.x - b.x) < 10) {
+          const rx = a.x + boxW / 2;
+          const arcX = Math.min(682, rx + 58);
+          path.setAttribute('d', 'M ' + rx + ' ' + a.y + ' C ' + arcX + ' ' + a.y + ', ' + arcX + ' ' + b.y + ', ' + (rx + 4) + ' ' + b.y);
+          lx = arcX - 2;
+          ly = (a.y + b.y) / 2;
+        } else {
+          const x1 = a.x + boxW / 2;
+          const y1 = a.y;
+          const x2 = b.x - boxW / 2 - 4;
+          const y2 = b.y;
+          const cx = (x1 + x2) / 2;
+          path.setAttribute('d', 'M ' + x1 + ' ' + y1 + ' C ' + cx + ' ' + y1 + ', ' + cx + ' ' + y2 + ', ' + x2 + ' ' + y2);
+          lx = cx;
+          ly = (y1 + y2) / 2;
+        }
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', stroke);
+        path.setAttribute('stroke-opacity', isRetired ? '0.62' : '0.8');
+        path.setAttribute('stroke-width', '1.65');
+        if (isRetired) path.setAttribute('stroke-dasharray', '4 3');
+        path.setAttribute('marker-end', marker);
+        path.style.cursor = 'pointer';
+        path.addEventListener('mouseenter', () => {
           document.getElementById('edgeInspector').textContent =
-            a.label + ' --[' + e.type + ']--> ' + b.label + ' | src: ' + JSON.stringify(e.src || []);
+            a.rawLabel + ' --[' + e.type + ']--> ' + b.rawLabel + ' | src: ' + JSON.stringify(e.src || []);
         });
-        svg.appendChild(line);
+        svg.appendChild(path);
+
+        const shortType = e.type
+          .replace('CURRENT_VERSION ', '')
+          .replace('DISAMBIGUATED_TO', 'DISAMBIGUATES');
+        edgeLabels.push({
+          x: lx,
+          y: ly,
+          text: shortType.length > 15 ? shortType.slice(0, 14) + '…' : shortType,
+          color: isSupersedes ? '#c4b5fd' : (isRetired ? '#fca5a5' : (isActive ? '#6ee7b7' : '#cbd5e1'))
+        });
       });
 
-      [...left, ...right].forEach(n => {
-        const g = document.createElementNS(ns, 'g');
-        const rect = document.createElementNS(ns, 'rect');
-        rect.setAttribute('x', n.x - 105); rect.setAttribute('y', n.y - 13);
-        rect.setAttribute('width', 210); rect.setAttribute('height', 26); rect.setAttribute('rx', 6);
-        rect.setAttribute('fill', n.col === 0 ? '#172554' : '#0f291e');
-        rect.setAttribute('stroke', n.col === 0 ? '#38bdf8' : '#22c55e');
+      edgeLabels.forEach(lb => {
+        const w = Math.max(46, lb.text.length * 5.7 + 12);
+        const bg = document.createElementNS(ns, 'rect');
+        bg.setAttribute('x', lb.x - w / 2);
+        bg.setAttribute('y', lb.y - 7.5);
+        bg.setAttribute('width', w);
+        bg.setAttribute('height', 15);
+        bg.setAttribute('rx', 4);
+        bg.setAttribute('fill', '#080a0e');
+        bg.setAttribute('fill-opacity', '0.94');
+        svg.appendChild(bg);
+
         const txt = document.createElementNS(ns, 'text');
-        txt.setAttribute('x', n.x); txt.setAttribute('y', n.y + 4);
-        txt.setAttribute('text-anchor', 'middle'); txt.setAttribute('fill', '#e6ecf5');
-        txt.setAttribute('font-size', '10.5'); txt.setAttribute('font-family', 'monospace');
-        txt.textContent = n.label.length > 28 ? n.label.slice(0, 27) + '…' : n.label;
-        g.appendChild(rect); g.appendChild(txt);
-        svg.appendChild(g);
+        txt.setAttribute('x', lb.x);
+        txt.setAttribute('y', lb.y + 3);
+        txt.setAttribute('text-anchor', 'middle');
+        txt.setAttribute('fill', lb.color);
+        txt.setAttribute('font-size', '8.4');
+        txt.setAttribute('font-family', 'JetBrains Mono, monospace');
+        txt.textContent = lb.text;
+        svg.appendChild(txt);
+      });
+
+      const fillColors = ['#131b2b', '#171729', '#0e201a'];
+      const strokeColors = ['rgba(96,165,250,0.65)', 'rgba(167,139,250,0.65)', 'rgba(16,185,129,0.65)'];
+      const maxChars = colCount === 3 ? 22 : 28;
+
+      usedLayers.forEach((col, ci) => {
+        col.forEach(n => {
+          const g = document.createElementNS(ns, 'g');
+          const rect = document.createElementNS(ns, 'rect');
+          rect.setAttribute('x', n.x - boxW / 2);
+          rect.setAttribute('y', n.y - 14);
+          rect.setAttribute('width', boxW);
+          rect.setAttribute('height', 28);
+          rect.setAttribute('rx', 7);
+          rect.setAttribute('fill', fillColors[ci] || '#131b2b');
+          rect.setAttribute('stroke', strokeColors[ci] || 'rgba(96,165,250,0.65)');
+          rect.setAttribute('stroke-width', '1.15');
+
+          const txt = document.createElementNS(ns, 'text');
+          txt.setAttribute('x', n.x);
+          txt.setAttribute('y', n.y + 3.5);
+          txt.setAttribute('text-anchor', 'middle');
+          txt.setAttribute('fill', '#f3f5f8');
+          txt.setAttribute('font-size', '9.8');
+          txt.setAttribute('font-family', 'JetBrains Mono, monospace');
+          txt.textContent = n.label.length > maxChars ? n.label.slice(0, maxChars - 1) + '…' : n.label;
+          g.appendChild(rect);
+          g.appendChild(txt);
+          svg.appendChild(g);
+        });
       });
     }
 
+    function renderHydraBrainAnswer(hb) {
+      const box = document.getElementById('hbAnswerBox');
+      const content = document.getElementById('hbAnswerContent');
+      const metaTag = document.getElementById('hbMetaTag');
+      box.classList.toggle('abstain-banner', Boolean(hb.abstained));
+
+      if (hb.abstained) {
+        metaTag.textContent = '0 qualifying paths';
+        content.innerHTML =
+          '<div style="color:#fbbf24; font-weight:600; margin-bottom:6px; font-family:var(--mono); font-size:12.5px;">CERTIFIED ABSTENTION</div>' +
+          '<div style="color:var(--text-2); font-size:13px; line-height:1.55;">' + escapeHtml(hb.answer) + '</div>';
+        return;
+      }
+
+      if (hb.tool === 'resolve_entity' && Array.isArray(hb.matches)) {
+        metaTag.textContent = hb.matches.length + ' canonical Person nodes';
+        const rows = hb.matches.map(m => {
+          const p = m.properties || {};
+          const eid = p.eid || String(m.id || '').replace('person:', '');
+          return '<div class="identity-row">' +
+            '<span><strong>' + escapeHtml(m.name) + '</strong></span>' +
+            '<span class="pills" style="margin:0;">' +
+              '<span class="pill green">' + escapeHtml(eid) + '</span>' +
+              '<span class="pill violet">' + escapeHtml(p.role || 'Employee') + '</span>' +
+              (p.location ? '<span class="pill">' + escapeHtml(p.location) + '</span>' : '') +
+            '</span></div>';
+        }).join('');
+        content.innerHTML =
+          '<div style="color:var(--text-2); margin-bottom:6px;">Resolved <strong style="color:var(--text);">' + hb.matches.length + ' colliding identities</strong> sharing the same name with zero conflation:</div>' +
+          rows;
+        return;
+      }
+
+      if (hb.tool === 'timeline_as_of') {
+        const active = hb.active_versions || [];
+        const retired = hb.retired_versions || [];
+        const future = hb.future_versions || [];
+        metaTag.textContent = 'as_of ' + (hb.as_of || 'latest');
+        const renderVer = (v, cls, lbl) =>
+          '<div class="version-row">' +
+            '<span class="version-name" title="' + escapeHtml(v.to) + '">' + escapeHtml(v.to) + '</span>' +
+            '<span class="version-meta"><span style="color:var(--text-3);">' + escapeHtml((v.event_time || '').slice(0, 10)) + '</span>' +
+            '<span class="badge ' + cls + '">' + lbl + '</span></span>' +
+          '</div>';
+        content.innerHTML =
+          '<div style="color:var(--text-2); margin-bottom:6px;">Bitemporal <code>CURRENT_VERSION</code> state as of <strong style="color:var(--text);">' + escapeHtml(hb.as_of || 'latest') + '</strong>:</div>' +
+          active.map(v => renderVer(v, 'ok', 'ACTIVE')).join('') +
+          retired.slice(0, 3).map(v => renderVer(v, 'warn', 'RETIRED')).join('') +
+          future.slice(0, 3).map(v => renderVer(v, 'err', 'FUTURE (EXCLUDED)')).join('');
+        return;
+      }
+
+      if (hb.tool === 'bug_board') {
+        metaTag.textContent = (hb.bug_count || 0) + ' verified bugs';
+        const topAuthors = hb.top_pr_authors_tied || [];
+        const comps = hb.impacted_companies || [];
+        content.innerHTML =
+          '<div style="color:var(--text-2); line-height:1.55;">' + escapeHtml(hb.answer) + '</div>' +
+          (topAuthors.length ? '<div class="pills">' + topAuthors.map(e => '<span class="pill green">' + escapeHtml(e) + '</span>').join('') + '</div>' : '') +
+          (comps.length ? '<div class="pills">' + comps.map(c => '<span class="pill blue">' + escapeHtml(c) + '</span>').join('') + '</div>' : '');
+        return;
+      }
+
+      if (hb.tool === 'doc_people') {
+        const eids = hb.employee_ids || [];
+        const cols = hb.name_collisions_disambiguated || {};
+        const colKeys = Object.keys(cols);
+        metaTag.textContent = eids.length + ' verified EIDs';
+        content.innerHTML =
+          '<div style="color:var(--text-2);">Verified <strong style="color:var(--text);">' + eids.length + '</strong> deduplicated employee IDs across all versions of <code>' + escapeHtml(hb.doc_query || '') + '</code>:</div>' +
+          '<div class="pills">' + eids.map(e => '<span class="pill green">' + escapeHtml(e) + '</span>').join('') + '</div>' +
+          (colKeys.length
+            ? '<div style="margin-top:10px; font-size:12px; color:#fbbf24;">Disambiguated colliding names: ' +
+              colKeys.map(k => '<strong>' + escapeHtml(k) + '</strong> (' + escapeHtml(cols[k].join(', ')) + ')').join(', ') + '</div>'
+            : '');
+        return;
+      }
+
+      metaTag.textContent = hb.tool || 'graph_query';
+      content.innerHTML = '<div style="color:var(--text-2);">' + escapeHtml(hb.answer || JSON.stringify(hb)) + '</div>';
+    }
+
+    function renderVectorRag(vr, hbAbstained) {
+      document.getElementById('vrVerdict').textContent = vr.verdict || 'FLAT TOP-K';
+      const shortModel = String(vr.embedding_model || 'bge-small-en-v1.5').replace('fastembed:BAAI/', '').replace('fastembed:', '');
+      document.getElementById('vrModel').textContent = shortModel;
+      document.getElementById('vrTokens').textContent = (vr.input_tokens ?? 0).toLocaleString() + ' tok';
+      document.getElementById('vrTopK').textContent = 'Top-' + (vr.top_k || 10) + ' flat chunks';
+      document.getElementById('vrLat').textContent = (vr.latency_ms ?? '--') + ' ms';
+      document.getElementById('vrAbstainSub').textContent = vr.abstained ? 'Abstained' : 'Abstention gate: none';
+      document.getElementById('vrFailBadge').textContent = hbAbstained ? 'Hallucinated candidates' : 'No graph verification';
+      document.getElementById('vrAnswerText').textContent = vr.answer || '';
+
+      const fList = document.getElementById('vrFailureList');
+      fList.innerHTML = (vr.failure_modes || []).map(f => '<li>' + escapeHtml(f) + '</li>').join('');
+
+      const cands = vr.extracted_candidates || {};
+      const candPills = [];
+      const pillClass = hbAbstained ? 'red' : 'amber';
+      (cands.companies || []).slice(0, 6).forEach(c => candPills.push('<span class="pill ' + pillClass + '">' + escapeHtml(c) + '</span>'));
+      (cands.employee_ids || []).slice(0, 6).forEach(e => candPills.push('<span class="pill ' + pillClass + '">' + escapeHtml(e) + '</span>'));
+      document.getElementById('vrCandidatePills').innerHTML = candPills.join('');
+
+      const chunks = vr.chunks || [];
+      document.getElementById('vrChunkSummary').textContent = 'Showing top ' + Math.min(chunks.length, 6) + ' of ' + chunks.length + ' chunks';
+      document.getElementById('vrChunks').innerHTML = chunks.slice(0, 6).map(c => {
+        const flagged = Array.isArray(c.flags) && c.flags.length > 0;
+        const flagHtml = flagged ? c.flags.map(fl => '<span class="pill red">' + escapeHtml(fl) + '</span>').join('') : '';
+        return '<div class="chunk-card' + (flagged ? ' flagged' : '') + '">' +
+          '<div class="chunk-head">' +
+            '<span><strong style="color:var(--text);">#' + c.rank + '</strong> cos=' + Number(c.score).toFixed(4) + ' <span class="pill">' + escapeHtml(c.artifact_type) + '</span> ' + escapeHtml(c.artifact_id) + '</span>' +
+            '<span>' + (c.date ? '<span style="color:var(--text-3); margin-right:6px;">' + escapeHtml(c.date.slice(0, 10)) + '</span>' : '') + flagHtml + '</span>' +
+          '</div>' +
+          '<div class="chunk-snippet">' + escapeHtml(c.snippet) + '</div>' +
+        '</div>';
+      }).join('');
+    }
+
     async function runQuery() {
-      const product = document.getElementById('productSelect').value;
-      const question = document.getElementById('queryInput').value;
-      const as_of = document.getElementById('asOfInput').value || null;
-      const res = await fetch('/api/query', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ product, question, as_of })
-      });
-      const data = await res.json();
-      const hb = data.hydrabrain || {};
-      const gate = data.answerability || {};
-      document.getElementById('hbTool').textContent = hb.tool || 'graph_query';
-      document.getElementById('hbLat').textContent = (hb.latency_ms ?? '--') + ' ms';
-      document.getElementById('hbGate').textContent = gate.verdict || '--';
-      const isEmpty = (hb.employee_ids && hb.employee_ids.length === 0) || (hb.bug_count === 0) || (hb.count === 0);
-      const badge = document.getElementById('hbVerdict');
-      badge.textContent = isEmpty ? 'CERTIFIED ABSTENTION' : 'VERIFIED PATH';
-      badge.className = 'badge ' + (isEmpty ? 'warn' : 'ok');
-      document.getElementById('hbOutput').textContent = JSON.stringify(hb, null, 2);
-      const pills = document.getElementById('hbEvidence');
-      pills.innerHTML = '';
-      (hb.evidence_ids || []).slice(0, 18).forEach(id => {
-        const s = document.createElement('span');
-        s.className = 'pill'; s.textContent = id;
-        pills.appendChild(s);
-      });
-      renderGraph(hb.traversal_path || []);
+      const btn = document.getElementById('runBtn');
+      btn.disabled = true;
+      btn.textContent = 'Comparing...';
+      try {
+        const product = document.getElementById('productSelect').value;
+        const question = document.getElementById('queryInput').value;
+        const as_of = document.getElementById('asOfInput').value || null;
+        const res = await fetch('/api/query', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ product, question, as_of })
+        });
+        const data = await res.json();
+        const hb = data.hydrabrain || {};
+        const vr = data.vector_rag || {};
+        const cmp = data.comparison || {};
+        const gate = data.answerability || {};
+
+        const isAbstained = Boolean(hb.abstained);
+        document.getElementById('hbCard').classList.toggle('abstention', isAbstained);
+        const hbBadge = document.getElementById('hbVerdict');
+        hbBadge.textContent = hb.verdict || (isAbstained ? 'CERTIFIED ABSTENTION' : 'VERIFIED PATH');
+        hbBadge.className = 'badge ' + (isAbstained ? 'warn' : 'ok');
+
+        const asOfBadge = document.getElementById('stripAsOf');
+        if (data.as_of) {
+          asOfBadge.textContent = 'as_of ' + data.as_of;
+          asOfBadge.className = 'badge info';
+        } else {
+          asOfBadge.className = 'badge hidden';
+        }
+
+        const savings = cmp.token_savings_pct ?? 0;
+        const deltaEl = document.getElementById('stripTokenDelta');
+        deltaEl.textContent = (hb.input_tokens ?? 0).toLocaleString() + ' vs ' + (vr.input_tokens ?? 0).toLocaleString() + ' tok (' + (savings >= 0 ? '−' + savings : '+' + Math.abs(savings)) + '%)';
+        deltaEl.className = 'badge ' + (savings > 0 ? 'ok' : 'info');
+
+        document.getElementById('hbTool').textContent = hb.tool || 'graph_query';
+        document.getElementById('hbTokens').textContent = (hb.input_tokens ?? 0).toLocaleString() + ' tok';
+        document.getElementById('hbTokenSub').textContent = savings > 0 ? ('−' + savings + '% vs Vector RAG') : 'Verified graph slice';
+        document.getElementById('hbLat').textContent = (hb.latency_ms ?? '--') + ' ms';
+        document.getElementById('hbGate').textContent = 'Gate: ' + (gate.verdict || '--');
+
+        renderHydraBrainAnswer(hb);
+        renderGraph(hb.traversal_path || []);
+
+        const evIds = hb.evidence_ids || [];
+        document.getElementById('hbEvidenceCount').textContent = evIds.length + ' verified record(s)';
+        const pills = document.getElementById('hbEvidence');
+        pills.innerHTML = evIds.length
+          ? evIds.slice(0, 16).map(id => '<span class="pill blue">' + escapeHtml(id) + '</span>').join('')
+          : '<span class="pill amber">0 qualifying source records (Certified Abstention)</span>';
+
+        document.getElementById('hbOutput').textContent = JSON.stringify(hb, null, 2);
+        renderVectorRag(vr, isAbstained);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Compare arms';
+      }
     }
 
     async function loadBenchmark() {
       const res = await fetch('/api/benchmark');
       if (!res.ok) return;
       const data = await res.json();
-      document.getElementById('benchMeta').textContent = data.split + ' · ' + data.mode;
+      document.getElementById('benchMeta').textContent = data.split + ' (' + data.mode + ')';
       const s = data.summary || {};
       const hb = s.hydrabrain || {}, vr = s.vector_rag || {}, hy = s.hybrid_rag || {};
       const delta = ((hb.overall_score || 0) - (vr.overall_score || 0)).toFixed(1);
       document.getElementById('benchKpis').innerHTML = [
-        { l: 'HydraBrain Overall', v: (hb.overall_score ?? 0).toFixed(1) + '%', s: '+' + delta + ' pts vs Vector RAG' },
-        { l: 'Vector RAG Baseline', v: (vr.overall_score ?? 0).toFixed(1) + '%', s: 'Hybrid RAG: ' + (hy.overall_score ?? 0).toFixed(1) + '%' },
-        { l: 'Unanswerable Abstention', v: (hb.unanswerable_abstention ?? 0).toFixed(1) + '%', s: 'Vector RAG: ' + (vr.unanswerable_abstention ?? 0).toFixed(1) + '%' },
-        { l: 'Median Input Tokens', v: hb.median_input_tokens ?? 0, s: 'Cost/Q: $' + (hb.mean_cost_usd ?? 0).toFixed(5) },
+        { l: 'HydraBrain overall', v: (hb.overall_score ?? 0).toFixed(1) + '%', s: '+' + delta + ' pts vs Vector RAG' },
+        { l: 'Vector RAG baseline', v: (vr.overall_score ?? 0).toFixed(1) + '%', s: 'Hybrid RAG: ' + (hy.overall_score ?? 0).toFixed(1) + '%' },
+        { l: 'Unanswerable abstention', v: (hb.unanswerable_abstention ?? 0).toFixed(1) + '%', s: 'Vector RAG: ' + (vr.unanswerable_abstention ?? 0).toFixed(1) + '%' },
+        { l: 'Median input tokens', v: hb.median_input_tokens ?? 0, s: 'Cost/Q: $' + (hb.mean_cost_usd ?? 0).toFixed(5) },
       ].map(k => '<div class="kpi"><div class="label">' + k.l + '</div><div class="val">' + k.v + '</div><div class="sub">' + k.s + '</div></div>').join('');
 
       document.getElementById('benchBody').innerHTML = ['vector_rag', 'hybrid_rag', 'hydrabrain'].map(arm => {
@@ -337,7 +1870,7 @@
       document.getElementById('categoryBars').innerHTML = cats.map(c => {
         const hv = (hb.by_type || {})[c] || 0;
         const vv = (vr.by_type || {})[c] || 0;
-        return '<div style="margin-bottom:12px;"><div style="display:flex;justify-content:space-between;font-size:12px;"><span><strong>' + c + '</strong></span><span style="font-family:monospace;">HydraBrain ' + hv.toFixed(1) + '% vs Vector RAG ' + vv.toFixed(1) + '%</span></div>' +
+        return '<div style="margin-bottom:16px;"><div style="display:flex;justify-content:space-between;font-size:13px;"><span><strong>' + c + '</strong></span><span style="font-family:var(--mono); color:var(--text-2);">HydraBrain ' + hv.toFixed(1) + '% vs Vector RAG ' + vv.toFixed(1) + '%</span></div>' +
           '<div class="bar-wrap"><div class="bar-fill green" style="width:' + Math.min(100, hv) + '%"></div></div>' +
           '<div class="bar-wrap"><div class="bar-fill amber" style="width:' + Math.min(100, vv) + '%"></div></div></div>';
       }).join('');
@@ -348,18 +1881,20 @@
       const res = await fetch('/api/timeline?product=' + encodeURIComponent(product));
       const data = await res.json();
       document.getElementById('timelineBody').innerHTML = (data.version_edges || []).map(v =>
-        '<tr><td><span class="pill">' + v.relation_type + '</span></td>' +
-        '<td>' + v.from + '</td><td>' + v.to + '</td>' +
-        '<td style="font-family:monospace;font-size:12px;">' + (v.event_time || '--') + '</td>' +
+        '<tr><td><span class="pill">' + escapeHtml(v.relation_type) + '</span></td>' +
+        '<td>' + escapeHtml(v.from) + '</td><td>' + escapeHtml(v.to) + '</td>' +
+        '<td style="font-family:var(--mono);font-size:12px;">' + escapeHtml(v.event_time || '--') + '</td>' +
         '<td><span class="badge ' + (v.is_retired ? 'err' : 'ok') + '">' + (v.is_retired ? 'RETIRED' : 'ACTIVE') + '</span></td>' +
-        '<td style="font-family:monospace;font-size:11px;">' + (v.src || []).join(', ') + '</td></tr>'
+        '<td style="font-family:var(--mono);font-size:11.5px;">' + escapeHtml((v.src || []).join(', ')) + '</td></tr>'
       ).join('');
     }
 
     fetch('/api/health').then(r => r.json()).then(h => {
-      document.getElementById('healthBadge').textContent = 'HydraDB Live · ' + h.products + ' HERB Products';
+      document.getElementById('healthBadge').innerHTML = '<span class="live-dot"></span>HydraDB Live (' + h.products + ' products)';
     }).catch(() => {});
-    runQuery();
+
+    const urlPreset = new URLSearchParams(window.location.search).get('preset');
+    applyPreset(PRESETS[urlPreset] ? urlPreset : 'reopened');
   </script>
 </body>
 </html>
